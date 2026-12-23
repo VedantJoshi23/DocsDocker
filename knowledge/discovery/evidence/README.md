@@ -1492,6 +1492,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-021, EVD-019]
     investigation: technical-debt
+    superseded_by: KC-209
   - id: KC-191
     statement: "The SOS screen still shows a fixed sample address, coordinates, accuracy and nearest hospital, now under \"Sample address — not where you are\". The accuracy and the operator lines are marked as samples too. The app does not read the phone's position."
     status: fact
@@ -1685,6 +1686,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-028]
     investigation: feature-inventory
+    superseded_by: KC-210
   - id: KC-207
     statement: "Two things are saved between launches: that setup is finished, and which sources are linked. Offline marks, the nearby filter and preferences are lost when the app closes."
     status: fact
@@ -1693,13 +1695,64 @@ claims:
     investigation: data-model
 ```
 
+## EVD-029
+
+```yaml
+id: EVD-029
+type: conversation
+source: "Owner's message on 2026-12-23, while the demo labels were being added"
+received: 2026-12-23
+summary: "The look of the bottom tabs."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-208
+    statement: "The owner asked for icons on the bottom tabs, because keeping everything as boxes would not, in their view, serve the business vision."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-029]
+    investigation: business-vision
+    notes: "The words were about the tabs. \"Everything\" may also cover other plain boxes in the app, which was not asked."
+```
+
+## EVD-030
+
+```yaml
+id: EVD-030
+type: repository
+source: "VaultApp/ at commit 037d6c2, tried on the iOS simulator on 2026-12-23"
+received: 2026-12-23
+summary: "The two demo labels the owner approved, and the tab icons they asked for."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-209
+    statement: "In the demo, a call says \"Demo: 100 was not called\", SOS says \"Demo: nothing was sent\", and saving offline says \"Demo: no file was saved\". The saved date in the document record is marked \"(demo)\"."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-030]
+    investigation: technical-debt
+  - id: KC-210
+    statement: "Linking contacts no real account. The row says \"LINKED\", and the line below says \"Demo: no account is connected\". The same 16 sample documents are shown whether or not anything is linked."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-030]
+    investigation: feature-inventory
+  - id: KC-211
+    statement: "Each bottom tab has its own icon: a house, a folder, a person, a siren and a map pin. They are Lucide icons with a 1.5 stroke, which the handoff names as the replacement for its plain squares."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-030, EVD-001]
+    investigation: feature-inventory
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
-| `business-vision` | 14 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 30 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `business-vision` | 15 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
+| `feature-inventory` | 31 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 15 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |

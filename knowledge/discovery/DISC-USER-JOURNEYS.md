@@ -1,7 +1,7 @@
 ---
 id: DISC-USER-JOURNEYS
 title: Vault — User Journeys
-version: 0.4.0
+version: 0.4.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -47,7 +47,7 @@ where a journey stops short, especially for a senior or a relative who is helpin
 | --- | --- | --- |
 | Set up | Three steps, then home | Shown once (KC-105). No voice or keypad (KC-026) |
 | Find a document | Home, category, document; or home search | Search matches title, issuer, number or category (KC-085) |
-| Get help | SOS from any screen, then call or send | Calls and messages are not real, and say so (KC-190). The screen's order is deliberate (KC-013) |
+| Get help | SOS from any screen, then call or send | Calls and messages are not real, and say so (KC-209). The screen's order is deliberate (KC-013) |
 | Check a personal detail | Info, then open a group | Hidden again on leaving (KC-149) |
 | Find a place | Nearby, filter, route | Two of six places match no filter (KC-146) |
 

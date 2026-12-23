@@ -1,7 +1,7 @@
 ---
 id: DISC-TECHNICAL-DEBT
 title: Vault — Technical Debt
-version: 0.2.2
+version: 0.2.3
 status: Draft
 owner: Architecture
 reviewers:
@@ -45,13 +45,12 @@ item has to be dealt with.
 
 | Item | Evidence |
 | --- | --- |
-| Saving offline says "Saved to this phone" when nothing was saved | KC-190 |
-| A source says "LINKED" though no account is connected | KC-206 |
 | Nearby names a 42 MB offline map pack that does not exist | KC-099 |
 
 Dealt with on 2026-12-23, with the owner's yes (KC-170): the SOS address is now
-labelled as a sample (KC-191), calls and SOS say that nothing was sent
-(KC-190), and the app listens for "cancel" (KC-188).
+labelled as a sample (KC-191); calls, SOS and saving offline say that nothing
+really happened (KC-209); linking says that no account is connected
+(KC-210); and the app listens for "cancel" (KC-188).
 
 **Blocks real documents**
 
@@ -113,7 +112,8 @@ labelled as a sample (KC-191), calls and SOS say that nothing was sent
 ## Recommendations
 
 - **Keep:** service stubs labelled in code; the voice log that never contains words.
-- **Improve now:** fix the three items left that could mislead someone.
+- **Improve now:** fix the one item left that could mislead someone, the offline map
+  pack.
 - **Improve before real documents:** the whole second group.
 - **Improve before a store release:** signing and the app id.
 - **Remove:** the template README text.

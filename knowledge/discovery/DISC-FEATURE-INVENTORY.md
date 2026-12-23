@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.5.0
+version: 0.5.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -70,7 +70,7 @@ splash screen (KC-031). What each feature really does:
 | List all documents in one place | Missing | KC-090 |
 | Show documents from a linked source | Missing: the source interface cannot fetch any | KC-096 |
 | View or share a document | Message only | KC-086 |
-| Save offline | Message only; the mark is lost on closing the app | KC-086, KC-207 |
+| Save offline | Message only; says that no file was saved, and the mark is lost on closing the app | KC-209, KC-207 |
 | Warn about documents that are about to expire | Missing | KC-089 |
 
 ### Setup and sources
@@ -79,16 +79,16 @@ splash screen (KC-031). What each feature really does:
 | --- | --- | --- |
 | Verify with an Aadhaar OTP | Message only: no code is sent, and there is no screen to enter one | KC-034, KC-097 |
 | Sign up with a mobile number instead | Message only: the button skips ahead | KC-097 |
-| Link DigiLocker, Drive and Parivahan | Message only: documents appear either way | KC-206 |
-| Link a source after setup | Works like setup, in My information; no real account is contacted | KC-205, KC-206 |
+| Link DigiLocker, Drive and Parivahan | Message only; says that no account is connected | KC-210 |
+| Link a source after setup | Works like setup, in My information; no real account is contacted | KC-205, KC-210 |
 
 ### Emergency and nearby
 
 | Feature | State | Evidence |
 | --- | --- | --- |
 | Show who, where, and what to tell the operator | Sample, and labelled as sample | KC-191 |
-| Call a contact or service | Message only; says that nobody was called | KC-034, KC-190 |
-| Send location and details to all contacts | Message only; says that nothing was sent | KC-034, KC-190 |
+| Call a contact or service | Message only; says that nobody was called | KC-034, KC-209 |
+| Send location and details to all contacts | Message only; says that nothing was sent | KC-034, KC-209 |
 | Find nearby places, filter them, see directions | Sample; one travel time, labelled CAB | KC-091, KC-104 |
 | Real offline map | Missing, though the screen names a 42 MB map pack | KC-099 |
 | Start navigation | Message only | KC-086 |
@@ -130,11 +130,9 @@ splash screen (KC-031). What each feature really does:
 ## Weaknesses
 
 - **Emergency help is still only a demo.** The screen now says so (KC-191,
-  KC-190), but it cannot find the user, call or send.
-- **Saving offline still claims success:** "Saved to this phone", though no file is
-  saved (KC-190).
-- **Linking looks real but is not:** a row says "LINKED" and documents are "found", though
-  no account is contacted (KC-206).
+  KC-209), but it cannot find the user, call or send.
+- **Saving offline and linking are still only a demo.** Both now say so
+  (KC-209, KC-210).
 - **Home shows invented facts:** the date, sync time, profiles and recent
   documents never change (KC-088).
 
@@ -148,8 +146,8 @@ splash screen (KC-031). What each feature really does:
 
 - **Keep:** voice and number access as it is; the "yes" before calls and SOS; the
   service interfaces.
-- **Improve now, while it is a demo:** say that linking a source and saving offline are
-  not real yet.
+- **Improve now, while it is a demo:** say that the offline map is not real yet
+  (KC-099).
 - **Improve next, in this order:** accounts and a lock, family groups and
   nominees, real location, calls and messages, then real documents from connected
   sources.
