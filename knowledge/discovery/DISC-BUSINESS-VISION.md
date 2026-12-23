@@ -1,7 +1,7 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.4.4
+version: 0.4.5
 status: Draft
 owner: Architecture
 reviewers:
@@ -42,7 +42,8 @@ must never compromise on.
 
 - A document and emergency-information app for Indian households (KC-001), called
   "Vault" on the phone (KC-056).
-- A demo for now. It will hold real documents later (KC-062).
+- A demo for now. It will hold real documents later (KC-062). The owner plans to start
+  turning it into a real product on 2026-12-24 (KC-218).
 
 **Who it is for**
 

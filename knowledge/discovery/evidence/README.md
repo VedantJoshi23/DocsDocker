@@ -1810,6 +1810,51 @@ claims:
     confidence: 100
     evidence_ids: [EVD-033, EVD-002]
     investigation: technical-debt
+    superseded_by: KC-216
+```
+
+## EVD-034
+
+```yaml
+id: EVD-034
+type: repository
+source: "VaultApp/ at commit 9d2dbff, tried on the iOS simulator on 2026-12-23"
+received: 2026-12-23
+summary: "The demo labels on the route screen, which the owner approved."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-216
+    statement: "The route screen now says that its map data and directions are samples, and starting navigation says \"Demo: navigation did not start\"."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-034]
+    investigation: technical-debt
+  - id: KC-217
+    statement: "Two document actions still read as real: viewing says \"Opening viewer\" and sharing says \"Share sheet — consent required\", though nothing opens. Some sample documents also show an offline copy as \"Saved\" from the start, though no file exists."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-034, EVD-002]
+    investigation: technical-debt
+```
+
+## EVD-035
+
+```yaml
+id: EVD-035
+type: conversation
+source: "Owner's message on 2026-12-23, closing the demo"
+received: 2026-12-23
+summary: "What happens after the demo."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-218
+    statement: "The owner asked for the demo to be marked with a tag on GitHub, and said that work towards a real product starts the next day, 2026-12-24."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-035]
+    investigation: business-vision
 ```
 
 ## Investigation coverage
@@ -1817,14 +1862,14 @@ claims:
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
-| `business-vision` | 15 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
+| `business-vision` | 16 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
 | `feature-inventory` | 31 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 15 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
 | `technical-architecture` | 14 | 78 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 50 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
-| `technical-debt` | 14 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
+| `technical-debt` | 15 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 3 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps

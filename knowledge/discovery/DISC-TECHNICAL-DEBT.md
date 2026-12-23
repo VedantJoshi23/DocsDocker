@@ -1,7 +1,7 @@
 ---
 id: DISC-TECHNICAL-DEBT
 title: Vault — Technical Debt
-version: 0.2.4
+version: 0.2.5
 status: Draft
 owner: Architecture
 reviewers:
@@ -45,12 +45,13 @@ item has to be dealt with.
 
 | Item | Evidence |
 | --- | --- |
-| The route screen names a stored map pack and offline navigation that do not exist | KC-215 |
+| Viewing and sharing a document read as real, and some samples show an offline copy that does not exist | KC-217 |
 
 Dealt with on 2026-12-23, with the owner's yes (KC-170): the SOS address is now
 labelled as a sample (KC-191); calls, SOS and saving offline say that nothing
 really happened (KC-209); linking says that no account is connected
-(KC-210); Nearby says that no map is downloaded (KC-214); and the app listens for "cancel" (KC-188).
+(KC-210); Nearby and the route screen say that the map and
+directions are samples (KC-214, KC-216); and the app listens for "cancel" (KC-188).
 
 **Blocks real documents**
 
@@ -112,8 +113,8 @@ really happened (KC-209); linking says that no account is connected
 ## Recommendations
 
 - **Keep:** service stubs labelled in code; the voice log that never contains words.
-- **Improve now:** fix the one item left that could mislead someone, the map
-  claims on the route screen.
+- **Improve now:** fix the one item left that could mislead someone, the
+  document actions and sample offline copies.
 - **Improve before real documents:** the whole second group.
 - **Improve before a store release:** signing and the app id.
 - **Remove:** the template README text.
