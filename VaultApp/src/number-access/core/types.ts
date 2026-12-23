@@ -9,7 +9,9 @@ export type Kicker =
   | 'HIDING'
   | 'SAVING'
   | 'STARTING'
-  | 'SHOWING';
+  | 'SHOWING'
+  | 'LINKING'
+  | 'UNLINKING';
 
 /**
  * These reach other people, so silence is never consent: they need a spoken

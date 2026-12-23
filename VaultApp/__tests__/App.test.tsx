@@ -229,6 +229,9 @@ it('masks My information, then reveals and hides one group by voice', async () =
     'Insurance',
     'Vehicle',
     'Financial references',
+    'Link DigiLocker',
+    'Link Google Drive',
+    'Link Parivahan',
   ]);
   expect(shows('GJ 01 KX 7742')).toBe(false);
   expect(shows('14 FEB')).toBe(false);
@@ -255,6 +258,77 @@ it('counts the real records and hides them again on leaving', async () => {
   await act(async () => open({ name: 'Emergency' }));
   await act(async () => open({ name: 'Info' }));
   expect(shows('14 FEB')).toBe(false);
+});
+
+describe('connected sources on My information', () => {
+  const linked = () => useAppStore.getState().linked;
+  const pass = () => act(async () => jest.advanceTimersByTime(1900));
+
+  beforeEach(async () => {
+    await act(async () => open({ name: 'Info' }));
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('links by number and unlinks by name', async () => {
+    expect(shows('No source linked yet')).toBe(true);
+    await act(async () => numberAccess.submit(7));
+    expect(numberAccess.store.getState().pending).toMatchObject({
+      kicker: 'LINKING',
+      label: 'Link Google Drive',
+    });
+    expect(linked().drive).toBe(false);
+    await pass();
+    expect(linked().drive).toBe(true);
+    expect(shows('1 source(s) linked · 16 documents found')).toBe(true);
+
+    await act(async () => numberAccess.submitSpoken('google drive'));
+    expect(numberAccess.store.getState().pending?.kicker).toBe('UNLINKING');
+    await pass();
+    expect(linked().drive).toBe(false);
+  });
+
+  it('never unlinks when asked to link', async () => {
+    await act(async () => numberAccess.submitSpoken('link digi locker'));
+    // Tapped while the spoken command is still waiting.
+    await act(async () =>
+      app.root
+        .findAll(
+          node =>
+            node.props.accessibilityLabel === 'Link DigiLocker' &&
+            typeof node.props.onPress === 'function',
+        )[0]
+        .props.onPress(),
+    );
+    expect(linked().digilocker).toBe(true);
+    await pass();
+    expect(linked().digilocker).toBe(true);
+
+    await act(async () => numberAccess.submitSpoken('link digilocker'));
+    expect(numberAccess.store.getState().pending).toBeNull();
+  });
+
+  it('says so when linking fails', async () => {
+    jest
+      .spyOn(documentSources.parivahan, 'link')
+      .mockRejectedValue(new Error());
+    await act(async () => numberAccess.submit(8));
+    await pass();
+    expect(linked().parivahan).toBe(false);
+    expect(shows('Could not link Parivahan')).toBe(true);
+  });
+
+  it('remembers what was linked after the app is closed', async () => {
+    await act(async () => numberAccess.submit(6));
+    await pass();
+    await act(async () => app.unmount());
+    useAppStore.setState(useAppStore.getInitialState());
+    await launch();
+    expect(linked()).toEqual({
+      digilocker: true,
+      drive: false,
+      parivahan: false,
+    });
+  });
 });
 
 describe('nearby', () => {

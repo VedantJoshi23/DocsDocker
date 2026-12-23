@@ -128,6 +128,8 @@ it.each([
   ['CONFIRM SHARE', 'Share a copy', 'Sharing a copy. Cancel if wrong.'],
   ['SAVING', 'Save offline', 'Saving offline. Cancel if wrong.'],
   ['STARTING', 'Start navigation', 'Starting navigation. Cancel if wrong.'],
+  ['LINKING', 'Link DigiLocker', 'Linking DigiLocker. Cancel if wrong.'],
+  ['UNLINKING', 'Unlink DigiLocker', 'Unlinking DigiLocker. Cancel if wrong.'],
   ['GOING BACK', 'Go back', 'Going back. Cancel if wrong.'],
 ] as const)('reads back %s %s', (kicker, label, expected) =>
   expect(readbackText({ kicker, label })).toBe(expected),

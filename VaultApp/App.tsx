@@ -10,6 +10,7 @@ import { RootNavigator } from './src/navigation/RootNavigator';
 import type { RootStackParamList } from './src/navigation/routes';
 import { NumberAccessProvider } from './src/number-access';
 import { useAppStore } from './src/store/appStore';
+import { loadLinkedSources } from './src/store/linkedSources';
 import { isSetupFinished } from './src/store/setup';
 import { colors } from './src/theme';
 
@@ -28,7 +29,7 @@ function App() {
   const alwaysShowNumbers = useAppStore(s => s.prefs.alwaysShowNumbers);
 
   useEffect(() => {
-    isSetupFinished().then(done =>
+    Promise.all([isSetupFinished(), loadLinkedSources()]).then(([done]) =>
       setInitialScreen(done ? 'Home' : 'Onboarding'),
     );
   }, []);
