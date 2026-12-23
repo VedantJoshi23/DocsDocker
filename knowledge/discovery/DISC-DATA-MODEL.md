@@ -1,7 +1,7 @@
 ---
 id: DISC-DATA-MODEL
 title: Vault — Data Model
-version: 0.1.0
+version: 0.2.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -83,7 +83,8 @@ A first shape, for `domain-discovery` and architecture to test:
 Person ──owns──> Document ──from──> Connected source
   │  └──has──> Emergency details, Contacts, Personal details
   │
-  ├──linked with──> Person          (view only; both agree: proposal, KC-116)
+  ├──member of──> Family group      (view only; each pair agrees: proposal, KC-173)
+  ├──looked after by──> Person      (keeper, for someone with no sign-in: proposal, KC-175)
   ├──managed by──> Person           (nominee, owner approves)
   └──signs in with──> Sign-in       (kept separate: proposal, KC-133)
 ```
@@ -93,7 +94,8 @@ Person ──owns──> Document ──from──> Connected source
 - That a document belongs to exactly one person. A sale deed or a family insurance
   policy may belong to two.
 - That the source keeps the original and Vault holds a copy. Nothing says how long a
-  copy stays or what happens when the source changes it.
+  copy stays or what happens when the source changes it. "No deletion" (KC-169)
+  makes this matter more.
 - That a contact is only a name and number. A relative may be both a contact and a
   linked person.
 
@@ -128,11 +130,13 @@ Person ──owns──> Document ──from──> Connected source
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
 
-- Record a person and a sign-in separately (KC-133). It works whether or not
-  Vault covers people who cannot sign in.
-- Store each family link as an agreement between two people (KC-129).
+- Record a person and a sign-in separately (KC-133). People without a phone need this:
+  their profile has no sign-in (KC-175).
+- Store a family group, and inside it who has agreed to be seen by whom
+  (KC-173). Two linked people are a group of two.
+- Unlinking a source hides its documents; it does not delete them (KC-184).
 
 ## Confidence Level
 

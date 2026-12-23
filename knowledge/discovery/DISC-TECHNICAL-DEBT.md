@@ -1,7 +1,7 @@
 ---
 id: DISC-TECHNICAL-DEBT
 title: Vault — Technical Debt
-version: 0.1.0
+version: 0.2.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -45,11 +45,13 @@ item has to be dealt with.
 
 | Item | Evidence |
 | --- | --- |
-| The SOS screen shows a made-up address as the user's position | KC-093 |
-| Calls, SOS and saving report success when nothing happened | KC-087 |
+| Saving offline says "Saved to this phone" when nothing was saved | KC-190 |
 | Setup promises that sources can be added later | KC-083 |
 | Nearby names a 42 MB offline map pack that does not exist | KC-099 |
-| The app asks "Cancel?" aloud but is not listening | KC-155 |
+
+Dealt with on 2026-12-23, with the owner's yes (KC-170): the SOS address is now
+labelled as a sample (KC-191), calls and SOS say that nothing was sent
+(KC-190), and the app listens for "cancel" (KC-188).
 
 **Blocks real documents**
 
@@ -77,12 +79,13 @@ item has to be dealt with.
 | No automatic checks, and a template README | KC-029 |
 | The native speech code has no automated tests | KC-072 |
 | Voice tried on one Android phone and no real iPhone | KC-061 |
+| Cancelling by voice tried on a simulator only, with a computer voice | KC-189 |
 | Settings exist with no screen to change them | KC-047 |
 
 ## Interpretation
 
-- **Most of this is ordinary for a demo.** The first group is not: it could mislead a
-  person in a real emergency, and it is the cheapest to fix.
+- **Most of this is ordinary for a demo.** The worst of it, an emergency screen that
+  looked real, is now labelled. What is left in the first group is cheap to fix.
 - **The native speech code carries the most hidden risk.** It has already failed
   completely on a real phone while the automated tests were passing (KC-162).
 
@@ -111,18 +114,16 @@ item has to be dealt with.
 ## Recommendations
 
 - **Keep:** service stubs labelled in code; the voice log that never contains words.
-- **Improve now:** fix the items that could mislead someone. How the demo should word
-  this needs the owner's yes.
+- **Improve now:** fix the three items left that could mislead someone.
 - **Improve before real documents:** the whole second group.
 - **Improve before a store release:** signing and the app id.
 - **Remove:** the template README text.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
 
-- Label the SOS address, accuracy and "last fix" as sample data in the demo
-  (KC-138).
+- Never connect real calls and SOS while a sample address is shown (KC-137).
 
 ## Confidence Level
 

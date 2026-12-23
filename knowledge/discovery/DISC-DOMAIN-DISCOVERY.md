@@ -1,7 +1,7 @@
 ---
 id: DISC-DOMAIN-DISCOVERY
 title: Vault — Domain Discovery
-version: 0.1.0
+version: 0.2.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -51,8 +51,8 @@ boundaries should run.
 - **Events:** none exist in the code. Actions call services and change state directly
   (KC-038).
 - **Rules that name an owner:** only the account's owner decides who manages it
-  (KC-075), and relatives can view everything but not edit
-  (KC-075, KC-076).
+  (KC-075). Relatives can view but not edit (KC-075); how much they view is unsettled
+  (KC-076, KC-166). Family groups are allowed (KC-164).
 
 ## Interpretation
 
@@ -60,7 +60,7 @@ The likely areas (KC-039), with what each would own:
 
 | Area | Owns | Does not own | Risk |
 | --- | --- | --- | --- |
-| Accounts and family | People, sign-ins, links, nominees | Any document | High |
+| Accounts and family | People, sign-ins, groups, keepers, nominees | Any document | High |
 | Documents | Records, copies, categories, validity | Where they came from | High |
 | Connected sources | Links to DigiLocker, Drive and Parivahan, and consent | The documents themselves | High |
 | Emergency | What to say, who to call, sending | The facts it reads out | High |
@@ -81,7 +81,7 @@ The likely areas (KC-039), with what each would own:
 | --- | --- | --- |
 | Source connected or disconnected | Connected sources | Documents |
 | Documents updated | Documents | Home, search |
-| Link agreed or ended | Accounts and family | Documents, Personal details, Emergency |
+| Person joined or left a group, or agreed to be seen | Accounts and family | Documents, Personal details, Emergency |
 | Nominee named or removed | Accounts and family | Documents, Connected sources |
 | Emergency details changed | Personal details | Emergency |
 
@@ -108,7 +108,7 @@ The likely areas (KC-039), with what each would own:
 | --- | --- |
 | Is Personal details separate from Emergency? | Architecture |
 | Who owns the phone's position: Emergency, Nearby, or a shared service? | Architecture |
-| Can people form family groups later? Held for the owner. | `user-journeys` |
+| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | `user-journeys` |
 
 ## Recommendations
 
@@ -119,11 +119,13 @@ The likely areas (KC-039), with what each would own:
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
 
-- Links join two people, and nobody sees others through someone else (KC-129).
-- A nominee can edit details, contacts and sources (KC-118), but may not
-  share documents out, link relatives or delete the account (KC-119).
+- In a group, two people see each other's documents only once both have agreed
+  (KC-173). Nothing is visible from one group to another (KC-174).
+- A nominee can add documents, and edit details and contacts (KC-179,
+  KC-180), but may not unlink sources, share documents out, manage relatives or
+  close the account (KC-181).
 
 ## Confidence Level
 

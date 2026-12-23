@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.2.1
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -56,7 +56,7 @@ splash screen (KC-031). What each feature really does:
 | Open anything on screen by name, by voice | Works | KC-040, KC-057 |
 | Switch tabs by voice, with voice staying on across screens | Works | KC-051, KC-057 |
 | Read the choice back before acting | Works | KC-053 |
-| Cancel a choice | Works by touch. Missing by voice: the app asks "Cancel?" but is not listening | KC-155 |
+| Cancel a choice | Works by touch, and by voice for three seconds after the read-back. Voice tried on a simulator only | KC-188, KC-189 |
 | Ask "yes" or "no" before a call or SOS | Works; pressing a call button directly acts at once, by design | KC-052, KC-058, KC-160 |
 | Always show numbers, change the read-back time | Missing: settings exist in code with no screen | KC-047 |
 | Languages other than Indian English | Missing | KC-033 |
@@ -86,9 +86,9 @@ splash screen (KC-031). What each feature really does:
 
 | Feature | State | Evidence |
 | --- | --- | --- |
-| Show who, where, and what to tell the operator | Sample; the address is made up | KC-093 |
-| Call a contact or service | Message only | KC-034, KC-087 |
-| Send location and details to all contacts | Message only | KC-034, KC-087 |
+| Show who, where, and what to tell the operator | Sample, and labelled as sample | KC-191 |
+| Call a contact or service | Message only; says that nobody was called | KC-034, KC-190 |
+| Send location and details to all contacts | Message only; says that nothing was sent | KC-034, KC-190 |
 | Find nearby places, filter them, see directions | Sample; one travel time, labelled CAB | KC-091, KC-104 |
 | Real offline map | Missing, though the screen names a 42 MB map pack | KC-099 |
 | Start navigation | Message only | KC-086 |
@@ -101,8 +101,9 @@ splash screen (KC-031). What each feature really does:
 | Edit personal details or emergency contacts | Missing | KC-098 |
 | Lock, sign-in and encryption | Missing | KC-046 |
 | Own account for each family member | Missing | KC-065, KC-092 |
-| Open a relative's account, view-only | Missing | KC-075, KC-092 |
-| Nominee who can manage an account | Missing | KC-080, KC-092 |
+| Family group, with view-only access | Missing | KC-075, KC-164, KC-092 |
+| Profile for a person without a phone | Missing | KC-165, KC-092 |
+| Nominee who can manage an account and add documents | Missing | KC-080, KC-168, KC-092 |
 
 ## Interpretation
 
@@ -128,12 +129,10 @@ splash screen (KC-031). What each feature really does:
 
 ## Weaknesses
 
-- **The SOS screen shows a made-up address as real.** It sits under "Where you are
-  — read this out", with "last fix 9:14 am" (KC-093). Someone could read it to a
-  real operator.
-- **The demo claims success in an emergency.** SOS says "Location and details sent
-  to 3 contacts" and a call says "Calling 100", but nothing leaves the phone
-  (KC-087). Someone testing the app could believe help is coming.
+- **Emergency help is still only a demo.** The screen now says so (KC-191,
+  KC-190), but it cannot find the user, call or send.
+- **Saving offline still claims success:** "Saved to this phone", though no file is
+  saved (KC-190).
 - **The keypad is not yet "the guaranteed path"** the handoff calls it (KC-095).
 - **Setup makes a promise the app does not keep:** "you can add them later"
   (KC-083).
@@ -145,31 +144,31 @@ splash screen (KC-031). What each feature really does:
 | Question | Belongs to |
 | --- | --- |
 | Does this inventory match how the owner sees the app? | This investigation (owner) |
-| May a relative with view-only access share someone else's document (KC-125)? | `user-journeys` |
+| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | `user-journeys` |
 | How does the keypad reach tabs, filters and later results without numbering the tabs? | `user-journeys` |
 
 ## Recommendations
 
 - **Keep:** voice and number access as it is; the "yes" before calls and SOS; the
   service interfaces.
-- **Improve now, while it is a demo:** label the SOS address as sample data; make SOS
-  and calls say clearly that nothing was sent (both need the owner's yes); let people
-  cancel by voice; let people link sources after setup, or drop the promise; close the
-  keypad gaps.
-- **Improve next, in this order:** accounts and a lock, family links and
+- **Improve now, while it is a demo:** let people link sources after setup, or drop the
+  promise; close the keypad gaps.
+- **Improve next, in this order:** accounts and a lock, family groups and
   nominees, real location, calls and messages, then real documents from connected
   sources.
 - **Remove:** nothing.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
 
 - **Expiry:** a quiet line in the app for documents near expiry (KC-110).
 - **Languages:** test Hindi next (KC-111); Gujarati perhaps later (KC-112).
 - **Finding documents:** categories and search are enough for now (KC-123).
 - **Sharing:** a copy through the phone's share sheet, after consent, with a "yes"
   when started by voice or keypad (KC-124, KC-135).
+- **Sharing a relative's document:** not allowed (KC-172).
+- **Deleting:** no delete button for anyone (KC-183).
 - **Navigating:** stays inside Vault, using stored routes (KC-124).
 - **Paper documents:** scanned into Drive first (KC-132).
 - **Real calls and SOS:** never connected while a sample address is shown (KC-137).
@@ -181,6 +180,8 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
   made-up address, keypad gaps, missing code screen and missing editing were not in
   0.1.0.
 - **Revision 0.2.1:** added cancelling by voice, and moved real documents to last.
+- **Revision 0.3.0:** voice cancel and the demo labels are in the app, with the owner's
+  yes (KC-170). Family groups and people without a phone added.
 
 ## Confidence Level
 

@@ -1,7 +1,7 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.3.1
+version: 0.4.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -48,10 +48,14 @@ must never compromise on.
 
 - A person of about 25-40 who sets it up and also manages their parents' papers,
   and senior citizens, who are first-class users (KC-002).
-- Family members each have their own account and can open each other's (KC-065),
-  seeing every detail, including ID and insurance numbers (KC-076).
-- An owner can name a nominee, someone who may manage their account, including while the owner is alive, with the owner's approval
-  (KC-075, KC-080). Everyone else in the family can only view it.
+- Family members each have their own account and can open each other's (KC-065).
+  They can form a family group, not only pairs (KC-164).
+- What relatives may see is unsettled. The owner first said every detail
+  (KC-076), then only the documents (KC-166).
+- People without a phone are covered too (KC-165).
+- An owner can name a nominee, someone who may manage their account, including
+  while the owner is alive, with the owner's approval (KC-075, KC-080), and can add
+  new documents (KC-168). Everyone else in the family can only view it.
 
 **What it promises**
 
@@ -60,6 +64,8 @@ must never compromise on.
   cannot reach some of them (KC-095).
 - Documents come from accounts the user connects, such as DigiLocker and Drive.
   Nothing is uploaded by hand (KC-063).
+- Vault only gathers documents. The accounts they come from handle what happens after
+  a death (KC-167), and "no deletion is acceptable" (KC-169).
 - In an emergency, SOS sends the logged-in user's details (KC-064).
 - Security stays quiet: no padlock icons, with trust carried by showing who issued
   each document (KC-025).
@@ -103,10 +109,11 @@ oldest, can reach them by voice or by number.*
   one Android phone (KC-061).
 - **English is enough.** The app listens for Indian English only. The handoff
   suggests testing Hindi, and many parents may prefer another language.
-- **Each parent can have their own account.** Someone has to create it, verify it
-  and name a nominee, and the evidence does not say who helps with that.
-- **Relatives are happy to share everything.** With no way to hide a single item,
-  linking an account is all or nothing.
+- **Someone will help each parent start.** An account has to be created and verified,
+  and a person without a phone needs a relative to look after their profile
+  (proposal, KC-175).
+- **Relatives are happy to share all their documents.** There is no plan for hiding a
+  single one, and in a group more people see them.
 - **The connected services will allow this.** Nothing has been checked about
   partner access or terms for DigiLocker or Drive.
 
@@ -130,10 +137,9 @@ oldest, can reach them by voice or by number.*
 
 | Question | Belongs to |
 | --- | --- |
-| What happens to an account after its owner's death (KC-113)? | `user-journeys` |
+| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | `user-journeys` |
 | How will success be measured? Open; does not block Discovery. | This investigation (owner) |
 | Which languages should voice understand, and which first? | `feature-inventory` |
-| How do two people link accounts, and how does a link or a nominee's access end? | `user-journeys` |
 | What do Indian privacy law and the DigiLocker and Drive terms require before real documents are stored? | `technical-architecture` |
 
 ## Recommendations
@@ -149,7 +155,7 @@ oldest, can reach them by voice or by number.*
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
 
 - **Name:** call the nominee a "vault manager", because "nominee" already means
   something else in banking, and the sample data uses it that way (KC-101, KC-140).
@@ -166,6 +172,8 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
   one sentence. An audit agent's corrections are in: voice and keypad reach, the
   handoff's privacy promises, and "3 profiles".
 - **Revision 0.3.1:** the owner's word "nominee" restored.
+- **Revision 0.4.0:** the owner's answers on groups, people without a phone, death,
+  nominees and deletion.
 
 ## Confidence Level
 

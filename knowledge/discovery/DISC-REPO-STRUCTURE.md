@@ -1,7 +1,7 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.3.1
+version: 0.3.2
 status: Approved
 owner: Architecture
 reviewers:
@@ -48,7 +48,7 @@ people's real documents.
 | `.oriveda-framework/` | Oriveda, as a git submodule |
 
 - Version control began on 2026-12-23, and the project is on GitHub in a public
-  repository (KC-163).
+  repository (KC-192).
 - There is no CI, and the app's README is still the template text (KC-029).
 
 **Inside `VaultApp/src`**

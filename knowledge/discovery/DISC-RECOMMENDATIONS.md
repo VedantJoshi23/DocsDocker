@@ -1,7 +1,7 @@
 ---
 id: DISC-RECOMMENDATIONS
 title: Vault — Recommendations
-version: 0.1.0
+version: 0.2.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -58,7 +58,12 @@ in what order, and what only the owner can decide. It adds no new findings.
 - The content is sample data and the outside services are stubs (KC-035,
   KC-034).
 - The owner has set the main rules for accounts, family access and nominees
-  (KC-065, KC-075). None of it is built (KC-092).
+  (KC-065, KC-075). They have since allowed family groups (KC-164), covered people
+  without a phone (KC-165), and said that a nominee can add documents
+  (KC-168), that nothing changes at death (KC-167) and that "no deletion is
+  acceptable" (KC-169). None of it is built (KC-092).
+- Done in the demo, with the owner's yes (KC-170): cancelling by voice, and
+  labels on calls, SOS and the sample address.
 
 ## Interpretation
 
@@ -89,9 +94,9 @@ What to **improve**, in order:
 | --- | --- | --- |
 | Now, for the project | Run checks automatically; replace the template README | `repo-structure` |
 | Now, to learn early | Start the check of privacy law and of the DigiLocker and Drive terms, because it could rule a source out | `technical-architecture` |
-| Now, in the demo, **if the owner agrees** | Label the made-up SOS address as sample data; stop claiming that calls and messages were sent | `technical-debt` |
-| Now, in the demo | Let people cancel by voice; let the keypad reach every screen, filter and result; allow linking after setup, or drop the promise | `user-journeys`, `technical-debt` |
-| First real step | Design people, sign-in, links and nominees together, with a lock and encryption | `domain-discovery`, `technical-architecture` |
+| Now, on a phone | Try cancelling by voice with a real person | `technical-debt` |
+| Now, in the demo | Let the keypad reach every screen, filter and result; allow linking after setup, or drop the promise | `user-journeys`, `technical-debt` |
+| First real step | Design people, sign-in, groups, keepers and nominees together, with a lock and encryption | `domain-discovery`, `technical-architecture` |
 | Next | A data layer, records with owners, each fact stored once, real dates; correcting details and contacts; a screen to enter the code | `data-model`, `feature-inventory` |
 | Then | Real location, calls and messages | `technical-architecture` |
 | Before real documents | Finish the legal and terms check; consent for each link; a decision on speech leaving the phone | `technical-architecture` |
@@ -109,13 +114,21 @@ document has moved.
 
 **For the owner, before accounts are designed**
 
-1. Are family links only between two people, or also groups?
-2. Does Vault cover people who cannot sign in themselves?
-3. What happens to an account after its owner's death?
+1. May relatives see only your documents, or also your emergency details (blood group,
+   allergies), or everything, including bank and insurance details? The two answers so
+   far differ (KC-076, KC-166). Suggested: documents and emergency
+   details.
+
+**For the owner's read-through**
+
+2. Does "no deletion" also stop an owner? The stores require a way to delete an account
+   (KC-193). Suggested: no delete button for documents, but an owner can close
+   their account.
 
 **For someone qualified, before real documents**
 
-4. What do Indian privacy law and the DigiLocker and Drive terms require?
+3. What do Indian privacy law and the DigiLocker and Drive terms require, including
+   consent for children and dependent adults, and a nominee after a death?
 
 ## Recommendations
 
@@ -131,16 +144,19 @@ to judge.
 | 5 | If nothing said matches, do nothing. A second guess never counts as a yes. | Handoff and current behaviour (KC-157, KC-042) |
 | 6 | Every screen after setup can be used by voice, and by number. | Vision and handoff (KC-079, KC-003) |
 | 7 | Sample information is never shown as real in an emergency, and an old position shows its age. | Proposed |
-| 8 | Vault itself never stores or logs what a user says. | Current behaviour (KC-152); proposed as a law |
+| 8 | Vault offers no way to delete a document. | Owner (KC-169); its exact reach is proposed (KC-183) |
+| 9 | Vault itself never stores or logs what a user says. | Current behaviour (KC-152); proposed as a law |
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
 
 - Extend law 1 to sharing (KC-135).
-- Add to law 3 that nobody sees an account unless its owner agrees (KC-116).
-- Label the SOS address as sample data (KC-138), and make the keypad reach
-  everything (KC-136).
+- Add to law 3 that nobody sees an account unless its owner agrees (KC-173).
+- Until the owner confirms, relatives see documents only (KC-171).
+- Groups by mutual agreement (KC-173), and a keeper for a person without a phone
+  (KC-175).
+- Make the keypad reach everything (KC-136).
 - Test Hindi next (KC-111).
 
 ## Review

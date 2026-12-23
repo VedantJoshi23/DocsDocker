@@ -505,6 +505,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-007]
     investigation: user-journeys
+    notes: "How much of an account relatives can open is narrower for now. See KC-166 and the default proposed after it."
   - id: KC-066
     statement: "Only an account's owner can edit it. Other family members can only view it."
     status: fact
@@ -603,6 +604,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-009]
     investigation: hidden-business-rules
+    notes: "Conflicts with the owner's later answer (KC-166). Until they settle it, the working default is documents only."
   - id: KC-077
     statement: "The owner confirmed that the repo-structure investigation matches their view of the project."
     status: fact
@@ -712,6 +714,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-012]
     investigation: technical-debt
+    superseded_by: KC-190
     notes: "Expected in a demo; dangerous if anyone relies on it in an emergency."
   - id: KC-088
     statement: "The date, last-synced time, \"3 profiles\" and Recently opened list on home are fixed sample text."
@@ -762,6 +765,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-013]
     investigation: hidden-business-rules
+    superseded_by: KC-191
   - id: KC-094
     statement: "Linking a source changes only its label and the summary line on the setup screen. All 16 sample documents are shown whether or not anything is linked."
     status: fact
@@ -913,6 +917,7 @@ claims:
     confidence: 65
     evidence_ids: [EVD-015, EVD-011]
     investigation: hidden-business-rules
+    superseded_by: KC-187
   - id: KC-114
     statement: "The owner approves a nominee once, when naming them, and can withdraw it at any time."
     status: inference
@@ -925,30 +930,35 @@ claims:
     confidence: 50
     evidence_ids: [EVD-015]
     investigation: hidden-business-rules
+    superseded_by: KC-182
   - id: KC-116
     statement: "Both people must agree to a family link."
     status: inference
     confidence: 65
     evidence_ids: [EVD-015, EVD-007]
     investigation: user-journeys
+    superseded_by: KC-173
   - id: KC-117
     statement: "One person invites and the other accepts. Either can end the link, which stops online access at once; saved copies go when that phone next connects."
     status: assumption
     confidence: 55
     evidence_ids: [EVD-015]
     investigation: user-journeys
+    superseded_by: KC-174
   - id: KC-118
     statement: "There is one nominee at first, who can edit details, emergency contacts and sources."
     status: inference
     confidence: 65
     evidence_ids: [EVD-015, EVD-009]
     investigation: hidden-business-rules
+    superseded_by: KC-180
   - id: KC-119
     statement: "A nominee may not share documents out or remove relatives. Linking relatives, naming a nominee and deleting the account stay with the owner."
     status: assumption
     confidence: 52
     evidence_ids: [EVD-015]
     investigation: hidden-business-rules
+    superseded_by: KC-181
   - id: KC-120
     statement: "A son or daughter can help set up on the parent's phone, with the parent approving by their own code."
     status: inference
@@ -985,6 +995,7 @@ claims:
     confidence: 45
     evidence_ids: [EVD-015]
     investigation: hidden-business-rules
+    superseded_by: KC-172
   - id: KC-126
     statement: "Before real documents, Vault needs sign-in, a lock, encryption, the phone's real location, working calls and SOS, consent for each link, a privacy-law and source-terms check, and a decision on speech leaving the phone."
     status: inference
@@ -1009,18 +1020,21 @@ claims:
     confidence: 62
     evidence_ids: [EVD-015, EVD-007]
     investigation: domain-discovery
+    superseded_by: KC-164
   - id: KC-130
     statement: "What relatives can see includes financial references."
     status: inference
     confidence: 85
     evidence_ids: [EVD-015, EVD-009]
     investigation: hidden-business-rules
+    superseded_by: KC-171
   - id: KC-131
     statement: "Hiding single items from relatives is not in the first version."
     status: inference
     confidence: 62
     evidence_ids: [EVD-015, EVD-009]
     investigation: feature-inventory
+    superseded_by: KC-171
   - id: KC-132
     statement: "Paper documents reach Vault by being scanned into Drive."
     status: inference
@@ -1039,6 +1053,7 @@ claims:
     confidence: 45
     evidence_ids: [EVD-015]
     investigation: user-journeys
+    superseded_by: KC-165
   - id: KC-135
     statement: "Sharing started by voice or keypad needs a \"yes\", like calls. A direct tap opens the share sheet."
     status: inference
@@ -1063,6 +1078,7 @@ claims:
     confidence: 57
     evidence_ids: [EVD-015]
     investigation: feature-inventory
+    superseded_by: KC-191
   - id: KC-139
     statement: "Once Vault has a lock, the signed-in person's emergency screen opens without unlocking Vault. Everything else, relatives' accounts included, stays locked."
     status: inference
@@ -1132,6 +1148,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-016]
     investigation: hidden-business-rules
+    superseded_by: KC-188
   - id: KC-148
     statement: "Changing screen, changing the list on screen or leaving the app cancels a waiting command, so a number never acts on something it was not said about."
     status: fact
@@ -1180,6 +1197,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-016]
     investigation: technical-debt
+    superseded_by: KC-188
   - id: KC-156
     statement: "Personal details that are open stay revealed if the app only goes to the background."
     status: fact
@@ -1254,6 +1272,254 @@ claims:
     confidence: 100
     evidence_ids: [EVD-018]
     investigation: repo-structure
+    superseded_by: KC-192
+```
+
+## EVD-019
+
+```yaml
+id: EVD-019
+type: conversation
+source: "Owner's answers on 2026-12-23 at 13:05 UTC"
+received: 2026-12-23
+summary: "Approval for voice cancel, the demo labels and a push; and answers about family groups, people without a phone, death, what relatives see, nominees and deletion."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-164
+    statement: "Family links are not limited to two people. A family group can be formed."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-165
+    statement: "Vault should also cover people without a phone. The owner left it to the assistant to work out how their access and data are handled."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-019]
+    investigation: hidden-business-rules
+    notes: "The owner's words were \"sign in people without phone\"."
+  - id: KC-166
+    statement: "The owner said that family members \"will just only be able to see uploaded documents\"."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-019]
+    investigation: hidden-business-rules
+    notes: "Can mean documents and nothing else, or view-only. It conflicts with the earlier \"Every details\" (KC-076). \"Uploaded\" must mean fetched from connected accounts, because there is no upload screen (KC-063)."
+  - id: KC-167
+    statement: "Nothing in Vault needs to change when an owner dies. The owner's reason is that Vault only gathers documents, and the accounts they come from handle that separately."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-168
+    statement: "A nominee can add new documents."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-169
+    statement: "The owner said \"No deletion is acceptable\"."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-019]
+    investigation: hidden-business-rules
+    notes: "It follows the sentence about nominees, so it might be meant only for nominees and relatives."
+  - id: KC-170
+    statement: "The owner approved letting people cancel by voice, labelling the SOS address as sample data, and making calls and SOS say that nothing was sent."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-019]
+    investigation: feature-inventory
+```
+
+## EVD-020
+
+```yaml
+id: EVD-020
+type: other
+source: "Owner's proxy and mediator (AI agents), NOT the owner, round 3, 2026-12-23"
+received: 2026-12-23
+summary: "How to apply the owner's 13:05 answers where they can be read more than one way. The owner has not confirmed any of this."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-171
+    statement: "Until the owner confirms, relatives see documents only, and cannot change them. My information and the emergency profile stay private. A document still shows the numbers printed on it."
+    status: inference
+    confidence: 60
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+    notes: "The narrowest reading, because access is easier to widen than to take back."
+  - id: KC-172
+    statement: "Relatives may not share someone else's document out of Vault."
+    status: inference
+    confidence: 60
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-173
+    statement: "Any member can invite. The newcomer is shown who is in the group and agrees. Two people see each other's documents only once both have agreed: each existing member gets one yes-or-no question about the newcomer, and no answer means no."
+    status: inference
+    confidence: 62
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: user-journeys
+  - id: KC-174
+    statement: "Anyone can leave a group. Online access stops at once, and saved copies go when that phone next connects. A person can be in several groups, and nothing is visible across them."
+    status: assumption
+    confidence: 55
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: user-journeys
+  - id: KC-175
+    statement: "A person without a phone has a profile without a sign-in of its own, looked after by one signed-in relative, the \"keeper\". It moves to their own sign-in if they get one."
+    status: inference
+    confidence: 62
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: user-journeys
+  - id: KC-176
+    statement: "A keeper would add documents for such a profile through a Drive folder, because fetching from DigiLocker needs a code sent to the mobile number registered with that person's Aadhaar."
+    status: inference
+    confidence: 60
+    evidence_ids: [EVD-020, EVD-019, EVD-022]
+    investigation: user-journeys
+    notes: "The folder belongs to the keeper's Google account, so the stand-in needs access to it too."
+  - id: KC-177
+    statement: "A keeper names a stand-in at the start and cannot leave until someone takes over. If the keeper dies or loses access, the profile stays viewable and unchanged until the stand-in takes over."
+    status: assumption
+    confidence: 55
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: user-journeys
+    notes: "A deliberate exception to \"nothing changes at death\": here someone else's profile would be left unattended."
+  - id: KC-178
+    statement: "SOS sends the keeper's own details unless they first choose the other person, whose name is then shown and spoken."
+    status: assumption
+    confidence: 55
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-179
+    statement: "For a nominee, adding documents means linking a source or adding to a linked Drive folder, since Vault has no upload screen."
+    status: inference
+    confidence: 80
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-180
+    statement: "There is one nominee at first, who may also edit details and emergency contacts."
+    status: inference
+    confidence: 60
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-181
+    statement: "A nominee may not unlink sources, share documents out, manage relatives, name a nominee or close the account."
+    status: inference
+    confidence: 60
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-182
+    statement: "The owner can see what a nominee added or changed."
+    status: assumption
+    confidence: 50
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-183
+    statement: "Nobody can delete a document in Vault, its owner included."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-184
+    statement: "Unlinking a source hides its documents in Vault, and the originals stay where they are. Only the account's owner may unlink, or the keeper of a profile, after a warning. A keeper's group is told."
+    status: inference
+    confidence: 62
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-185
+    statement: "Clearing a relative's saved copies when their access ends does not count as deletion."
+    status: inference
+    confidence: 70
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-186
+    statement: "Only the owner can close their account. That removes Vault's copies, never the originals."
+    status: inference
+    confidence: 60
+    evidence_ids: [EVD-020, EVD-019, EVD-022]
+    investigation: hidden-business-rules
+  - id: KC-187
+    statement: "Vault has no special rule at death. Family links and any existing nominee simply continue."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-020, EVD-019]
+    investigation: hidden-business-rules
+    notes: "For the legal check: nobody can then withdraw the nominee, and documents disappear if the source account closes."
+```
+
+## EVD-021
+
+```yaml
+id: EVD-021
+type: repository
+source: "VaultApp/ at commit f568d29, tried on the iOS simulator on 2026-12-23"
+received: 2026-12-23
+summary: "Voice cancel and the demo labels."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-188
+    statement: "After an ordinary command is read back, the microphone opens for three seconds. \"Cancel\", \"no\" or \"stop\" drops the command at once; other talk is ignored, but can hold the command back by up to three seconds more. CANCEL and the keypad still work."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-021, EVD-019]
+    investigation: hidden-business-rules
+    notes: "The read-back now ends \"Cancel if wrong.\", so that the app cannot hear itself say \"cancel\". The microphone is off while the app speaks."
+  - id: KC-189
+    statement: "On the iOS simulator, with a computer voice, all nine cancels spoken 0.3 to 1.7 seconds after the read-back worked, and other talk or silence did not cancel. It has not been tried on a real phone or by a person."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-021]
+    investigation: technical-debt
+  - id: KC-190
+    statement: "In the demo, a call says \"Demo: 100 was not called\" and SOS says \"Demo: nothing was sent\". Saving offline still says \"Saved to this phone\", though no file is saved."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-021, EVD-019]
+    investigation: technical-debt
+  - id: KC-191
+    statement: "The SOS screen still shows a fixed sample address, coordinates, accuracy and nearest hospital, now under \"Sample address — not where you are\". The accuracy and the operator lines are marked as samples too. The app does not read the phone's position."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-021, EVD-019]
+    investigation: hidden-business-rules
+  - id: KC-192
+    statement: "The project is in the public GitHub repository VedantJoshi23/DocsDocker. The owner approved a push up to commit 532e8bf on 2026-12-23."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-021, EVD-018, EVD-019]
+    investigation: repo-structure
+```
+
+## EVD-022
+
+```yaml
+id: EVD-022
+type: other
+source: "Public web pages, read as search results on 2026-12-23: developer.apple.com/news/?id=12m75xbj; support.google.com/googleplay/android-developer/answer/13327111; blog.digilocker.gov.in/how-to-sign-up-for-digilocker"
+received: 2026-12-23
+summary: "Store rules on closing accounts, and how DigiLocker checks who someone is."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-193
+    statement: "Apple and Google Play both require an app that lets people create accounts to let them delete the account from inside the app. Google also asks for a web link, and says that only disabling an account is not enough."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-022]
+    investigation: technical-architecture
+    notes: "Read from search results. Check the full rules before release. This limits how far \"no deletion\" (KC-169) can go."
+  - id: KC-194
+    statement: "Fetching issued documents from DigiLocker needs Aadhaar, and that code goes to the mobile number registered with Aadhaar. Whether a child can have their own DigiLocker account was not found."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-022]
+    investigation: technical-architecture
 ```
 
 ## Investigation coverage
@@ -1262,12 +1528,12 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 14 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 31 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
-| `user-journeys` | 13 | 45 | Draft: `DISC-USER-JOURNEYS`. |
+| `feature-inventory` | 30 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `user-journeys` | 15 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
-| `domain-discovery` | 6 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 12 | 78 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 36 | 45 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
+| `technical-architecture` | 14 | 78 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 48 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 13 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 3 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
@@ -1275,14 +1541,16 @@ claims:
 
 **Held for the owner, before accounts are designed**
 
-1. Are family links only between two people, or also groups? The proposal
-   (KC-129) works either way.
-2. Does Vault cover people who cannot sign in themselves (KC-134)?
-   Keeping person and sign-in apart (KC-133) works either way.
-3. What happens after an owner's death (KC-113)?
+1. May relatives see only documents, or also emergency details, or everything? The
+   owner's two answers (KC-076, KC-166) differ. The documents
+   use the narrowest reading until this is settled (KC-171).
 
 **Held for the owner's read-through**
 
+2. How "no deletion" fits with the stores' rule that people can delete their account
+   (KC-169, KC-193).
+3. The steps proposed for groups, people without a phone and nominees
+   (KC-173, KC-175, KC-180).
 4. The rest of Business Vision, the Feature Inventory, expiry warnings
    (KC-110), the measure of success (KC-127) and the name "vault
    manager" (KC-140).
@@ -1290,11 +1558,12 @@ claims:
 **Before real documents go in**
 
 5. A check of Indian privacy law and of the DigiLocker and Drive terms, by someone
-   qualified (KC-126).
+   qualified (KC-126). It should cover consent for children and dependent
+   adults, closing an account, and a nominee who carries on after a death.
 6. API documents and partner access for DigiLocker, Drive and Parivahan. All are
    stubs (KC-034).
 7. The missing lock and encryption (KC-046) and the fixed SOS address
-   (KC-093).
+   (KC-191).
 
 **Whenever possible**
 

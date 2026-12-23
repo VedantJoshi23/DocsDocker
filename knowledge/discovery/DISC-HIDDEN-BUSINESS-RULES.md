@@ -1,7 +1,7 @@
 ---
 id: DISC-HIDDEN-BUSINESS-RULES
 title: Vault — Hidden Business Rules
-version: 0.1.0
+version: 0.2.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -61,11 +61,12 @@ guess, so they are kept on purpose and not broken by accident.
 
 **Acting**
 
-8. Every command is read back first, and runs when the read-back ends unless
-   cancelled. Sharing is included (KC-043). The app waits for the spoken confirmation
-   to finish (KC-053).
-9. While an ordinary command waits, the microphone is off. Only CANCEL, or a keypad
-   entry that matches nothing, stops it (KC-147).
+8. Every command is read back first, and the app waits for its own voice to finish
+   (KC-053). An ordinary command then goes ahead unless cancelled. Sharing is included
+   (KC-043).
+9. With voice on, there are three seconds after the read-back to say "cancel", "no"
+   or "stop". Other talk is ignored. CANCEL and the keypad also work
+   (KC-188).
 10. Changing screen, changing the list or leaving the app cancels it too
     (KC-148).
 
@@ -86,9 +87,15 @@ guess, so they are kept on purpose and not broken by accident.
 **Accounts, set by the owner but not built**
 
 16. SOS sends the logged-in user's details (KC-064).
-17. Relatives see every detail but edit nothing (KC-076, KC-075).
+17. Relatives edit nothing (KC-075). What they see is unsettled: every detail
+    (KC-076), or only documents (KC-166).
 18. Only the owner decides who manages their account (KC-080).
 19. Documents arrive only from connected accounts (KC-063).
+20. Family members can form a group (KC-164), and people without a phone are
+    covered (KC-165).
+21. A nominee can add new documents (KC-168).
+22. "No deletion is acceptable" (KC-169).
+23. Nothing changes in Vault when an owner dies (KC-167).
 
 ## Interpretation
 
@@ -96,8 +103,8 @@ guess, so they are kept on purpose and not broken by accident.
   police. Other commands go ahead unless cancelled.
 - **Rule 13 is the exception.** It trusts a deliberate press. It was explained to the
   owner, who has used the app since and not objected.
-- **Sharing does not follow the same idea yet.** By voice it runs when the read-back
-  ends (KC-043). That is harmless while it only shows a message.
+- **Sharing does not follow the same idea yet.** By voice it runs unless cancelled
+  (KC-043). That is harmless while it only shows a message.
 
 ## Hidden Assumptions
 
@@ -116,31 +123,44 @@ guess, so they are kept on purpose and not broken by accident.
 - Most of these rules lived only in code and conversation until now.
 - The handoff still states two rules the owner has replaced: that the panel closes
   after each command, and that calls and SOS run unless cancelled.
-- **The app asks "Cancel?" and does not listen for the answer** (KC-155).
+- **"No deletion" cannot be absolute.** The app stores require a way to delete an
+  account from inside the app (KC-193).
 
 ## Questions
 
 | Question | Belongs to |
 | --- | --- |
 | Is 15 seconds right for seniors? | A session with a senior user |
-| Should relatives be able to share someone else's document (KC-125)? | This investigation (owner), when accounts are designed |
+| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | This investigation (owner), before accounts are designed |
+| Does "no deletion" cover the owner too, and how does it fit with closing an account? | This investigation (owner) |
 
 ## Recommendations
 
 - **Keep:** all of the rules above. The candidates for the Constitution are listed in
   `DISC-RECOMMENDATIONS`.
-- **Improve:** let people cancel by voice; make real sharing follow the same rule as
+- **Improve:** make real sharing follow the same rule as
   calls (proposal, KC-135).
 - **Remove:** nothing.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
 
 - Sharing by voice or keypad needs a "yes" (KC-135).
 - Real calls and SOS are never connected while a sample address is shown
   (KC-137).
-- What relatives see includes financial references (KC-130).
+- **What relatives see:** documents only, until the owner confirms (KC-171). They may
+  not share them out of Vault (KC-172).
+- **Nominee:** one at first. They add documents by linking a source or through a linked
+  Drive folder, and may edit details and contacts (KC-179, KC-180). They may
+  not unlink, share out, manage relatives, name a nominee or close the account
+  (KC-181). The owner can see what they changed (KC-182).
+- **Deleting:** nobody can delete a document (KC-183). Unlinking a source only
+  hides its documents (KC-184). Clearing a relative's saved copies when access ends is
+  not deletion (KC-185). Only the owner can close their account, which never
+  touches the originals (KC-186).
+- **Death:** no special rule. Links and an existing nominee continue
+  (KC-187).
 
 ## Confidence Level
 

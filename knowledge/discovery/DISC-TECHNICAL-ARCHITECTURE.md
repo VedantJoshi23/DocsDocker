@@ -1,7 +1,7 @@
 ---
 id: DISC-TECHNICAL-ARCHITECTURE
 title: Vault — Technical Architecture
-version: 0.1.0
+version: 0.2.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -85,6 +85,8 @@ which decisions are still open.
 ## Hidden Assumptions
 
 - That DigiLocker, Drive and Parivahan will let an app like this fetch documents.
+- That a family can manage DigiLocker for someone without a phone. Its code goes to the
+  mobile number registered with that person's Aadhaar (KC-194).
 - That one app can serve both a demo and real use. Mixing sample and real data in an
   emergency app would be dangerous.
 - That a nominee's phone may hold a parent's documents.
@@ -99,6 +101,8 @@ which decisions are still open.
 ## Weaknesses
 
 - No layer where loading, failure or a different person's data could enter.
+- "No deletion" (KC-169) and the stores' rule that people can delete their account
+  (KC-193) have to be fitted together.
 - No security design, though the app is meant for identity documents.
 - Speech relies on native code that has no automated tests (KC-072).
 
@@ -123,11 +127,13 @@ which decisions are still open.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
 
 - **Before real documents go in:** sign-in, a lock, encryption, the phone's real
   location, working calls and SOS, consent for each link, a legal and terms check, and
-  a decision on speech leaving the phone (KC-126).
+  a decision on speech leaving the phone (KC-126). The legal check should also cover
+  consent for children and dependent adults, closing an account, and a nominee who
+  carries on after the owner's death (KC-187).
 
 ## Confidence Level
 
