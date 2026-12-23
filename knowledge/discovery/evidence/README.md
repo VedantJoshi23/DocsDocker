@@ -855,6 +855,7 @@ claims:
     confidence: 95
     evidence_ids: [EVD-014]
     investigation: hidden-business-rules
+    superseded_by: KC-160
   - id: KC-107
     statement: "The owner's \"vision is right\" answered a question about the one-sentence vision. The rest of the Business Vision document has not been reviewed by them."
     status: fact
@@ -1076,20 +1077,178 @@ claims:
     notes: "Chosen to avoid confusion with a bank nominee (EVD-013). The owner can change it."
 ```
 
+## EVD-016
+
+```yaml
+id: EVD-016
+type: repository
+source: "VaultApp/ at commit ca822b0 and vault_handoff/seed_data.json, read for the remaining investigations, 2026-12-23"
+received: 2026-12-23
+summary: "Facts about stored data, behaviour that is only visible in code, and platforms."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-141
+    statement: "The same personal fact is stored as separate text in several places. Blood group is in the user record, the SOS script and the home banner line; the ABHA number is in the user record, a document, the SOS script and My information."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016, EVD-002]
+    investigation: data-model
+  - id: KC-142
+    statement: "The copies already disagree. From home's date of 12 September, \"42 days left\" on the licence gives 24 October, but My information says 20 October. The PUC certificate gives 30 September against 26 September."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-016, EVD-002]
+    investigation: data-model
+  - id: KC-143
+    statement: "Distances, travel times, dates and identity numbers are stored as display text, some already partly masked. The sample driving licence and vehicle registration numbers are shown in full."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016, EVD-002]
+    investigation: data-model
+  - id: KC-144
+    statement: "The only links between records are a document to its category, Recently opened to its documents, and a source to its documents by the source's name. Contacts, information groups and the SOS script belong to nobody in particular."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016, EVD-002]
+    investigation: data-model
+  - id: KC-145
+    statement: "The three trusted contacts are a wife, a father and a family physician. SOS sends to all of them."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016, EVD-002]
+    investigation: data-model
+  - id: KC-146
+    statement: "Two of the six nearby places, a government health centre and a fire station, match no filter and appear only under ALL."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016, EVD-002]
+    investigation: feature-inventory
+  - id: KC-147
+    statement: "While an ordinary command waits to run, the microphone is off: only CANCEL, or a keypad entry that matches nothing, stops it. While a call or SOS question is open, unrelated talk is ignored."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: hidden-business-rules
+  - id: KC-148
+    statement: "Changing screen, changing the list on screen or leaving the app cancels a waiting command, so a number never acts on something it was not said about."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: hidden-business-rules
+  - id: KC-149
+    statement: "Revealed personal details are hidden again when the user leaves My information."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: hidden-business-rules
+  - id: KC-150
+    statement: "If the microphone is refused, or voice fails three times running, the keypad opens in its place."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: hidden-business-rules
+  - id: KC-151
+    statement: "A single digit or number word always means a position on screen, never part of a name. Longer digits must match a whole number, so \"10\" does not reach \"Ambulance 108\"."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: hidden-business-rules
+  - id: KC-152
+    statement: "On Android 13 and later, with on-device recognition, the app records the microphone itself and passes the sound to the recogniser. On both platforms the app keeps sound only briefly in memory, and the Android log never contains words."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: technical-architecture
+  - id: KC-153
+    statement: "On-device speech recognition is used whenever the phone offers it for Indian English. On Android that needs version 12 or later."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: technical-architecture
+  - id: KC-154
+    statement: "The app targets iOS 15.1 and later and Android 7 (API 24) and later. iPhone is portrait."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: technical-architecture
+  - id: KC-155
+    statement: "The app asks \"Cancel?\" aloud but is not listening for the answer, so an ordinary command cannot be cancelled by voice."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: technical-debt
+  - id: KC-156
+    statement: "Personal details that are open stay revealed if the app only goes to the background."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-016]
+    investigation: technical-debt
+```
+
+## EVD-017
+
+```yaml
+id: EVD-017
+type: conversation
+source: "Owner's messages on 2026-12-23, second pass after review"
+received: 2026-12-23
+summary: "Requests and decisions the reviews found missing from this log, and how Discovery was run."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-157
+    statement: "When the best guess matches nothing and is not a number, the recogniser's other guesses are tried in order. The owner asked for this. They are never tried for an answer to a call or SOS question."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-017, EVD-004]
+    investigation: hidden-business-rules
+  - id: KC-158
+    statement: "Design decisions by the owner: scroll indicators hidden on every screen, home's spacing left as it was, a stronger 7 on the SOS button, and the original navy icon background kept."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-017]
+    investigation: feature-inventory
+  - id: KC-159
+    statement: "The owner asked for screens to be built one at a time, stopping after each so they can compare it with the design."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-017]
+    investigation: recommendations
+  - id: KC-160
+    statement: "The owner agreed to a \"yes\" before calls and SOS. The reason put to them was that someone nearby could trigger one by voice. They were then told that a direct press goes straight ahead, and have not objected."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-017]
+    investigation: hidden-business-rules
+  - id: KC-161
+    statement: "Drafting continued before earlier investigations were Frozen, which departs from the order in OV-001. It was done under the owner's delegation (KC-109). One read-through by the owner covers every unreviewed document."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-017]
+    investigation: recommendations
+  - id: KC-162
+    statement: "Speech stopped working completely on the owner's phone on 2026-12-23 while the automated tests were passing."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-017, EVD-006]
+    investigation: technical-debt
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 10 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 14 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 29 | 45 | Draft: `DISC-FEATURE-INVENTORY`. Not yet reviewed by the owner. |
-| `user-journeys` | 13 | 45 | Ready to draft. Proposals for links and nominees come from the owner's proxy. |
-| `data-model` | 8 | 65 | Clear for one person. Accounts, links and nominees are not modelled yet. |
-| `domain-discovery` | 6 | 55 | Thin: the domain list (KC-039) is an inference. Checked for domain events: none exist (KC-038). |
-| `technical-architecture` | 9 | 78 | Ready to draft. Non-functional requirements known: offline and accessibility. None found for performance or security. |
-| `hidden-business-rules` | 30 | 45 | Ready to draft. |
-| `technical-debt` | 10 | 85 | Ready to draft. |
-| `recommendations` | 1 | 100 | Process only. It sums up the other nine, so it comes last. |
+| `feature-inventory` | 31 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `user-journeys` | 13 | 45 | Draft: `DISC-USER-JOURNEYS`. |
+| `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
+| `domain-discovery` | 6 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
+| `technical-architecture` | 12 | 78 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 36 | 45 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `technical-debt` | 13 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
+| `recommendations` | 3 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps
 
@@ -1124,5 +1283,5 @@ claims:
 
 - [x] At least one evidence item is logged.
 - [x] Nine areas have fact or inference claims, and `recommendations`
-      waits for the other nine.
+      sums them up.
 - [x] Gaps that would change the conclusions have been raised with the owner.

@@ -1,7 +1,7 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.3.0
+version: 0.3.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -50,11 +50,8 @@ must never compromise on.
   and senior citizens, who are first-class users (KC-002).
 - Family members each have their own account and can open each other's (KC-065),
   seeing every detail, including ID and insurance numbers (KC-076).
-- An owner can name a vault manager (the owner's word: "nominee") who may manage
-  their account, including while the owner is alive, with the owner's approval
+- An owner can name a nominee, someone who may manage their account, including while the owner is alive, with the owner's approval
   (KC-075, KC-080). Everyone else in the family can only view it.
-- So a son or daughter can manage a parent's papers, as the handoff expects, only
-  as that parent's vault manager.
 
 **What it promises**
 
@@ -89,6 +86,9 @@ Vault solves three problems for one family:
 3. **Most apps are hard for older people.** Saying "four" or "vehicle" is easier
    than finding a small button.
 
+Under the owner's rules, a son or daughter can manage a parent's papers, as the
+handoff expects, only as that parent's nominee.
+
 What sets it apart is the combination: a family's papers and emergency details,
 usable by someone who finds ordinary apps difficult. Voice and number access is
 therefore the product, not an extra feature.
@@ -104,7 +104,7 @@ oldest, can reach them by voice or by number.*
 - **English is enough.** The app listens for Indian English only. The handoff
   suggests testing Hindi, and many parents may prefer another language.
 - **Each parent can have their own account.** Someone has to create it, verify it
-  and name a vault manager, and the evidence does not say who helps with that.
+  and name a nominee, and the evidence does not say who helps with that.
 - **Relatives are happy to share everything.** With no way to hide a single item,
   linking an account is all or nothing.
 - **The connected services will allow this.** Nothing has been checked about
@@ -120,10 +120,10 @@ oldest, can reach them by voice or by number.*
 - **Family access raises the stakes.** Anyone holding one unlocked phone could
   read the whole family's IDs, and the app has no lock yet (KC-046).
 - **Family is in the promise but not in the product.** No screen covers accounts,
-  links or vault managers (KC-023, KC-092).
+  links or nominees (KC-023, KC-092).
 - **Voice pulls against offline use and privacy.** Without on-device recognition,
   speech needs the network, and with voice left on, sound may go to Apple or
-  Google for as long as it stays on (KC-103).
+  Android's default recogniser for as long as it stays on (KC-103).
 - **No measure of success** is recorded, and pricing is undecided (KC-082).
 
 ## Questions
@@ -133,14 +133,14 @@ oldest, can reach them by voice or by number.*
 | What happens to an account after its owner's death (KC-113)? | `user-journeys` |
 | How will success be measured? Open; does not block Discovery. | This investigation (owner) |
 | Which languages should voice understand, and which first? | `feature-inventory` |
-| How do two people link accounts, and how does a link or a vault manager's access end? | `user-journeys` |
+| How do two people link accounts, and how does a link or a nominee's access end? | `user-journeys` |
 | What do Indian privacy law and the DigiLocker and Drive terms require before real documents are stored? | `technical-architecture` |
 
 ## Recommendations
 
 - **Keep:** voice and number access as the core; seniors as first-class users;
   documents only from connected accounts; offline-first.
-- **Improve:** design accounts, family links and vault managers before adding other
+- **Improve:** design accounts, family links and nominees before adding other
   features; set security and privacy requirements before any real document goes
   in; try the demo with at least one senior.
   Replace "3 profiles" with a real count when family accounts exist, and never ship
@@ -151,8 +151,9 @@ oldest, can reach them by voice or by number.*
 
 Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
 
-- **Name:** "vault manager" for the nominee role, because "nominee" already means
+- **Name:** call the nominee a "vault manager", because "nominee" already means
   something else in banking, and the sample data uses it that way (KC-101, KC-140).
+  The documents keep the owner's word until they decide.
 - **Success:** a senior opens a named document and reaches the emergency screen
   without help (KC-127).
 
@@ -164,6 +165,7 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
 - **Revision 0.3.0:** back to Draft, because 0.2.0 was marked Approved on a yes to
   one sentence. An audit agent's corrections are in: voice and keypad reach, the
   handoff's privacy promises, and "3 profiles".
+- **Revision 0.3.1:** the owner's word "nominee" restored.
 
 ## Confidence Level
 

@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.2.0
+version: 0.2.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -55,8 +55,9 @@ splash screen (KC-031). What each feature really does:
 | Reach every screen, filter and result by keypad alone | Missing: My information, Nearby, its filters, and results after the ninth | KC-095 |
 | Open anything on screen by name, by voice | Works | KC-040, KC-057 |
 | Switch tabs by voice, with voice staying on across screens | Works | KC-051, KC-057 |
-| Read the choice back and let the user cancel | Works | KC-053 |
-| Ask "yes" or "no" before a call or SOS | Works; pressing a call button directly acts at once, by design | KC-052, KC-058, KC-106 |
+| Read the choice back before acting | Works | KC-053 |
+| Cancel a choice | Works by touch. Missing by voice: the app asks "Cancel?" but is not listening | KC-155 |
+| Ask "yes" or "no" before a call or SOS | Works; pressing a call button directly acts at once, by design | KC-052, KC-058, KC-160 |
 | Always show numbers, change the read-back time | Missing: settings exist in code with no screen | KC-047 |
 | Languages other than Indian English | Missing | KC-033 |
 
@@ -101,11 +102,11 @@ splash screen (KC-031). What each feature really does:
 | Lock, sign-in and encryption | Missing | KC-046 |
 | Own account for each family member | Missing | KC-065, KC-092 |
 | Open a relative's account, view-only | Missing | KC-075, KC-092 |
-| Vault manager (the owner's word: "nominee") who can manage an account | Missing | KC-080, KC-092 |
+| Nominee who can manage an account | Missing | KC-080, KC-092 |
 
 ## Interpretation
 
-- **The way in is finished; what lies behind it is not.** Voice and number access
+- **The way in is nearly finished; what lies behind it is not.** Voice and number access
   is real. Nearly everything it opens is sample content or a message.
 - **Three parts of the vision have no features yet:** a family's own accounts,
   real documents, and a real emergency call or message.
@@ -152,10 +153,12 @@ splash screen (KC-031). What each feature really does:
 - **Keep:** voice and number access as it is; the "yes" before calls and SOS; the
   service interfaces.
 - **Improve now, while it is a demo:** label the SOS address as sample data; make SOS
-  and calls say clearly that nothing was sent; let people link sources after setup,
-  or drop the promise; close the keypad gaps.
-- **Improve next, in this order:** accounts and a lock, family links and vault
-  managers, real documents from connected sources, then real calls, messages and location.
+  and calls say clearly that nothing was sent (both need the owner's yes); let people
+  cancel by voice; let people link sources after setup, or drop the promise; close the
+  keypad gaps.
+- **Improve next, in this order:** accounts and a lock, family links and
+  nominees, real location, calls and messages, then real documents from connected
+  sources.
 - **Remove:** nothing.
 
 ## Proposals, not confirmed by the owner
@@ -177,6 +180,7 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
 - **Revision 0.2.0:** corrected after an audit agent checked it against the code. The
   made-up address, keypad gaps, missing code screen and missing editing were not in
   0.1.0.
+- **Revision 0.2.1:** added cancelling by voice, and moved real documents to last.
 
 ## Confidence Level
 
