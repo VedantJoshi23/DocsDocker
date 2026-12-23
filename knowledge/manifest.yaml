@@ -5,6 +5,12 @@ documents:
   - id: DISC-REPO-STRUCTURE
     title: Vault — Repository Structure
     path: knowledge/discovery/DISC-REPO-STRUCTURE.md
+    status: Approved
+    version: 0.2.0
+    milestone: M1
+  - id: DISC-BUSINESS-VISION
+    title: Vault — Business Vision
+    path: knowledge/discovery/DISC-BUSINESS-VISION.md
     status: Draft
     version: 0.1.0
     milestone: M1

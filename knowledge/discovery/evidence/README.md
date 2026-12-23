@@ -249,6 +249,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-004]
     investigation: technical-debt
+    superseded_by: KC-078
   - id: KC-031
     statement: "All eight screens in the handoff exist in the app, along with a search that filters documents and a splash screen."
     status: fact
@@ -509,6 +510,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-007]
     investigation: hidden-business-rules
+    superseded_by: KC-075
   - id: KC-067
     statement: "The product needs accounts with sign-in, and a family link between accounts that gives view-only access."
     status: inference
@@ -522,7 +524,8 @@ claims:
     confidence: 70
     evidence_ids: [EVD-007, EVD-001]
     investigation: user-journeys
-    notes: "Follows from combining the two rules. The owner has not been asked yet."
+    superseded_by: KC-075
+    notes: "Follows from combining the two rules. The owner had not been asked at this point."
   - id: KC-069
     statement: "No other evidence exists: no PRD, Figma file, recordings or user feedback."
     status: fact
@@ -575,31 +578,80 @@ claims:
     investigation: repo-structure
 ```
 
+## EVD-009
+
+```yaml
+id: EVD-009
+type: conversation
+source: "Owner's review of the first investigation and answers about family access, 2026-12-23"
+received: 2026-12-23
+summary: "The owner confirmed the repo-structure investigation, asked for nominee options, and said what family members can see."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-075
+    statement: "An owner can name a nominee who may manage their account. Other linked family members can only view it."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-009]
+    investigation: hidden-business-rules
+    notes: "The owner asked for \"nominee options\" in reply to a suggestion that one trusted person could be allowed to manage an account."
+  - id: KC-076
+    statement: "Linked family members can see every detail in each other's accounts, including the hidden personal details such as ID and insurance numbers."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-009]
+    investigation: hidden-business-rules
+  - id: KC-077
+    statement: "The owner confirmed that the repo-structure investigation matches their view of the project."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-009]
+    investigation: repo-structure
+```
+
+## EVD-010
+
+```yaml
+id: EVD-010
+type: repository
+source: "Commit 41e0c5b, 2026-12-23"
+received: 2026-12-23
+summary: "The project's first commit."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-078
+    statement: "The project has its first commit (41e0c5b): the app, the handoff, the framework and the evidence log. It exists only on one Mac, with no remote copy."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-010]
+    investigation: repo-structure
+```
+
 ## Investigation coverage
 
 | Investigation | Claims | Weakest | State |
 | --- | --- | --- | --- |
-| `repo-structure` | 7 | 100 | Drafted in `DISC-REPO-STRUCTURE`, waiting for review. |
-| `business-vision` | 9 | 95 | Purpose and users are clear. A demo now, real documents later. No business model is known. |
+| `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
+| `business-vision` | 9 | 95 | Drafted in `DISC-BUSINESS-VISION`, waiting for review. |
 | `feature-inventory` | 6 | 75 | Ready to draft. |
-| `user-journeys` | 9 | 70 | Family access is defined; how links start and end, and who helps a parent, is not. |
+| `user-journeys` | 9 | 70 | Family access and nominees are decided; how links and nominees start and end is not. |
 | `data-model` | 6 | 95 | Clear for one person. Accounts and family links are decided but not modelled. |
 | `domain-discovery` | 4 | 65 | Thin: the domain list (KC-039) is an inference. Checked for domain events: none exist (KC-038). |
 | `technical-architecture` | 8 | 90 | Ready to draft. Non-functional requirements known: offline and accessibility. None found for performance or security. |
-| `hidden-business-rules` | 15 | 75 | Ready to draft. |
+| `hidden-business-rules` | 17 | 75 | Ready to draft. |
 | `technical-debt` | 10 | 90 | Ready to draft. |
 | `recommendations` | 0 | n/a | Gap on purpose: it sums up the other nine, so it comes last. |
 
 ## Open gaps, most blocking first
 
-1. **Helping a parent.** Only the owner can edit an account (KC-066),
-   but the handoff expects one person to manage their parents' papers
-   (KC-002). Taken together, a parent would have to connect their own
-   sources (KC-068).
-   *Would close it:* the owner's decision on whether a parent can let someone
-   manage their account.
-2. **Family links.** Not known: how two people link accounts, how a link ends,
-   and whether hidden personal details are visible to the other person.
+1. **Nominees.** An owner can name one (KC-075), but it is not known
+   whether that also covers access after the owner's death, which is what
+   "nominee" usually means in Indian banking and insurance.
+   *Would close it:* the owner's answer.
+2. **Family links.** Not known: how two people link accounts, and how a link or a
+   nominee's access ends.
    *Would close it:* a few sentences or a sketch.
 3. **Real integrations.** No API documents or partner access for DigiLocker,
    Drive or Parivahan have been supplied; all are stubs (KC-034).
@@ -609,8 +661,10 @@ claims:
    *Would close it:* one short session or recording.
 
 **Closed on 2026-12-23 by `EVD-007`:** what family profiles are, whose details SOS
-sends, uploads, and whether real documents will be stored. The last one means
-the missing lock and encryption (KC-046) and the fixed SOS location
+sends, uploads, and whether real documents will be stored.
+Also closed, by `EVD-009`: who can help a parent, and what relatives can see.
+
+Because real documents will be stored later, the missing lock and encryption (KC-046) and the fixed SOS location
 (KC-045) must be dealt with before any real document goes in.
 
 ## Entry check (`OV-000` section 4)

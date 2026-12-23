@@ -1,8 +1,8 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.1.0
-status: Draft
+version: 0.2.0
+status: Approved
 owner: Architecture
 reviewers:
   - Owner
@@ -47,7 +47,8 @@ people's real documents.
 | `knowledge/` | This project's specifications and evidence |
 | `.oriveda-framework/` | Oriveda, as a git submodule |
 
-- Version control began on 2026-12-23 and nothing is committed yet (KC-030).
+- Version control began on 2026-12-23. The first commit is 41e0c5b, and it exists
+  only on one Mac (KC-078).
 - There is no CI, and the app's README is still the template text (KC-029).
 
 **Inside `VaultApp/src`**
@@ -97,18 +98,17 @@ people's real documents.
 
 ## Weaknesses
 
-- Nothing is committed, so a mistake cannot be undone from history.
+- There is no copy of the project anywhere but one Mac.
 - Tests run only when someone remembers to run them.
 - Screens are tied to one person's sample data.
 - The native speech code can break without any test noticing.
-- The root has no `.gitignore`, so a first commit would pick up system files
-  such as `.DS_Store`, and a 14 MB source image for the icon.
+- The 14 MB source picture for the icon is kept out of git on purpose, so it has
+  no history or backup here.
 
 ## Questions
 
 | Question | Belongs to |
 | --- | --- |
-| What goes into the first commit, and should the 14 MB icon image be in it? | This investigation (owner) |
 | How should screens get data that loads, can fail, and belongs to different people? | `technical-architecture` |
 | Is a server needed, and where would its code live? | `technical-architecture` |
 | How can the native speech code be tested, given how much phones differ? | `technical-debt` |
@@ -117,10 +117,17 @@ people's real documents.
 
 - **Keep:** the folder layout, the separate number-access module, and services
   behind interfaces.
-- **Improve:** make a first commit with a root `.gitignore`; run the checks
-  automatically; replace the template README; put a data layer between screens
+- **Improve:** keep a second copy of the repository somewhere safe; run the
+  checks automatically; replace the template README; put a data layer between screens
   and sample data before accounts are built.
 - **Remove:** nothing.
+
+## Review
+
+- **Discussion:** the owner confirmed on 2026-12-23 that this matches their view
+  (KC-077).
+- **Revision 0.2.0:** updated for the first commit, which closed one weakness and
+  one question.
 
 ## Confidence Level
 
