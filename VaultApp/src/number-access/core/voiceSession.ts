@@ -19,7 +19,7 @@ const RETRY_MS = 300;
 /**
  * Drives the microphone and the spoken read-back from the controller's state:
  * listen while the panel is open, on every screen, stop while a command is
- * being confirmed so the app never hears itself, and fall back to the keypad
+ * being read back so the app never hears itself, and fall back to the keypad
  * if voice fails.
  */
 export function connectVoice(access: NumberAccess, engine: SpeechEngine) {
@@ -54,7 +54,10 @@ export function connectVoice(access: NumberAccess, engine: SpeechEngine) {
   }
 
   function phrases(): string[] {
-    const { targets, awaitingYes } = access.store.getState();
+    const { targets, awaitingYes, awaitingCancel } = access.store.getState();
+    if (awaitingCancel) {
+      return ['cancel', 'no', 'stop'];
+    }
     return [
       ...(awaitingYes ? ['yes', 'no', 'cancel'] : []),
       ...NUMBER_WORDS.slice(0, targets.length + 1),
@@ -93,7 +96,11 @@ export function connectVoice(access: NumberAccess, engine: SpeechEngine) {
           }
           failures = 0;
           unfinished = { text, others };
-          access.hearing(text);
+          access.hearing(text, others);
+          if (isStale()) {
+            // That was "cancel".
+            return;
+          }
           clearTimeout(phraseTimer);
           if (isFinal) {
             finish(text, others);
@@ -157,7 +164,7 @@ export function connectVoice(access: NumberAccess, engine: SpeechEngine) {
   return access.store.subscribe((state, previous) => {
     const wanted =
       state.listening &&
-      (state.pending === null || state.awaitingYes) &&
+      (state.pending === null || state.awaitingYes || state.awaitingCancel) &&
       state.voiceProblem === null &&
       !state.paused;
     // On Android the permission prompt itself puts the app in the background.
@@ -170,7 +177,8 @@ export function connectVoice(access: NumberAccess, engine: SpeechEngine) {
       stop();
     }
     if (state.pending && state.pending !== previous.pending) {
-      const text = readbackText(state.pending);
+      const canHear = state.listening && state.voiceProblem === null;
+      const text = readbackText(state.pending, canHear);
       const finished = engine.speak(text);
       if (finished) {
         access.readingAloud(finished, spokenMs(text));

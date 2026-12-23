@@ -2,7 +2,7 @@ import { createStore } from 'zustand/vanilla';
 import { numberTargets } from './numbering';
 import { resolve } from './resolve';
 import type { VoiceProblem } from './speech';
-import { answerTo, resolveSpoken } from './spoken';
+import { answerTo, resolveSpoken, saysCancel } from './spoken';
 import {
   needsYes,
   type Command,
@@ -18,6 +18,12 @@ export const READBACK_MAX_MS = 4000;
 export const SPOKEN_LIMIT_MS = 8000;
 /** With no answer in this time, a call or message is dropped. */
 export const ANSWER_LIMIT_MS = 15000;
+/** After the read-back the microphone listens this long for "cancel". */
+export const CANCEL_WINDOW_MS = 3000;
+/** Words being heard hold the command until they have stopped for this long... */
+export const CANCEL_HOLD_MS = 1000;
+/** ...but talk nearby can hold it back by no more than this. */
+export const CANCEL_HOLD_LIMIT_MS = 3000;
 
 export interface NumberAccessState {
   targets: NumberedTarget[];
@@ -29,6 +35,8 @@ export interface NumberAccessState {
   pending: Pending | null;
   /** The pending call or message has been read back and needs a "yes". */
   awaitingYes: boolean;
+  /** The pending command has been read back and goes ahead unless cancelled. */
+  awaitingCancel: boolean;
   /** How long the confirmation bar takes to drain. */
   windowMs: number;
   /** Set while the panel is open but the microphone could not be used. */
@@ -53,6 +61,7 @@ const closed = {
   heard: null,
   pending: null,
   awaitingYes: false,
+  awaitingCancel: false,
   voiceProblem: null,
 } as const;
 
@@ -75,7 +84,16 @@ export function createNumberAccess(options: NumberAccessOptions) {
   /** The command runs once the bar has drained and the voice has finished. */
   let draining = false;
   let speaking = false;
+  /** When the bar will have drained. */
+  let drainedAt = 0;
+  /** Words heard cannot hold the command back beyond this time. */
+  let holdLimit = 0;
   let nextKey = 1;
+
+  function canHear() {
+    const { listening, voiceProblem } = store.getState();
+    return listening && voiceProblem === null;
+  }
 
   function stopTimers() {
     clearTimeout(timer);
@@ -101,7 +119,12 @@ export function createNumberAccess(options: NumberAccessOptions) {
   /** Aborts the pending command but keeps listening. */
   function drop(heard: string | null) {
     stopTimers();
-    store.setState({ pending: null, awaitingYes: false, heard });
+    store.setState({
+      pending: null,
+      awaitingYes: false,
+      awaitingCancel: false,
+      heard,
+    });
   }
 
   function runPending() {
@@ -123,15 +146,38 @@ export function createNumberAccess(options: NumberAccessOptions) {
         () => drop('No answer — nothing was done'),
         ANSWER_LIMIT_MS,
       );
-      const { listening, voiceProblem, heard } = store.getState();
-      const canAnswer = listening && !voiceProblem;
-      store.setState({
+      store.setState(({ heard }) => ({
         awaitingYes: true,
-        heard: canAnswer ? 'Say yes or no' : heard,
-      });
+        heard: canHear() ? 'Say yes or no' : heard,
+      }));
     } else {
       runPending();
     }
+  }
+
+  /** The read-back is over: leave time to say "cancel", then go ahead. */
+  function openCancelWindow() {
+    stopTimers();
+    const now = Date.now();
+    const runAt = Math.max(now + CANCEL_WINDOW_MS, drainedAt);
+    holdLimit = runAt + CANCEL_HOLD_LIMIT_MS;
+    timer = setTimeout(runPending, runAt - now);
+    store.setState({ awaitingCancel: true, heard: 'Say “cancel” to stop' });
+  }
+
+  /** Cancels at once, even on a half-finished phrase. Other talk only waits. */
+  function heardInCancelWindow(guesses: string[]) {
+    if (guesses.some(saysCancel)) {
+      drop('Cancelled');
+      return;
+    }
+    const now = Date.now();
+    const runAt = Math.max(
+      now + CANCEL_HOLD_MS,
+      holdLimit - CANCEL_HOLD_LIMIT_MS,
+    );
+    clearTimeout(timer);
+    timer = setTimeout(runPending, Math.min(runAt, holdLimit) - now);
   }
 
   function allCommands(): Command[] {
@@ -146,14 +192,17 @@ export function createNumberAccess(options: NumberAccessOptions) {
     store.setState({
       pending: { ...command, key: nextKey++ },
       awaitingYes: false,
+      awaitingCancel: false,
       windowMs: clampReadback(options.getReadbackMs()),
       heard: `“${heard}”`,
       keypad: false,
     });
+    const { windowMs } = store.getState();
+    drainedAt = Date.now() + windowMs;
     timer = setTimeout(() => {
       draining = false;
       readbackOver();
-    }, store.getState().windowMs);
+    }, windowMs);
   }
 
   function act(result: Resolution) {
@@ -255,18 +304,25 @@ export function createNumberAccess(options: NumberAccessOptions) {
     /** The pending command is being spoken: hold it until that has finished. */
     readingAloud(finished: Promise<void>, estimatedMs: number) {
       const { pending, windowMs } = store.getState();
+      const cancellable = pending !== null && !needsYes(pending) && canHear();
       speaking = true;
       const done = () => {
         // Speech cut short by a cancel must not affect a later command.
         if (pending && store.getState().pending === pending) {
           speaking = false;
-          readbackOver();
+          if (cancellable && canHear()) {
+            openCancelWindow();
+          } else {
+            readbackOver();
+          }
         }
       };
       finished.then(done, done);
       speechTimer = setTimeout(done, SPOKEN_LIMIT_MS);
       store.setState({
-        windowMs: Math.min(SPOKEN_LIMIT_MS, Math.max(windowMs, estimatedMs)),
+        windowMs:
+          Math.min(SPOKEN_LIMIT_MS, Math.max(windowMs, estimatedMs)) +
+          (cancellable ? CANCEL_WINDOW_MS : 0),
       });
     },
 
@@ -280,12 +336,16 @@ export function createNumberAccess(options: NumberAccessOptions) {
      * only if its best one means nothing here, and never as an answer.
      */
     submitSpoken(text: string, others: string[] = []) {
-      const { targets, awaitingYes } = store.getState();
+      const { targets, awaitingYes, awaitingCancel } = store.getState();
+      if (awaitingCancel) {
+        heardInCancelWindow([text, ...others]);
+        return;
+      }
       const answer = awaitingYes ? answerTo(text) : null;
       if (answer === 'yes') {
         runPending();
       } else if (answer === 'no') {
-        drop(null);
+        drop('Cancelled');
       } else {
         const result = resolveSpoken(
           text,
@@ -303,8 +363,12 @@ export function createNumberAccess(options: NumberAccessOptions) {
     },
 
     /** Shows words as they are recognised, before the phrase is finished. */
-    hearing(text: string) {
-      store.setState({ heard: `“${text}”` });
+    hearing(text: string, others: string[] = []) {
+      if (store.getState().awaitingCancel) {
+        heardInCancelWindow([text, ...others]);
+      } else {
+        store.setState({ heard: `“${text}”` });
+      }
     },
 
     /** Voice cannot be used: the keypad is the guaranteed path. */

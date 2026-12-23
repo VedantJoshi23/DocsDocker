@@ -107,6 +107,17 @@ export function answerTo(text: string): 'yes' | 'no' | null {
     : null;
 }
 
+/**
+ * After "Cancel if wrong." anything that ends in "cancel" counts, because
+ * stopping is always safe and there may be talk nearby.
+ */
+export function saysCancel(text: string): boolean {
+  return (
+    answerTo(text) === 'no' ||
+    /\bcancel(?: (?:it|that|this|please))?[\s.!?]*$/i.test(text)
+  );
+}
+
 /** Verb to say, and the word it replaces at the start of the label. */
 const SAY: Record<Kicker, [verb: string, replaces?: string]> = {
   OPENING: ['Opening', 'view'],
@@ -122,11 +133,16 @@ const SAY: Record<Kicker, [verb: string, replaces?: string]> = {
   SHOWING: ['Showing'],
 };
 
-/** "Opening Aadhaar card. Cancel?" or "Call Police 1 0 0? Say yes to call." */
-export function readbackText({
-  kicker,
-  label,
-}: Pick<Pending, 'kicker' | 'label'>) {
+/**
+ * "Opening Aadhaar card. Cancel if wrong." or "Call Police 1 0 0? Say yes to
+ * call." The microphone opens right after the last word, so that word must
+ * never be an answer. Without a microphone the first ends in "Cancel?", which
+ * is for the button.
+ */
+export function readbackText(
+  { kicker, label }: Pick<Pending, 'kicker' | 'label'>,
+  canHear = true,
+) {
   const [verb, replaces] = SAY[kicker];
   let rest = label;
   if (replaces && label.toLowerCase().startsWith(replaces)) {
@@ -138,11 +154,11 @@ export function readbackText({
     rest = rest.replace(/\d+/g, digits => digits.split('').join(' '));
   }
   if (needsYes({ kicker }) && replaces) {
-    // "Yes" must not be the last word: the microphone opens right after it.
     const ask = replaces[0].toUpperCase() + replaces.slice(1);
     return `${ask} ${rest}? Say yes to ${replaces}.`;
   }
-  return `${[verb, rest].filter(Boolean).join(' ')}. Cancel?`;
+  const ending = canHear ? 'Cancel if wrong.' : 'Cancel?';
+  return `${[verb, rest].filter(Boolean).join(' ')}. ${ending}`;
 }
 
 /** Roughly how long the text takes to say, so the bar drains in step with it. */

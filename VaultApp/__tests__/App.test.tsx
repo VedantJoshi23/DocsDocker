@@ -199,14 +199,14 @@ describe('emergency', () => {
     expect(recipients).toHaveLength(3);
     expect(message).toContain('23.0480° N, 72.5450° E');
     expect(message.split('\n')).toHaveLength(8);
-    expect(shows('Location and details sent to 3 contacts')).toBe(true);
+    expect(shows('Demo: nothing was sent')).toBe(true);
   });
 
   it('never claims success when sending fails', async () => {
     jest.spyOn(sms, 'send').mockRejectedValue(new Error('no signal'));
     await act(async () => numberAccess.submit(7));
     await act(async () => numberAccess.sayYes());
-    expect(shows('Location and details sent to 3 contacts')).toBe(false);
+    expect(shows('Demo: nothing was sent')).toBe(false);
     expect(shows('Not sent — call a contact instead')).toBe(true);
   });
 
@@ -328,9 +328,9 @@ it('shows a route and runs both of its actions by number', async () => {
 
   await act(async () => numberAccess.submit('call'));
   await act(async () => jest.advanceTimersByTime(1900));
-  expect(shows('Calling 100')).toBe(false);
+  expect(shows('Demo: 100 was not called')).toBe(false);
   await act(async () => numberAccess.submitSpoken('yes'));
-  expect(shows('Calling 100')).toBe(true);
+  expect(shows('Demo: 100 was not called')).toBe(true);
   await act(async () => jest.advanceTimersByTime(2200));
   expect(shows(note)).toBe(true);
 });

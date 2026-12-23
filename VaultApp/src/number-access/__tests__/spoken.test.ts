@@ -1,6 +1,6 @@
 import { tabCommands } from '../../navigation/tabs';
 import { numberTargets } from '../core/numbering';
-import { readbackText, resolveSpoken } from '../core/spoken';
+import { readbackText, resolveSpoken, saysCancel } from '../core/spoken';
 import type { Target } from '../core/types';
 
 const numbered = (labels: string[]) =>
@@ -116,8 +116,8 @@ it.each([
 );
 
 it.each([
-  ['OPENING', 'Aadhaar card', 'Opening Aadhaar card. Cancel?'],
-  ['OPENING', 'View full document', 'Opening full document. Cancel?'],
+  ['OPENING', 'Aadhaar card', 'Opening Aadhaar card. Cancel if wrong.'],
+  ['OPENING', 'View full document', 'Opening full document. Cancel if wrong.'],
   ['CALLING', 'Ambulance 108', 'Call Ambulance 1 0 8? Say yes to call.'],
   ['CALLING', 'Call this place', 'Call this place? Say yes to call.'],
   [
@@ -125,10 +125,31 @@ it.each([
     'Send location + details',
     'Send location and details? Say yes to send.',
   ],
-  ['CONFIRM SHARE', 'Share a copy', 'Sharing a copy. Cancel?'],
-  ['SAVING', 'Save offline', 'Saving offline. Cancel?'],
-  ['STARTING', 'Start navigation', 'Starting navigation. Cancel?'],
-  ['GOING BACK', 'Go back', 'Going back. Cancel?'],
+  ['CONFIRM SHARE', 'Share a copy', 'Sharing a copy. Cancel if wrong.'],
+  ['SAVING', 'Save offline', 'Saving offline. Cancel if wrong.'],
+  ['STARTING', 'Start navigation', 'Starting navigation. Cancel if wrong.'],
+  ['GOING BACK', 'Go back', 'Going back. Cancel if wrong.'],
 ] as const)('reads back %s %s', (kicker, label, expected) =>
   expect(readbackText({ kicker, label })).toBe(expected),
+);
+
+it('asks for the button when it cannot listen', () =>
+  expect(
+    readbackText({ kicker: 'OPENING', label: 'Aadhaar card' }, false),
+  ).toBe('Opening Aadhaar card. Cancel?'));
+
+it.each([
+  ['cancel', true],
+  ['Cancel it.', true],
+  ['no', true],
+  ['stop', true],
+  ['did you see the news cancel', true],
+  ['Cancel if wrong.', false],
+  ['if wrong', false],
+  ['wrong', false],
+  ['yes', false],
+  ['Driving Licence', false],
+  ['no news today', false],
+])('takes %p for a cancel: %p', (text, expected) =>
+  expect(saysCancel(text)).toBe(expected),
 );

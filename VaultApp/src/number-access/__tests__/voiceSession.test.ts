@@ -1,4 +1,10 @@
-import { createNumberAccess, SPOKEN_LIMIT_MS } from '../core/controller';
+import {
+  CANCEL_HOLD_LIMIT_MS,
+  CANCEL_HOLD_MS,
+  CANCEL_WINDOW_MS,
+  createNumberAccess,
+  SPOKEN_LIMIT_MS,
+} from '../core/controller';
 import type { SpeechEngine, SpeechListener } from '../core/speech';
 import { connectVoice, PHRASE_PAUSE_MS, RESUME_MS } from '../core/voiceSession';
 
@@ -82,18 +88,24 @@ it('acts on a phrase after a pause, with the mic off during read-back', async ()
 
   expect(state().pending?.label).toBe('Alpha');
   expect(engine.stop).toHaveBeenCalled();
-  expect(engine.speak).toHaveBeenCalledWith('Opening Alpha. Cancel?');
+  expect(engine.speak).toHaveBeenCalledWith('Opening Alpha. Cancel if wrong.');
 
   await jest.advanceTimersByTimeAsync(3000);
   expect(run).not.toHaveBeenCalled();
+  expect(engine.start).toHaveBeenCalledTimes(1);
   finishSpeaking();
-  await flush();
+  // Now there is time to say "cancel", and the microphone is on for it.
+  await jest.advanceTimersByTimeAsync(CANCEL_WINDOW_MS - 1);
+  expect(engine.start).toHaveBeenCalledTimes(2);
+  expect(engine.start.mock.calls[1][0]).toEqual(['cancel', 'no', 'stop']);
+  expect(run).not.toHaveBeenCalled();
+  await jest.advanceTimersByTimeAsync(1);
   expect(run).toHaveBeenCalledTimes(1);
 
   // Voice mode stays on, ready for the next command.
-  expect(engine.start).toHaveBeenCalledTimes(1);
   await jest.advanceTimersByTimeAsync(RESUME_MS);
-  expect(engine.start).toHaveBeenCalledTimes(2);
+  expect(engine.start).toHaveBeenCalledTimes(3);
+  expect(engine.start.mock.calls[2][0]).toContain('Alpha');
   expect(state()).toMatchObject({ listening: true, voiceProblem: null });
 });
 
@@ -127,15 +139,144 @@ it('asks before calling, then opens the microphone for the answer', async () => 
   expect(state()).toMatchObject({ listening: true, awaitingYes: false });
 });
 
+describe('after the read-back', () => {
+  /** "Alpha" has been said and read back, and the microphone is on again. */
+  const readBack = async () => {
+    const all = setup();
+    all.access.toggleListening();
+    await flush();
+    all.hear('alpha', true);
+    await jest.advanceTimersByTimeAsync(5000);
+    all.finishSpeaking();
+    await jest.advanceTimersByTimeAsync(RESUME_MS);
+    expect(all.state().awaitingCancel).toBe(true);
+    expect(all.engine.start).toHaveBeenCalledTimes(2);
+    return all;
+  };
+
+  it.each([
+    ['cancel', []],
+    ['no', []],
+    ['council', ['cancel']],
+  ])('%p stops the command at once', async (said, others) => {
+    const { engine, run, state, hear } = await readBack();
+    hear(said, false, others);
+    expect(state()).toMatchObject({
+      pending: null,
+      awaitingCancel: false,
+      listening: true,
+      heard: 'Cancelled',
+    });
+    await jest.advanceTimersByTimeAsync(20000);
+    expect(run).not.toHaveBeenCalled();
+    // Listening for the next command, not for "cancel".
+    expect(engine.start).toHaveBeenCalledTimes(3);
+    expect(engine.start.mock.calls[2][0]).toContain('Alpha');
+  });
+
+  it('nothing heard during the read-back itself counts', async () => {
+    const { access, run, state, hear, finishSpeaking } = setup();
+    access.toggleListening();
+    await flush();
+    hear('alpha', true);
+    hear('cancel', true);
+    expect(state().pending).not.toBeNull();
+    finishSpeaking();
+    await jest.advanceTimersByTimeAsync(6000);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['if wrong', 'alpha', 'yes', 'info'])(
+    '%p neither stops it nor starts another',
+    async said => {
+      const { run, openInfo, state, hear } = await readBack();
+      const before = state().pending;
+      hear(said, true);
+      await flush();
+      expect(state().pending).toBe(before);
+      await jest.advanceTimersByTimeAsync(CANCEL_WINDOW_MS);
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(openInfo).not.toHaveBeenCalled();
+    },
+  );
+
+  it('waits for words begun just before the time is up', async () => {
+    const { run, hear } = await readBack();
+    await jest.advanceTimersByTimeAsync(CANCEL_WINDOW_MS - RESUME_MS - 1);
+    hear('can');
+    await jest.advanceTimersByTimeAsync(CANCEL_HOLD_MS - 1);
+    expect(run).not.toHaveBeenCalled();
+    hear('cancel');
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('is not held up for ever by talk nearby', async () => {
+    const { run, hear } = await readBack();
+    const limit = CANCEL_WINDOW_MS - RESUME_MS + CANCEL_HOLD_LIMIT_MS;
+    for (let t = 0; t < limit; t += 100) {
+      expect(run).not.toHaveBeenCalled();
+      hear('and then I said');
+      await jest.advanceTimersByTimeAsync(100);
+    }
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['cancel', 'close', 'screenChanged'] as const)(
+    '%s() still drops it',
+    async how => {
+      const { access, run, state } = await readBack();
+      access[how]();
+      await jest.advanceTimersByTimeAsync(10000);
+      expect(run).not.toHaveBeenCalled();
+      expect(state()).toMatchObject({ pending: null, awaitingCancel: false });
+    },
+  );
+
+  it('goes to the background without running', async () => {
+    const { access, run } = await readBack();
+    access.setPaused(true);
+    await jest.advanceTimersByTimeAsync(10000);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('a number typed instead replaces it', async () => {
+    const { access, run, openInfo, finishSpeaking } = await readBack();
+    access.submit('info');
+    await jest.advanceTimersByTimeAsync(4000);
+    finishSpeaking();
+    await jest.advanceTimersByTimeAsync(6000);
+    expect(run).not.toHaveBeenCalled();
+    expect(openInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes ahead when the microphone fails', async () => {
+    const { run, state, end } = await readBack();
+    end('error');
+    await jest.advanceTimersByTimeAsync(CANCEL_WINDOW_MS);
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(state().listening).toBe(true);
+  });
+});
+
+it('the bar covers the time to say cancel', async () => {
+  const { access, state } = setup();
+  access.toggleListening();
+  await flush();
+  access.submit(1);
+  // "Opening Alpha. Cancel if wrong." is estimated at 2520 ms.
+  expect(state().windowMs).toBe(2520 + CANCEL_WINDOW_MS);
+});
+
 it('accepts tab names on any screen, and biases the recogniser to them', async () => {
   const { access, engine, openInfo, hear, finishSpeaking } = setup();
   access.toggleListening();
   await flush();
   expect(engine.start.mock.calls[0][0]).toContain('info');
   hear('go to Info', true);
-  expect(engine.speak).toHaveBeenCalledWith('Opening Info. Cancel?');
+  expect(engine.speak).toHaveBeenCalledWith('Opening Info. Cancel if wrong.');
   finishSpeaking();
-  await jest.advanceTimersByTimeAsync(2000);
+  await jest.advanceTimersByTimeAsync(6000);
   expect(openInfo).toHaveBeenCalledTimes(1);
 });
 

@@ -1,10 +1,4 @@
-import {
-  contacts,
-  copy,
-  location,
-  services,
-  sosScript,
-} from '../../data/vault';
+import { contacts, location, services, sosScript } from '../../data/vault';
 import type { Target } from '../../number-access';
 import { callWithToast } from '../../services/callWithToast';
 import { sms } from '../../services/sms';
@@ -28,7 +22,8 @@ async function sendToAll() {
       contacts.map(c => c.phone),
       sosMessage,
     );
-    showToast(copy.toasts.sos.replace(/\d+/, `${contacts.length}`));
+    // The SMS service is a stub: never say that help is on its way.
+    showToast('Demo: nothing was sent');
   } catch {
     showToast('Not sent — call a contact instead');
   }

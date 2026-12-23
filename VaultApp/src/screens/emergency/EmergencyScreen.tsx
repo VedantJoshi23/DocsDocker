@@ -34,7 +34,11 @@ import {
 const runTarget = (id: string) =>
   emergencyTargets.find(t => t.id === id)?.run();
 
-/** The section order is deliberate; do not rearrange it. */
+/**
+ * The section order is deliberate; do not rearrange it. Until the app reads the
+ * phone's position and really sends, the screen says that both are samples: in
+ * an emergency nobody may trust them.
+ */
 export function EmergencyScreen() {
   const numberOf = useScreenTargets(emergencyTargets);
   const { scrollProps, onSectionLayout, reveal } = useScrollReveal();
@@ -46,17 +50,19 @@ export function EmergencyScreen() {
 
       <View style={styles.block}>
         <BlueprintBox>
-          <SectionEyebrow>Where you are — read this out</SectionEyebrow>
+          <SectionEyebrow>Sample address — not where you are</SectionEyebrow>
           <Txt style={styles.address}>{location.address}</Txt>
           <Txt style={styles.landmark}>{location.landmark}</Txt>
           <SpecRow label="Coordinates" value={location.coords} />
-          <SpecRow label="Accuracy" value={location.accuracy} />
+          <SpecRow label="Accuracy (sample)" value={location.accuracy} />
           <SpecRow label="Nearest hospital" value={location.hospital} last />
         </BlueprintBox>
       </View>
 
       <View style={styles.block}>
-        <SectionEyebrow>Details the operator will ask for</SectionEyebrow>
+        <SectionEyebrow>
+          Details the operator will ask for (sample)
+        </SectionEyebrow>
         {sosScript.map((line, i) => (
           <NumberedLine key={line} index={i + 1} text={line} />
         ))}
@@ -69,7 +75,7 @@ export function EmergencyScreen() {
           onPress={() => runTarget(SEND_TARGET_ID)}
         />
         <Txt accessibilityLiveRegion="assertive" style={styles.note}>
-          {toast ?? copy.sosNote}
+          {toast ?? 'Demo: this button does not send anything yet.'}
         </Txt>
       </View>
 
