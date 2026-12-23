@@ -1482,6 +1482,7 @@ claims:
     confidence: 95
     evidence_ids: [EVD-021]
     investigation: technical-debt
+    superseded_by: KC-204
   - id: KC-190
     statement: "In the demo, a call says \"Demo: 100 was not called\" and SOS says \"Demo: nothing was sent\". Saving offline still says \"Saved to this phone\", though no file is saved."
     status: fact
@@ -1636,6 +1637,26 @@ claims:
     evidence_ids: [EVD-026, EVD-024]
     investigation: feature-inventory
     notes: "Tabs and filters still have no numbers, as the handoff requires."
+```
+
+## EVD-027
+
+```yaml
+id: EVD-027
+type: conversation
+source: "Owner's phone test on 2026-12-23 and the phone's speech log"
+received: 2026-12-23
+summary: "The owner tried cancelling by voice on their Android phone. The log holds timing and counts, never words."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-204
+    statement: "Cancelling by voice works on the owner's Android phone, as they reported for both \"cancel\" and \"no\". In the log, the answers were recognised 1.0 to 1.8 seconds after the microphone opened, and a command with no answer went ahead."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-027, EVD-021]
+    investigation: technical-debt
+    notes: "One person, one phone. The same build passed nine timed cancels on the iOS simulator. It has not been tried by a senior or on a real iPhone."
 ```
 
 ## Investigation coverage

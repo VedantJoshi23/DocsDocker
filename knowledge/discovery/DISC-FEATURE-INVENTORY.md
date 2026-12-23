@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.4.0
+version: 0.4.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -56,7 +56,7 @@ splash screen (KC-031). What each feature really does:
 | Open anything on screen by name, by voice | Works | KC-040, KC-057 |
 | Switch tabs by voice, with voice staying on across screens | Works | KC-051, KC-057 |
 | Read the choice back before acting | Works | KC-053 |
-| Cancel a choice | Works by touch, and by voice for three seconds after the read-back. Voice tried on a simulator only | KC-188, KC-189 |
+| Cancel a choice | Works by touch, and by voice for three seconds after the read-back. Voice tried on one phone | KC-188, KC-204 |
 | Ask "yes" or "no" before a call or SOS | Works; pressing a call button directly acts at once, by design | KC-052, KC-058, KC-160 |
 | Always show numbers, change the read-back time | Missing: settings exist in code with no screen | KC-047 |
 | Languages other than Indian English | Missing | KC-033 |

@@ -1,7 +1,7 @@
 ---
 id: DISC-USER-JOURNEYS
 title: Vault — User Journeys
-version: 0.3.0
+version: 0.3.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -109,8 +109,8 @@ None of these has a screen yet (KC-092).
   link a source later (KC-083).
 - **The Vault tab opens Identity** rather than an overview (KC-090).
 - **Cancelling by voice makes commands slower:** each now waits three seconds after
-  the read-back (KC-188). It has only been tried on a simulator
-  (KC-189).
+  the read-back (KC-188). It works on the one phone tried
+  (KC-204).
 - **No journey exists for correcting anything** (KC-098).
 
 ## Questions

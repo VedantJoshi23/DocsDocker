@@ -1,7 +1,7 @@
 ---
 id: DISC-RECOMMENDATIONS
 title: Vault — Recommendations
-version: 0.3.0
+version: 0.3.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -95,7 +95,6 @@ What to **improve**, in order:
 | --- | --- | --- |
 | Now, for the project | Run checks automatically; replace the template README | `repo-structure` |
 | Now, to learn early | Start the check of privacy law and of the DigiLocker and Drive terms, because it could rule a source out | `technical-architecture` |
-| Now, on a phone | Try cancelling by voice with a real person | `technical-debt` |
 | Now, in the demo | Allow linking after setup, or drop the promise | `user-journeys`, `technical-debt` |
 | First real step | Design people, sign-in, groups, keepers and nominees together, with a lock and encryption | `domain-discovery`, `technical-architecture` |
 | Next | A data layer, records with owners, each fact stored once, real dates; correcting details and contacts; a screen to enter the code | `data-model`, `feature-inventory` |
