@@ -1712,6 +1712,7 @@ claims:
     confidence: 95
     evidence_ids: [EVD-029]
     investigation: business-vision
+    superseded_by: KC-212
     notes: "The words were about the tabs. \"Everything\" may also cover other plain boxes in the app, which was not asked."
 ```
 
@@ -1743,6 +1744,45 @@ claims:
     status: fact
     confidence: 100
     evidence_ids: [EVD-030, EVD-001]
+    investigation: feature-inventory
+    superseded_by: KC-213
+```
+
+## EVD-031
+
+```yaml
+id: EVD-031
+type: conversation
+source: "Owner's answer on 2026-12-23, after the tab icons"
+received: 2026-12-23
+summary: "Icons for the categories on Home, and approval of a push."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-212
+    statement: "The owner asked for icons on the bottom tabs, because keeping everything as boxes would not, in their view, serve the business vision. They then asked for icons on the Home categories too."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-031, EVD-029]
+    investigation: business-vision
+```
+
+## EVD-032
+
+```yaml
+id: EVD-032
+type: repository
+source: "VaultApp/ at commit 77dca43, tried on the iOS simulator on 2026-12-23"
+received: 2026-12-23
+summary: "The category icons on Home."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-213
+    statement: "Each bottom tab and each category on Home has its own icon, from Lucide with a 1.5 stroke, which the handoff names as the replacement for its plain squares. The category icons stay clear of the number badges."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-032, EVD-001, EVD-030]
     investigation: feature-inventory
 ```
 

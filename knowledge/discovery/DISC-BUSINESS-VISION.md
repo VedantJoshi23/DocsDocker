@@ -1,7 +1,7 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.4.3
+version: 0.4.4
 status: Draft
 owner: Architecture
 reviewers:
@@ -70,8 +70,8 @@ must never compromise on.
 - In an emergency, SOS sends the logged-in user's details (KC-064).
 - Security stays quiet: no padlock icons, with trust carried by showing who issued
   each document (KC-025).
-- The bottom tabs carry icons, at the owner's request, because plain boxes would not
-  serve the vision (KC-208).
+- The bottom tabs and the Home categories carry icons, at the owner's request, because
+  plain boxes would not serve the vision (KC-212).
 
 **Qualities it must have**
 

@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.5.1
+version: 0.5.2
 status: Draft
 owner: Architecture
 reviewers:
@@ -65,7 +65,7 @@ splash screen (KC-031). What each feature really does:
 
 | Feature | State | Evidence |
 | --- | --- | --- |
-| Browse by category, see a document's record | Sample | KC-031 |
+| Browse by category, each with its own icon, and see a document's record | Sample | KC-031, KC-213 |
 | Search by title, issuer, number or category | Sample | KC-085 |
 | List all documents in one place | Missing | KC-090 |
 | Show documents from a linked source | Missing: the source interface cannot fetch any | KC-096 |
