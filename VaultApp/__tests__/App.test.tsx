@@ -13,9 +13,11 @@ import App from '../App';
 import { BottomChrome } from '../src/components/BottomChrome';
 import { NumberBadge } from '../src/components/NumberBadge';
 import { Splash } from '../src/components/Splash';
+import { categories } from '../src/data/vault';
 import { goBack, navigationRef, open } from '../src/navigation/navigate';
 import { Keypad } from '../src/number-access/ui/Keypad';
 import { speechEngine } from '../src/native/speechEngine';
+import { categoryIcons } from '../src/screens/home/categoryIcons';
 import { aadhaar } from '../src/services/aadhaar';
 import { sms } from '../src/services/sms';
 import { documentSources } from '../src/services/sources';
@@ -60,6 +62,10 @@ it('hides every badge until listening, then numbers Home 1–9', async () => {
   expect(badges().filter(n => n !== null)).toEqual([]);
   await act(async () => numberAccess.toggleListening());
   expect(badges()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+it('has an icon for every category', () => {
+  expect(Object.keys(categoryIcons)).toEqual(categories.map(c => c.id));
 });
 
 it('opens a category by number after the read-back, and 0 returns', async () => {

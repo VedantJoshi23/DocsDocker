@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { NumberBadge } from '../../components/NumberBadge';
 import { Txt } from '../../components/Txt';
 import type { Category } from '../../data/types';
 import { colors, cond, mono } from '../../theme';
+import { categoryIcons } from './categoryIcons';
 
 interface Props {
   category: Category;
@@ -21,7 +22,10 @@ export function CategoryTile({ category, count, n, onPress }: Props) {
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
       <NumberBadge n={n} placement="corner" />
-      <Txt style={styles.count}>{count}</Txt>
+      <View style={styles.top}>
+        <Image source={categoryIcons[category.id]} style={styles.icon} />
+        <Txt style={styles.count}>{count}</Txt>
+      </View>
       <Txt style={styles.name}>{category.name}</Txt>
       <Txt style={styles.sub}>{category.sub}</Txt>
     </Pressable>
@@ -38,10 +42,14 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
   },
   pressed: { backgroundColor: colors.accent200 },
-  count: {
-    ...cond(34, { color: colors.accent800, height: 1 }),
-    textAlign: 'right',
+  /** The icon sits low enough to clear the number badge in the corner. */
+  top: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
   },
+  icon: { width: 28, height: 28, tintColor: colors.accent700 },
+  count: cond(34, { color: colors.accent800, height: 1 }),
   name: { ...cond(18), marginTop: 6 },
   sub: { ...mono(9.5, { color: colors.ink55, height: 1.3 }), marginTop: 3 },
 });
