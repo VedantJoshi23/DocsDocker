@@ -249,6 +249,7 @@ export function createNumberAccess(options: NumberAccessOptions) {
     store,
     close,
     allCommands,
+    globalCommands: options.globalCommands ?? [],
 
     /** Drops anything pending from the old screen, but keeps listening. */
     screenChanged() {

@@ -4,6 +4,7 @@ import { Button } from '../../components/Button';
 import { Txt } from '../../components/Txt';
 import { body, colors, cond, mono, space } from '../../theme';
 import type { VoiceProblem } from '../core/speech';
+import { keypadPages } from '../core/keypad';
 import { suggestPhrases } from '../core/phrases';
 import { needsYes } from '../core/types';
 import { useNumberAccess, useNumberAccessState } from './context';
@@ -57,7 +58,12 @@ export function ListeningPanel({ hint, toast }: Props) {
       </View>
       {problem === null && !asking && <Txt style={styles.hint}>{hint}</Txt>}
 
-      {keypad && <Keypad onPress={access.submit} />}
+      {keypad && (
+        <Keypad
+          pages={keypadPages(targets, access.globalCommands, commands)}
+          onPress={access.submit}
+        />
+      )}
       {!keypad && !asking && (
         <>
           <View style={styles.chips}>

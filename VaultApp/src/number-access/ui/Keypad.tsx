@@ -1,32 +1,93 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Txt } from '../../components/Txt';
 import { colors, mono, space } from '../../theme';
+import type { KeypadKey, KeypadPage } from '../core/keypad';
 
-const ROWS = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [0]];
+const COLUMNS = 3;
 
-export function Keypad({ onPress }: { onPress: (digit: number) => void }) {
+const inRows = (keys: KeypadKey[]) =>
+  Array.from({ length: Math.ceil(keys.length / COLUMNS) }, (_, i) =>
+    keys.slice(i * COLUMNS, (i + 1) * COLUMNS),
+  );
+
+interface Props {
+  pages: KeypadPage[];
+  onPress: (input: string | number) => void;
+}
+
+/** One page of keys, with 0 and the way to the next page always at the bottom. */
+export function Keypad({ pages, onPress }: Props) {
+  const [name, setName] = useState(pages[0].name);
+  // A search or filter can take the page away: start again from the digits.
+  const current = Math.max(
+    0,
+    pages.findIndex(p => p.name === name),
+  );
+  const next = (current + 1) % pages.length;
+
   return (
     <View style={styles.grid}>
-      {ROWS.map(row => (
-        <View key={row[0]} style={styles.row}>
-          {row.map(digit => (
-            <Pressable
-              key={digit}
-              accessibilityRole="button"
-              accessibilityLabel={digit === 0 ? '0, back' : String(digit)}
-              onPress={() => onPress(digit)}
-              style={({ pressed }) => [styles.key, pressed && styles.pressed]}
-            >
-              <Txt style={styles.digit}>{digit === 0 ? '0 ←' : digit}</Txt>
-            </Pressable>
+      {pages[current].groups.flatMap(inRows).map(row => (
+        <View key={row[0].text} style={styles.row}>
+          {row.map(key => (
+            <Key
+              key={key.text}
+              label={key.spoken}
+              text={key.text}
+              small={typeof key.submit === 'string'}
+              onPress={() => onPress(key.submit)}
+            />
           ))}
-          {/* Keep 0 in the first column of the three-column grid. */}
-          {row.length === 1 &&
-            [1, 2].map(i => <View key={-i} style={styles.gap} />)}
+          {Array.from({ length: COLUMNS - row.length }, (_, i) => (
+            <View key={i} style={styles.gap} />
+          ))}
         </View>
       ))}
+      <View style={styles.row}>
+        <Key label="0, back" text="0 ←" onPress={() => onPress(0)} />
+        {next === current ? (
+          <View style={[styles.gap, styles.wide]} />
+        ) : (
+          <Key
+            label={pages[next].spokenName}
+            text={`${pages[next].name} →`}
+            small
+            wide
+            onPress={() => setName(pages[next].name)}
+          />
+        )}
+      </View>
     </View>
+  );
+}
+
+function Key({
+  label,
+  text,
+  small = false,
+  wide = false,
+  onPress,
+}: {
+  label: string;
+  text: string;
+  small?: boolean;
+  wide?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.key,
+        wide && styles.wide,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Txt style={small ? styles.word : styles.digit}>{text}</Txt>
+    </Pressable>
   );
 }
 
@@ -41,7 +102,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.divider,
   },
+  // Two columns and the gap between them.
+  wide: { flex: 2, flexBasis: 6 },
   gap: { flex: 1, borderWidth: 1, borderColor: 'transparent' },
   pressed: { backgroundColor: colors.accent200 },
   digit: mono(19, { medium: true, tracking: 0, height: 1.2 }),
+  word: mono(13, { medium: true, tracking: 0, height: 1.2 }),
 });

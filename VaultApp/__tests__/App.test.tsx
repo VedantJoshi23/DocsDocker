@@ -14,6 +14,7 @@ import { BottomChrome } from '../src/components/BottomChrome';
 import { NumberBadge } from '../src/components/NumberBadge';
 import { Splash } from '../src/components/Splash';
 import { goBack, navigationRef, open } from '../src/navigation/navigate';
+import { Keypad } from '../src/number-access/ui/Keypad';
 import { speechEngine } from '../src/native/speechEngine';
 import { aadhaar } from '../src/services/aadhaar';
 import { sms } from '../src/services/sms';
@@ -310,6 +311,82 @@ describe('nearby', () => {
     await act(async () => open({ name: 'Home' }));
     await act(async () => numberAccess.submit('pharmacy'));
     expect(numberAccess.store.getState().pending).toBeNull();
+  });
+});
+
+describe('by keypad alone', () => {
+  /** Only what is on the keypad itself, not the tab bar below it. */
+  const key = async (label: string) => {
+    await act(async () =>
+      app.root
+        .findByType(Keypad)
+        .findAll(
+          node =>
+            node.props.accessibilityLabel === label &&
+            typeof node.props.onPress === 'function',
+        )[0]
+        .props.onPress(),
+    );
+  };
+  const run = () => act(async () => jest.advanceTimersByTime(1900));
+  const openKeypad = () => act(async () => numberAccess.toggleKeypad());
+
+  beforeEach(async () => {
+    await act(async () => numberAccess.toggleListening());
+    await openKeypad();
+  });
+
+  it.each([
+    ['Home', 'Home'],
+    ['Vault', 'Category'],
+    ['Info', 'Info'],
+    ['SOS', 'Emergency'],
+    ['Nearby', 'Nearby'],
+  ])('reaches the %s tab', async (label, screen) => {
+    await key('More');
+    await key(label);
+    await run();
+    expect(navigationRef.getCurrentRoute()?.name).toBe(screen);
+  });
+
+  it('chooses a nearby filter', async () => {
+    await act(async () => open({ name: 'Nearby' }));
+    await openKeypad();
+    await key('More');
+    await key('Pharmacy only');
+    await run();
+    expect(numberAccess.store.getState().targets.map(t => t.id)).toEqual([
+      'apollo',
+    ]);
+    // The next time, it starts from the digits again.
+    await openKeypad();
+    await key('1');
+    await run();
+    expect(navigationRef.getCurrentRoute()?.params).toEqual({
+      placeId: 'apollo',
+    });
+  });
+
+  it('opens a search result after the ninth', async () => {
+    await act(async () => setSearch('a'));
+    const { targets } = numberAccess.store.getState();
+    expect(targets.length).toBeGreaterThan(10);
+    await key(`Numbers 10 to ${targets.length}`);
+    await key('10');
+    expect(numberAccess.store.getState().pending).toMatchObject({
+      num: '10',
+      label: targets[9].label,
+    });
+    await run();
+    expect(navigationRef.getCurrentRoute()?.name).toBe('Document');
+  });
+
+  it('goes back to the digits when a search shortens the list', async () => {
+    await act(async () => setSearch('a'));
+    await key(`Numbers 10 to ${numberAccess.store.getState().targets.length}`);
+    await act(async () => setSearch('parivahan'));
+    await key('2');
+    expect(numberAccess.store.getState().pending?.num).toBe('2');
   });
 });
 
