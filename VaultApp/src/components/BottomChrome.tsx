@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { copy } from '../data/vault';
 import type { Destination, RootStackParamList } from '../navigation/routes';
@@ -52,11 +52,9 @@ export function BottomChrome({ screen, onNavigate }: Props) {
                 pressed && styles.tabPressed,
               ]}
             >
-              {/* The key redraws it: Android smears a see-through border whose
-                  colours change in place. */}
-              <View
-                key={String(active)}
-                style={[styles.glyph, active && styles.glyphActive]}
+              <Image
+                source={tab.icon}
+                style={[styles.icon, active && styles.iconActive]}
               />
               <Txt style={[styles.tabLabel, active && styles.tabLabelActive]}>
                 {tab.label}
@@ -98,24 +96,16 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 48,
     alignItems: 'center',
-    gap: 4,
-    paddingTop: 10,
+    gap: 3,
+    paddingTop: 6,
     paddingBottom: 6,
     borderTopWidth: 2,
     borderTopColor: 'transparent',
   },
   tabActive: { borderTopColor: colors.accent800 },
   tabPressed: { backgroundColor: colors.accent200 },
-  glyph: {
-    width: 15,
-    height: 15,
-    borderWidth: 1.5,
-    borderColor: colors.ink45,
-  },
-  glyphActive: {
-    borderColor: colors.accent800,
-    backgroundColor: colors.accent800,
-  },
+  icon: { width: 24, height: 24, tintColor: colors.ink60 },
+  iconActive: { tintColor: colors.accent800 },
   tabLabel: { ...navText, textTransform: 'uppercase' },
   tabLabelActive: { color: colors.accent800 },
   speak: {
