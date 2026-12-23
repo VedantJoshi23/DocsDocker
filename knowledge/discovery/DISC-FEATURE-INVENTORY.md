@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.4.1
+version: 0.5.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -70,7 +70,7 @@ splash screen (KC-031). What each feature really does:
 | List all documents in one place | Missing | KC-090 |
 | Show documents from a linked source | Missing: the source interface cannot fetch any | KC-096 |
 | View or share a document | Message only | KC-086 |
-| Save offline | Message only; the mark is lost on closing the app | KC-086, KC-036 |
+| Save offline | Message only; the mark is lost on closing the app | KC-086, KC-207 |
 | Warn about documents that are about to expire | Missing | KC-089 |
 
 ### Setup and sources
@@ -79,8 +79,8 @@ splash screen (KC-031). What each feature really does:
 | --- | --- | --- |
 | Verify with an Aadhaar OTP | Message only: no code is sent, and there is no screen to enter one | KC-034, KC-097 |
 | Sign up with a mobile number instead | Message only: the button skips ahead | KC-097 |
-| Link DigiLocker, Drive and Parivahan | Message only: documents appear either way | KC-094 |
-| Link a source after setup | Missing, though setup promises it | KC-083 |
+| Link DigiLocker, Drive and Parivahan | Message only: documents appear either way | KC-206 |
+| Link a source after setup | Works like setup, in My information; no real account is contacted | KC-205, KC-206 |
 
 ### Emergency and nearby
 
@@ -133,8 +133,8 @@ splash screen (KC-031). What each feature really does:
   KC-190), but it cannot find the user, call or send.
 - **Saving offline still claims success:** "Saved to this phone", though no file is
   saved (KC-190).
-- **Setup makes a promise the app does not keep:** "you can add them later"
-  (KC-083).
+- **Linking looks real but is not:** a row says "LINKED" and documents are "found", though
+  no account is contacted (KC-206).
 - **Home shows invented facts:** the date, sync time, profiles and recent
   documents never change (KC-088).
 
@@ -148,8 +148,8 @@ splash screen (KC-031). What each feature really does:
 
 - **Keep:** voice and number access as it is; the "yes" before calls and SOS; the
   service interfaces.
-- **Improve now, while it is a demo:** let people link sources after setup, or drop the
-  promise.
+- **Improve now, while it is a demo:** say that linking a source and saving offline are
+  not real yet.
 - **Improve next, in this order:** accounts and a lock, family groups and
   nominees, real location, calls and messages, then real documents from connected
   sources.

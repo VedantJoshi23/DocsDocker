@@ -1,7 +1,7 @@
 ---
 id: DISC-TECHNICAL-DEBT
 title: Vault — Technical Debt
-version: 0.2.1
+version: 0.2.2
 status: Draft
 owner: Architecture
 reviewers:
@@ -46,7 +46,7 @@ item has to be dealt with.
 | Item | Evidence |
 | --- | --- |
 | Saving offline says "Saved to this phone" when nothing was saved | KC-190 |
-| Setup promises that sources can be added later | KC-083 |
+| A source says "LINKED" though no account is connected | KC-206 |
 | Nearby names a 42 MB offline map pack that does not exist | KC-099 |
 
 Dealt with on 2026-12-23, with the owner's yes (KC-170): the SOS address is now

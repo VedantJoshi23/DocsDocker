@@ -286,6 +286,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-004]
     investigation: data-model
+    superseded_by: KC-207
   - id: KC-037
     statement: "The app's data types mirror the seed file, and no type for a person or profile exists."
     status: fact
@@ -690,6 +691,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-012]
     investigation: feature-inventory
+    superseded_by: KC-205
   - id: KC-084
     statement: "Linking a source changes only its label. All 16 sample documents are shown whether or not anything is linked."
     status: fact
@@ -773,6 +775,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-013]
     investigation: feature-inventory
+    superseded_by: KC-206
   - id: KC-095
     statement: "By keypad alone, My information, Nearby and the nearby filters cannot be reached, and search results after the ninth cannot be chosen. The handoff calls the keypad \"the guaranteed path\"."
     status: fact
@@ -1657,6 +1660,37 @@ claims:
     evidence_ids: [EVD-027, EVD-021]
     investigation: technical-debt
     notes: "One person, one phone. The same build passed nine timed cancels on the iOS simulator. It has not been tried by a senior or on a real iPhone."
+```
+
+## EVD-028
+
+```yaml
+id: EVD-028
+type: repository
+source: "VaultApp/ at commit 1a5c3f9, tried on the iOS simulator on 2026-12-23"
+received: 2026-12-23
+summary: "The Connected sources section, which the owner asked for on 2026-12-23."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-205
+    statement: "Sources can be linked and unlinked after setup, in a Connected sources section at the end of My information. Each has a number after the five groups, and can be used by touch, keypad or voice."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-028]
+    investigation: feature-inventory
+  - id: KC-206
+    statement: "Linking contacts no real account. The row then says \"LINKED\" and the line below counts \"16 documents found\", but the same 16 sample documents are shown whether or not anything is linked."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-028]
+    investigation: feature-inventory
+  - id: KC-207
+    statement: "Two things are saved between launches: that setup is finished, and which sources are linked. Offline marks, the nearby filter and preferences are lost when the app closes."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-028]
+    investigation: data-model
 ```
 
 ## Investigation coverage

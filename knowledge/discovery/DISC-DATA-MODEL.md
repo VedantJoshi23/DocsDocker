@@ -1,7 +1,7 @@
 ---
 id: DISC-DATA-MODEL
 title: Vault — Data Model
-version: 0.2.0
+version: 0.2.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -63,7 +63,8 @@ it can hold several people's real documents.
   (KC-017, KC-143).
 - The same fact is stored in several places (KC-141), and the copies already
   disagree (KC-142).
-- Only "setup finished" is saved between launches (KC-036).
+- Only "setup finished" and which sources are linked are saved between launches
+  (KC-207).
 - "Nominee" in the sample data means a bank nominee (KC-101).
 
 ## Interpretation

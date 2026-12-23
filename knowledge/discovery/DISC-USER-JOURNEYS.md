@@ -1,7 +1,7 @@
 ---
 id: DISC-USER-JOURNEYS
 title: Vault — User Journeys
-version: 0.3.1
+version: 0.4.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -105,8 +105,8 @@ None of these has a screen yet (KC-092).
 
 ## Weaknesses
 
-- **Setup has dead ends:** no screen to enter the code (KC-097), and no way to
-  link a source later (KC-083).
+- **Setup has a dead end:** no screen to enter the code (KC-097). Sources can now be
+  linked later, from My information (KC-205).
 - **The Vault tab opens Identity** rather than an overview (KC-090).
 - **Cancelling by voice makes commands slower:** each now waits three seconds after
   the read-back (KC-188). It works on the one phone tried
@@ -122,7 +122,7 @@ None of these has a screen yet (KC-092).
 ## Recommendations
 
 - **Keep:** the back rule, SOS from anywhere, voice staying on.
-- **Improve:** allow linking after setup; design the family journeys before their screens.
+- **Improve:** design the family journeys before their screens.
 - **Consider, before real accounts:** a screen to enter the code, and voice and keypad
   in setup. The handoff leaves both out, so this is for the owner's read-through.
 - **Remove:** nothing.
