@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.1.0
+version: 0.2.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -44,18 +44,19 @@ splash screen (KC-031). What each feature really does:
 
 - **Works:** does its job, and would keep doing it with real data.
 - **Sample:** behaves correctly, but only on fixed sample content.
-- **Message only:** shows a message; nothing happens behind it.
+- **Message only:** shows a message or moves on; nothing happens behind it.
 - **Missing:** the vision or handoff needs it, and it is not there.
 
 ### Reaching things by voice and number
 
 | Feature | State | Evidence |
 | --- | --- | --- |
-| Open anything on screen by number, by voice or keypad | Works | KC-012, KC-057 |
+| Open numbered items by voice or keypad, on every screen after setup | Works | KC-012, KC-057 |
+| Reach every screen, filter and result by keypad alone | Missing: My information, Nearby, its filters, and results after the ninth | KC-095 |
 | Open anything on screen by name, by voice | Works | KC-040, KC-057 |
 | Switch tabs by voice, with voice staying on across screens | Works | KC-051, KC-057 |
 | Read the choice back and let the user cancel | Works | KC-053 |
-| Ask "yes" or "no" before a call or SOS | Works; spoken "yes" on a phone not confirmed | KC-052, KC-058, KC-059 |
+| Ask "yes" or "no" before a call or SOS | Works; pressing a call button directly acts at once, by design | KC-052, KC-058, KC-106 |
 | Always show numbers, change the read-back time | Missing: settings exist in code with no screen | KC-047 |
 | Languages other than Indian English | Missing | KC-033 |
 
@@ -66,6 +67,7 @@ splash screen (KC-031). What each feature really does:
 | Browse by category, see a document's record | Sample | KC-031 |
 | Search by title, issuer, number or category | Sample | KC-085 |
 | List all documents in one place | Missing | KC-090 |
+| Show documents from a linked source | Missing: the source interface cannot fetch any | KC-096 |
 | View or share a document | Message only | KC-086 |
 | Save offline | Message only; the mark is lost on closing the app | KC-086, KC-036 |
 | Warn about documents that are about to expire | Missing | KC-089 |
@@ -74,18 +76,20 @@ splash screen (KC-031). What each feature really does:
 
 | Feature | State | Evidence |
 | --- | --- | --- |
-| Verify with an Aadhaar OTP | Message only: no code is sent or checked | KC-034 |
-| Link DigiLocker, Drive and Parivahan | Message only: documents appear either way | KC-084 |
+| Verify with an Aadhaar OTP | Message only: no code is sent, and there is no screen to enter one | KC-034, KC-097 |
+| Sign up with a mobile number instead | Message only: the button skips ahead | KC-097 |
+| Link DigiLocker, Drive and Parivahan | Message only: documents appear either way | KC-094 |
 | Link a source after setup | Missing, though setup promises it | KC-083 |
 
 ### Emergency and nearby
 
 | Feature | State | Evidence |
 | --- | --- | --- |
-| Show who, where, and what to tell the operator | Sample; location is fixed text | KC-045 |
+| Show who, where, and what to tell the operator | Sample; the address is made up | KC-093 |
 | Call a contact or service | Message only | KC-034, KC-087 |
 | Send location and details to all contacts | Message only | KC-034, KC-087 |
-| Find nearby places, filter them, see directions | Sample; the map is a drawing | KC-091 |
+| Find nearby places, filter them, see directions | Sample; one travel time, labelled CAB | KC-091, KC-104 |
+| Real offline map | Missing, though the screen names a 42 MB map pack | KC-099 |
 | Start navigation | Message only | KC-086 |
 
 ### Personal information, accounts and family
@@ -93,10 +97,11 @@ splash screen (KC-031). What each feature really does:
 | Feature | State | Evidence |
 | --- | --- | --- |
 | Personal details, hidden until a group is opened | Sample | KC-046 |
+| Edit personal details or emergency contacts | Missing | KC-098 |
 | Lock, sign-in and encryption | Missing | KC-046 |
 | Own account for each family member | Missing | KC-065, KC-092 |
 | Open a relative's account, view-only | Missing | KC-075, KC-092 |
-| Nominee who can manage an account | Missing | KC-080, KC-092 |
+| Vault manager (the owner's word: "nominee") who can manage an account | Missing | KC-080, KC-092 |
 
 ## Interpretation
 
@@ -116,15 +121,19 @@ splash screen (KC-031). What each feature really does:
 
 ## Strengths
 
-- Every screen can be used by voice and by keypad, as the vision requires.
-- Each message-only feature that reaches an outside service already sits behind an
-  interface, so it can be made real without redesigning the screen.
+- Every screen after setup can be used by voice.
+- Calls, SMS, OTP and linking sit behind interfaces, so they can be made real
+  without redesigning their screens (KC-096).
 
 ## Weaknesses
 
+- **The SOS screen shows a made-up address as real.** It sits under "Where you are
+  — read this out", with "last fix 9:14 am" (KC-093). Someone could read it to a
+  real operator.
 - **The demo claims success in an emergency.** SOS says "Location and details sent
   to 3 contacts" and a call says "Calling 100", but nothing leaves the phone
   (KC-087). Someone testing the app could believe help is coming.
+- **The keypad is not yet "the guaranteed path"** the handoff calls it (KC-095).
 - **Setup makes a promise the app does not keep:** "you can add them later"
   (KC-083).
 - **Home shows invented facts:** the date, sync time, profiles and recent
@@ -134,25 +143,43 @@ splash screen (KC-031). What each feature really does:
 
 | Question | Belongs to |
 | --- | --- |
-| Should Vault warn about expiring documents? | This investigation (owner) |
-| Which language should voice understand after English? | This investigation (owner) |
-| Should there be one list of all documents, or are categories and search enough? | `user-journeys` |
-| What should "share" do: send a file, a link, or a DigiLocker reference? | `user-journeys` |
-| Should "navigate" stay inside Vault or open the phone's map app? | `technical-architecture` |
+| Does this inventory match how the owner sees the app? | This investigation (owner) |
+| May a relative with view-only access share someone else's document (KC-125)? | `user-journeys` |
+| How does the keypad reach tabs, filters and later results without numbering the tabs? | `user-journeys` |
 
 ## Recommendations
 
 - **Keep:** voice and number access as it is; the "yes" before calls and SOS; the
   service interfaces.
-- **Improve now, while it is a demo:** make SOS and calls say clearly that nothing
-  was sent; let people link sources after setup, or drop the promise.
-- **Improve next, in this order:** accounts and a lock, family links and nominees,
-  real documents from connected sources, then real calls, messages and location.
-- **Remove:** nothing beyond the "3 profiles" line already noted in
-  `DISC-BUSINESS-VISION`.
+- **Improve now, while it is a demo:** label the SOS address as sample data; make SOS
+  and calls say clearly that nothing was sent; let people link sources after setup,
+  or drop the promise; close the keypad gaps.
+- **Improve next, in this order:** accounts and a lock, family links and vault
+  managers, real documents from connected sources, then real calls, messages and location.
+- **Remove:** nothing.
+
+## Proposals, not confirmed by the owner
+
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015).
+
+- **Expiry:** a quiet line in the app for documents near expiry (KC-110).
+- **Languages:** test Hindi next (KC-111); Gujarati perhaps later (KC-112).
+- **Finding documents:** categories and search are enough for now (KC-123).
+- **Sharing:** a copy through the phone's share sheet, after consent, with a "yes"
+  when started by voice or keypad (KC-124, KC-135).
+- **Navigating:** stays inside Vault, using stored routes (KC-124).
+- **Paper documents:** scanned into Drive first (KC-132).
+- **Real calls and SOS:** never connected while a sample address is shown (KC-137).
+
+## Review
+
+- **Discussion:** not yet; the owner has not answered on this document.
+- **Revision 0.2.0:** corrected after an audit agent checked it against the code. The
+  made-up address, keypad gaps, missing code screen and missing editing were not in
+  0.1.0.
 
 ## Confidence Level
 
-**Fact (90%) for what each feature does today**, read directly in the code. The
-one exception is a spoken "yes" on a phone, at 70% (KC-059).
+**Fact (90%) for what each feature does today**, read directly in the code. A spoken
+"yes" on a phone has not been confirmed (KC-059, 70%).
 **Inference (75%) for the order of what comes next.**

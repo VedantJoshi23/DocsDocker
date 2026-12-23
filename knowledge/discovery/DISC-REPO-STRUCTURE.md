@@ -1,7 +1,7 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.2.0
+version: 0.3.0
 status: Approved
 owner: Architecture
 reviewers:
@@ -63,7 +63,9 @@ people's real documents.
 - Two pairs of folders depend on each other: `components` with
   `number-access/ui`, and `navigation` with `screens` (KC-074).
 - Screens import the sample data directly as fixed values (KC-073).
-- Outside services sit behind small interfaces, all stubs today (KC-034).
+- Calls, SMS, the Aadhaar OTP and source linking sit behind small interfaces, all
+  stubs today (KC-034). Viewing, sharing and navigating have none, and the source
+  interface cannot fetch a document (KC-096).
 
 **Tests**
 
@@ -75,8 +77,8 @@ people's real documents.
 
 - The structure is sound for the demo. The most important part, number access, is
   also the best separated and the best tested.
-- The service interfaces give real integrations a clear place to go. The data
-  does not have one: every screen assumes one person's data is already there.
+- The service interfaces give calls, messages and linking a clear place to go.
+  Documents do not have one: every screen assumes one person's data is already there.
   Accounts, family access and loading from DigiLocker or Drive will all need a
   layer between screens and data.
 - The two folder pairs are normal for this kind of app. They matter only if
@@ -94,11 +96,13 @@ people's real documents.
 
 - Clear, consistent folders, with no circular imports.
 - A number-access core that can be tested without a phone.
-- Stubs that can be replaced one at a time without touching the screens.
+- Calls, SMS, OTP and linking stubs that can be replaced one at a time without
+  touching the screens.
 
 ## Weaknesses
 
-- There is no copy of the project anywhere but one Mac.
+- There is no copy of the project anywhere but one Mac until the push to GitHub
+  goes through (KC-108).
 - Tests run only when someone remembers to run them.
 - Screens are tied to one person's sample data.
 - The native speech code can break without any test noticing.
@@ -117,8 +121,7 @@ people's real documents.
 
 - **Keep:** the folder layout, the separate number-access module, and services
   behind interfaces.
-- **Improve:** keep a second copy of the repository somewhere safe; run the
-  checks automatically; replace the template README; put a data layer between screens
+- **Improve:** finish the push to GitHub; run the checks automatically; replace the template README; put a data layer between screens
   and sample data before accounts are built.
 - **Remove:** nothing.
 
@@ -128,6 +131,10 @@ people's real documents.
   (KC-077).
 - **Revision 0.2.0:** updated for the first commit, which closed one weakness and
   one question.
+- **Architecture Review:** an independent audit agent checked the claims against the
+  code on 2026-12-23. Its corrections are in 0.3.0: which services have an
+  interface, and what can be replaced without touching screens.
+- The owner saw 0.1.0. Not Frozen; that is the owner's step.
 
 ## Confidence Level
 

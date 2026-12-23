@@ -341,6 +341,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-004]
     investigation: technical-debt
+    superseded_by: KC-093
   - id: KC-046
     statement: "The app has no lock, sign-in, encryption or screenshot protection. Revealing personal information takes one tap."
     status: fact
@@ -658,6 +659,7 @@ claims:
     confidence: 85
     evidence_ids: [EVD-011]
     investigation: hidden-business-rules
+    superseded_by: KC-113
     notes: "The owner said \"even when the owner is alive\", which implies this but does not state it."
   - id: KC-082
     statement: "Whether Vault will be free or paid is not decided yet."
@@ -690,6 +692,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-012]
     investigation: feature-inventory
+    superseded_by: KC-094
   - id: KC-085
     statement: "Search finds documents by title, issuer, number or category name, and every typed word must match."
     status: fact
@@ -741,47 +744,385 @@ claims:
     investigation: feature-inventory
 ```
 
+## EVD-013
+
+```yaml
+id: EVD-013
+type: repository
+source: "VaultApp/ at commit 26fca75, vault_handoff/README.md, seed_data.json and Vault Explorations.dc.html, read again on 2026-12-23"
+received: 2026-12-23
+summary: "A second reading, after an audit found errors and gaps in this log."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-093
+    statement: "The SOS screen shows a fixed sample address, coordinates, accuracy (\"last fix 9:14 am\") and nearest hospital under \"Where you are — read this out\". SOS would send the address, landmark, coordinates and operator lines. The app does not read the phone's position."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013]
+    investigation: hidden-business-rules
+  - id: KC-094
+    statement: "Linking a source changes only its label and the summary line on the setup screen. All 16 sample documents are shown whether or not anything is linked."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013]
+    investigation: feature-inventory
+  - id: KC-095
+    statement: "By keypad alone, My information, Nearby and the nearby filters cannot be reached, and search results after the ninth cannot be chosen. The handoff calls the keypad \"the guaranteed path\"."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013, EVD-001]
+    investigation: feature-inventory
+  - id: KC-096
+    statement: "Only the Aadhaar OTP, linking, calls and SMS have a service interface. Viewing, sharing and navigating do not, and the source interface can link and unlink but not fetch documents."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013]
+    investigation: technical-architecture
+  - id: KC-097
+    statement: "\"Send OTP\" moves on without a screen to enter the code, and \"Use mobile number instead\" only skips ahead. The handoff has no code screen either."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013, EVD-001]
+    investigation: feature-inventory
+  - id: KC-098
+    statement: "No screen lets a user edit their personal details or emergency contacts."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013]
+    investigation: feature-inventory
+  - id: KC-099
+    statement: "The handoff asks for a real offline map of Ahmedabad West. The app has none, though the screen says \"OFFLINE PACK 42 MB\"."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013, EVD-001, EVD-002]
+    investigation: feature-inventory
+  - id: KC-100
+    statement: "The handoff makes privacy promises: \"Nothing is copied without your consent\", consent before sharing, and personal details masked until revealed."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013, EVD-001, EVD-002]
+    investigation: business-vision
+    notes: "Non-functional requirement: privacy."
+  - id: KC-101
+    statement: "The sample data already uses \"Nominee\" in the banking sense: a financial reference naming Meera Sharma."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013, EVD-002]
+    investigation: data-model
+  - id: KC-102
+    statement: "Early direction 1c shows four profiles: Mine, Amma, Appa and Aarav."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-013, EVD-003]
+    investigation: user-journeys
+  - id: KC-103
+    statement: "With voice left on, sound may go to Apple or to Android's default recogniser for as long as it stays on, wherever on-device recognition is unavailable."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-013]
+    investigation: technical-debt
+    notes: "Follows from KC-049 and KC-051 together."
+```
+
+## EVD-014
+
+```yaml
+id: EVD-014
+type: conversation
+source: "Owner's messages on 2026-12-23 that this log had missed, with what they replied to"
+received: 2026-12-23
+summary: "Earlier decisions, how far one approval reached, the GitHub repository, and how open questions are now settled."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-104
+    statement: "The route screen shows one travel time, labelled CAB, until real walking times exist."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-014]
+    investigation: feature-inventory
+    notes: "The handoff asked for ON FOOT as well."
+  - id: KC-105
+    statement: "The app remembers that setup is finished and does not show it again."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-014]
+    investigation: hidden-business-rules
+  - id: KC-106
+    statement: "The owner asked for a \"yes\" before calls because someone nearby could trigger one by voice. They were then told that a direct press goes straight ahead, and have not objected."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-014]
+    investigation: hidden-business-rules
+  - id: KC-107
+    statement: "The owner's \"vision is right\" answered a question about the one-sentence vision. The rest of the Business Vision document has not been reviewed by them."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-014]
+    investigation: business-vision
+  - id: KC-108
+    statement: "The owner created a public GitHub repository, VedantJoshi23/DocsDocker, and asked for the project to be pushed there. The push is waiting for their sign-in."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-014]
+    investigation: repo-structure
+  - id: KC-109
+    statement: "The owner asked that a subagent act as their proxy, a second mediate, documents be changed from the result, and questions reach them only as a last resort."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-014]
+    investigation: recommendations
+```
+
+## EVD-015
+
+```yaml
+id: EVD-015
+type: other
+source: "Owner's proxy and mediator (AI agents), NOT the owner, 2026-12-23"
+received: 2026-12-23
+summary: "Answers to open questions, worked out from the owner's words by one agent and settled by another. The owner has not confirmed any of them, so none may be scored as fact or listed as an observed fact."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-110
+    statement: "Recommended, not requested: a quiet line in the app for documents near expiry. This needs validity stored as real dates."
+    status: assumption
+    confidence: 57
+    evidence_ids: [EVD-015]
+    investigation: feature-inventory
+  - id: KC-111
+    statement: "Hindi is the next language to test for voice."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-015, EVD-001]
+    investigation: feature-inventory
+  - id: KC-112
+    statement: "Gujarati may follow, if real users need it."
+    status: assumption
+    confidence: 45
+    evidence_ids: [EVD-015]
+    investigation: feature-inventory
+  - id: KC-113
+    statement: "The owner probably intends the nominee's role to continue after their death. Proof, access and legal standing are undecided."
+    status: inference
+    confidence: 65
+    evidence_ids: [EVD-015, EVD-011]
+    investigation: hidden-business-rules
+  - id: KC-114
+    statement: "The owner approves a nominee once, when naming them, and can withdraw it at any time."
+    status: inference
+    confidence: 65
+    evidence_ids: [EVD-015, EVD-009, EVD-011]
+    investigation: hidden-business-rules
+  - id: KC-115
+    statement: "The owner can see a list of the changes a nominee made."
+    status: assumption
+    confidence: 50
+    evidence_ids: [EVD-015]
+    investigation: hidden-business-rules
+  - id: KC-116
+    statement: "Both people must agree to a family link."
+    status: inference
+    confidence: 65
+    evidence_ids: [EVD-015, EVD-007]
+    investigation: user-journeys
+  - id: KC-117
+    statement: "One person invites and the other accepts. Either can end the link, which stops online access at once; saved copies go when that phone next connects."
+    status: assumption
+    confidence: 55
+    evidence_ids: [EVD-015]
+    investigation: user-journeys
+  - id: KC-118
+    statement: "There is one nominee at first, who can edit details, emergency contacts and sources."
+    status: inference
+    confidence: 65
+    evidence_ids: [EVD-015, EVD-009]
+    investigation: hidden-business-rules
+  - id: KC-119
+    statement: "A nominee may not share documents out or remove relatives. Linking relatives, naming a nominee and deleting the account stay with the owner."
+    status: assumption
+    confidence: 52
+    evidence_ids: [EVD-015]
+    investigation: hidden-business-rules
+  - id: KC-120
+    statement: "A son or daughter can help set up on the parent's phone, with the parent approving by their own code."
+    status: inference
+    confidence: 62
+    evidence_ids: [EVD-015, EVD-001]
+    investigation: user-journeys
+  - id: KC-121
+    statement: "SOS sends the logged-in user's details even while a relative's account is open."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-015, EVD-007]
+    investigation: hidden-business-rules
+  - id: KC-122
+    statement: "The send button and the spoken question should name the person whose details will go."
+    status: assumption
+    confidence: 55
+    evidence_ids: [EVD-015]
+    investigation: hidden-business-rules
+  - id: KC-123
+    statement: "Categories and search are enough; no list of all documents is needed for now."
+    status: inference
+    confidence: 68
+    evidence_ids: [EVD-015, EVD-001]
+    investigation: feature-inventory
+  - id: KC-124
+    statement: "Share sends a copy through the phone's share sheet after consent. Navigate stays inside Vault, using stored routes."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-015, EVD-001]
+    investigation: feature-inventory
+  - id: KC-125
+    statement: "Relatives with view-only access may not share someone else's document. Undecided."
+    status: assumption
+    confidence: 45
+    evidence_ids: [EVD-015]
+    investigation: hidden-business-rules
+  - id: KC-126
+    statement: "Before real documents, Vault needs sign-in, a lock, encryption, the phone's real location, working calls and SOS, consent for each link, a privacy-law and source-terms check, and a decision on speech leaving the phone."
+    status: inference
+    confidence: 78
+    evidence_ids: [EVD-015, EVD-007, EVD-012]
+    investigation: technical-architecture
+  - id: KC-127
+    statement: "Proposed measure of success: a senior opens a named document and reaches the emergency screen without help."
+    status: assumption
+    confidence: 45
+    evidence_ids: [EVD-015]
+    investigation: business-vision
+  - id: KC-128
+    statement: "\"3 profiles\" can stay as sample text in the demo. It must become a real count when family accounts exist, and never ship with real documents."
+    status: inference
+    confidence: 75
+    evidence_ids: [EVD-015, EVD-001]
+    investigation: feature-inventory
+  - id: KC-129
+    statement: "Family links join two people. Nobody sees others through someone else. A family group could be built on top later."
+    status: inference
+    confidence: 62
+    evidence_ids: [EVD-015, EVD-007]
+    investigation: domain-discovery
+  - id: KC-130
+    statement: "What relatives can see includes financial references."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-015, EVD-009]
+    investigation: hidden-business-rules
+  - id: KC-131
+    statement: "Hiding single items from relatives is not in the first version."
+    status: inference
+    confidence: 62
+    evidence_ids: [EVD-015, EVD-009]
+    investigation: feature-inventory
+  - id: KC-132
+    statement: "Paper documents reach Vault by being scanned into Drive."
+    status: inference
+    confidence: 80
+    evidence_ids: [EVD-015, EVD-001, EVD-007]
+    investigation: feature-inventory
+  - id: KC-133
+    statement: "A person (whose documents they are) and a sign-in (who is using the app) are recorded separately."
+    status: inference
+    confidence: 65
+    evidence_ids: [EVD-015]
+    investigation: data-model
+  - id: KC-134
+    statement: "Vault covers people who cannot sign in themselves, such as a child or a parent without a phone. Undecided."
+    status: assumption
+    confidence: 45
+    evidence_ids: [EVD-015]
+    investigation: user-journeys
+  - id: KC-135
+    statement: "Sharing started by voice or keypad needs a \"yes\", like calls. A direct tap opens the share sheet."
+    status: inference
+    confidence: 68
+    evidence_ids: [EVD-015, EVD-005]
+    investigation: hidden-business-rules
+  - id: KC-136
+    statement: "The keypad must reach every screen, filter and result."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-015, EVD-001]
+    investigation: feature-inventory
+  - id: KC-137
+    statement: "Real calls and SOS are never connected while a sample address is shown. Without a position fix, the screen says that location is not available."
+    status: inference
+    confidence: 75
+    evidence_ids: [EVD-015]
+    investigation: hidden-business-rules
+  - id: KC-138
+    statement: "In the demo, the address, accuracy and \"last fix\" on the SOS screen are labelled as sample data."
+    status: assumption
+    confidence: 57
+    evidence_ids: [EVD-015]
+    investigation: feature-inventory
+  - id: KC-139
+    statement: "Once Vault has a lock, the signed-in person's emergency screen opens without unlocking Vault. Everything else, relatives' accounts included, stays locked."
+    status: inference
+    confidence: 62
+    evidence_ids: [EVD-015, EVD-003]
+    investigation: hidden-business-rules
+    notes: "Means Vault's own lock, not the phone's lock screen."
+  - id: KC-140
+    statement: "Working name for the nominee role: \"vault manager\", someone an account's owner has approved to manage it. The name gives no legal right to inherit anything."
+    status: assumption
+    confidence: 55
+    evidence_ids: [EVD-015]
+    investigation: domain-discovery
+    notes: "Chosen to avoid confusion with a bank nominee (EVD-013). The owner can change it."
+```
+
 ## Investigation coverage
 
-| Investigation | Claims | Weakest | State |
+| Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
-| `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
-| `business-vision` | 11 | 95 | Approved: `DISC-BUSINESS-VISION`. |
-| `feature-inventory` | 15 | 75 | Drafted in `DISC-FEATURE-INVENTORY`, waiting for review. |
-| `user-journeys` | 9 | 70 | Family access and nominees are decided; how links and nominees start and end is not. |
-| `data-model` | 6 | 95 | Clear for one person. Accounts and family links are decided but not modelled. |
-| `domain-discovery` | 4 | 65 | Thin: the domain list (KC-039) is an inference. Checked for domain events: none exist (KC-038). |
-| `technical-architecture` | 8 | 90 | Ready to draft. Non-functional requirements known: offline and accessibility. None found for performance or security. |
-| `hidden-business-rules` | 19 | 75 | Ready to draft. |
-| `technical-debt` | 11 | 90 | Ready to draft. |
-| `recommendations` | 0 | n/a | Gap on purpose: it sums up the other nine, so it comes last. |
+| `repo-structure` | 10 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
+| `business-vision` | 14 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
+| `feature-inventory` | 29 | 45 | Draft: `DISC-FEATURE-INVENTORY`. Not yet reviewed by the owner. |
+| `user-journeys` | 13 | 45 | Ready to draft. Proposals for links and nominees come from the owner's proxy. |
+| `data-model` | 8 | 65 | Clear for one person. Accounts, links and nominees are not modelled yet. |
+| `domain-discovery` | 6 | 55 | Thin: the domain list (KC-039) is an inference. Checked for domain events: none exist (KC-038). |
+| `technical-architecture` | 9 | 78 | Ready to draft. Non-functional requirements known: offline and accessibility. None found for performance or security. |
+| `hidden-business-rules` | 30 | 45 | Ready to draft. |
+| `technical-debt` | 10 | 85 | Ready to draft. |
+| `recommendations` | 1 | 100 | Process only. It sums up the other nine, so it comes last. |
 
-## Open gaps, most blocking first
+## Open gaps
 
-1. **Nominees after death.** A nominee helps while the owner is alive, with the
-   owner's approval (KC-080). Taking over after the owner's death seems
-   intended (KC-081), but how the app would learn of it is not known.
-   *Would close it:* a few sentences.
-2. **Family links.** Not known: how two people link accounts, and how a link or a
-   nominee's access ends.
-   *Would close it:* a few sentences or a sketch.
-3. **Real integrations.** No API documents or partner access for DigiLocker,
-   Drive or Parivahan have been supplied; all are stubs (KC-034).
-   *Would close it:* any access or API documents, before the demo becomes real.
-4. **Real users.** No recording or feedback from a senior user exists
-   (KC-061, KC-069).
-   *Would close it:* one short session or recording.
+**Held for the owner, before accounts are designed**
 
-**Closed on 2026-12-23 by `EVD-007`:** what family profiles are, whose details SOS
-sends, uploads, and whether real documents will be stored.
-Also closed, by `EVD-009`: who can help a parent, and what relatives can see.
+1. Are family links only between two people, or also groups? The proposal
+   (KC-129) works either way.
+2. Does Vault cover people who cannot sign in themselves (KC-134)?
+   Keeping person and sign-in apart (KC-133) works either way.
+3. What happens after an owner's death (KC-113)?
 
-Because real documents will be stored later, the missing lock and encryption (KC-046) and the fixed SOS location
-(KC-045) must be dealt with before any real document goes in.
+**Held for the owner's read-through**
+
+4. The rest of Business Vision, the Feature Inventory, expiry warnings
+   (KC-110), the measure of success (KC-127) and the name "vault
+   manager" (KC-140).
+
+**Before real documents go in**
+
+5. A check of Indian privacy law and of the DigiLocker and Drive terms, by someone
+   qualified (KC-126).
+6. API documents and partner access for DigiLocker, Drive and Parivahan. All are
+   stubs (KC-034).
+7. The missing lock and encryption (KC-046) and the fixed SOS address
+   (KC-093).
+
+**Whenever possible**
+
+8. One short session with a senior user. There has been none (KC-061).
 
 ## Entry check (`OV-000` section 4)
 
 - [x] At least one evidence item is logged.
-- [x] Nine areas have fact or inference claims, and `recommendations` has an
-      explicit gap entry.
+- [x] Nine areas have fact or inference claims, and `recommendations`
+      waits for the other nine.
 - [x] Gaps that would change the conclusions have been raised with the owner.
