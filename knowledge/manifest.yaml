@@ -6,25 +6,25 @@ documents:
     title: Vault — Repository Structure
     path: knowledge/discovery/DISC-REPO-STRUCTURE.md
     status: Approved
-    version: 0.3.2
+    version: 0.3.3
     milestone: M1
   - id: DISC-BUSINESS-VISION
     title: Vault — Business Vision
     path: knowledge/discovery/DISC-BUSINESS-VISION.md
     status: Draft
-    version: 0.4.0
+    version: 0.4.1
     milestone: M1
   - id: DISC-FEATURE-INVENTORY
     title: Vault — Feature Inventory
     path: knowledge/discovery/DISC-FEATURE-INVENTORY.md
     status: Draft
-    version: 0.3.0
+    version: 0.3.1
     milestone: M1
   - id: DISC-USER-JOURNEYS
     title: Vault — User Journeys
     path: knowledge/discovery/DISC-USER-JOURNEYS.md
     status: Draft
-    version: 0.2.0
+    version: 0.2.1
     milestone: M1
   - id: DISC-DATA-MODEL
     title: Vault — Data Model
@@ -36,7 +36,7 @@ documents:
     title: Vault — Domain Discovery
     path: knowledge/discovery/DISC-DOMAIN-DISCOVERY.md
     status: Draft
-    version: 0.2.0
+    version: 0.2.1
     milestone: M1
   - id: DISC-TECHNICAL-ARCHITECTURE
     title: Vault — Technical Architecture
@@ -48,7 +48,7 @@ documents:
     title: Vault — Hidden Business Rules
     path: knowledge/discovery/DISC-HIDDEN-BUSINESS-RULES.md
     status: Draft
-    version: 0.2.0
+    version: 0.2.1
     milestone: M1
   - id: DISC-TECHNICAL-DEBT
     title: Vault — Technical Debt
@@ -60,6 +60,6 @@ documents:
     title: Vault — Recommendations
     path: knowledge/discovery/DISC-RECOMMENDATIONS.md
     status: Draft
-    version: 0.2.0
+    version: 0.2.1
     milestone: M1
 decisions: []

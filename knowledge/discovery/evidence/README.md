@@ -505,7 +505,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-007]
     investigation: user-journeys
-    notes: "How much of an account relatives can open is narrower for now. See KC-166 and the default proposed after it."
+    notes: "What relatives can open is limited to documents and emergency details. See KC-195."
   - id: KC-066
     statement: "Only an account's owner can edit it. Other family members can only view it."
     status: fact
@@ -604,6 +604,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-009]
     investigation: hidden-business-rules
+    superseded_by: KC-195
     notes: "Conflicts with the owner's later answer (KC-166). Until they settle it, the working default is documents only."
   - id: KC-077
     statement: "The owner confirmed that the repo-structure investigation matches their view of the project."
@@ -1305,6 +1306,7 @@ claims:
     confidence: 95
     evidence_ids: [EVD-019]
     investigation: hidden-business-rules
+    superseded_by: KC-195
     notes: "Can mean documents and nothing else, or view-only. It conflicts with the earlier \"Every details\" (KC-076). \"Uploaded\" must mean fetched from connected accounts, because there is no upload screen (KC-063)."
   - id: KC-167
     statement: "Nothing in Vault needs to change when an owner dies. The owner's reason is that Vault only gathers documents, and the accounts they come from handle that separately."
@@ -1350,6 +1352,7 @@ claims:
     confidence: 60
     evidence_ids: [EVD-020, EVD-019]
     investigation: hidden-business-rules
+    superseded_by: KC-195
     notes: "The narrowest reading, because access is easier to widen than to take back."
   - id: KC-172
     statement: "Relatives may not share someone else's document out of Vault."
@@ -1494,6 +1497,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-021, EVD-018, EVD-019]
     investigation: repo-structure
+    superseded_by: KC-196
 ```
 
 ## EVD-022
@@ -1522,6 +1526,32 @@ claims:
     investigation: technical-architecture
 ```
 
+## EVD-023
+
+```yaml
+id: EVD-023
+type: conversation
+source: "Owner's answer on 2026-12-23, after the round 3 documents"
+received: 2026-12-23
+summary: "What relatives may see, and approval of a push."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-195
+    statement: "Relatives can see an owner's documents and emergency details, such as blood group and allergies. They do not see the other personal details, such as ID, bank and insurance numbers."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-023, EVD-019]
+    investigation: hidden-business-rules
+    notes: "The owner chose this from three options: documents only, documents plus emergency details, or everything. A document still shows the numbers printed on it."
+  - id: KC-196
+    statement: "The project is in the public GitHub repository VedantJoshi23/DocsDocker. The owner has approved each push made by the assistant."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-023, EVD-018, EVD-019]
+    investigation: repo-structure
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
@@ -1533,41 +1563,35 @@ claims:
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
 | `technical-architecture` | 14 | 78 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 48 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `hidden-business-rules` | 46 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 13 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 3 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps
 
-**Held for the owner, before accounts are designed**
-
-1. May relatives see only documents, or also emergency details, or everything? The
-   owner's two answers (KC-076, KC-166) differ. The documents
-   use the narrowest reading until this is settled (KC-171).
-
 **Held for the owner's read-through**
 
-2. How "no deletion" fits with the stores' rule that people can delete their account
+1. How "no deletion" fits with the stores' rule that people can delete their account
    (KC-169, KC-193).
-3. The steps proposed for groups, people without a phone and nominees
+2. The steps proposed for groups, people without a phone and nominees
    (KC-173, KC-175, KC-180).
-4. The rest of Business Vision, the Feature Inventory, expiry warnings
+3. The rest of Business Vision, the Feature Inventory, expiry warnings
    (KC-110), the measure of success (KC-127) and the name "vault
    manager" (KC-140).
 
 **Before real documents go in**
 
-5. A check of Indian privacy law and of the DigiLocker and Drive terms, by someone
+4. A check of Indian privacy law and of the DigiLocker and Drive terms, by someone
    qualified (KC-126). It should cover consent for children and dependent
    adults, closing an account, and a nominee who carries on after a death.
-6. API documents and partner access for DigiLocker, Drive and Parivahan. All are
+5. API documents and partner access for DigiLocker, Drive and Parivahan. All are
    stubs (KC-034).
-7. The missing lock and encryption (KC-046) and the fixed SOS address
+6. The missing lock and encryption (KC-046) and the fixed SOS address
    (KC-191).
 
 **Whenever possible**
 
-8. One short session with a senior user. There has been none (KC-061).
+7. One short session with a senior user. There has been none (KC-061).
 
 ## Entry check (`OV-000` section 4)
 

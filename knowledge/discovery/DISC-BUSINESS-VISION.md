@@ -1,7 +1,7 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.4.0
+version: 0.4.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -50,8 +50,8 @@ must never compromise on.
   and senior citizens, who are first-class users (KC-002).
 - Family members each have their own account and can open each other's (KC-065).
   They can form a family group, not only pairs (KC-164).
-- What relatives may see is unsettled. The owner first said every detail
-  (KC-076), then only the documents (KC-166).
+- Relatives see each other's documents and emergency details, such as blood group, but
+  not ID, bank or insurance numbers (KC-195).
 - People without a phone are covered too (KC-165).
 - An owner can name a nominee, someone who may manage their account, including
   while the owner is alive, with the owner's approval (KC-075, KC-080), and can add
@@ -137,7 +137,6 @@ oldest, can reach them by voice or by number.*
 
 | Question | Belongs to |
 | --- | --- |
-| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | `user-journeys` |
 | How will success be measured? Open; does not block Discovery. | This investigation (owner) |
 | Which languages should voice understand, and which first? | `feature-inventory` |
 | What do Indian privacy law and the DigiLocker and Drive terms require before real documents are stored? | `technical-architecture` |
@@ -174,6 +173,7 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 - **Revision 0.3.1:** the owner's word "nominee" restored.
 - **Revision 0.4.0:** the owner's answers on groups, people without a phone, death,
   nominees and deletion.
+- **Revision 0.4.1:** the owner settled what relatives see.
 
 ## Confidence Level
 

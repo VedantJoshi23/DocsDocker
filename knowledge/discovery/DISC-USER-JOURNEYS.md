@@ -1,7 +1,7 @@
 ---
 id: DISC-USER-JOURNEYS
 title: Vault — User Journeys
-version: 0.2.0
+version: 0.2.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -65,7 +65,8 @@ filters, and search results after the ninth (KC-095).
 **Family journeys the owner has asked for**
 
 - Relatives open each other's accounts (KC-065), in pairs or in a family group
-  (KC-164). How much they see is unsettled (KC-076, KC-166).
+  (KC-164). They see documents and emergency details, but
+  not ID, bank or insurance numbers (KC-195).
 - People without a phone are covered (KC-165).
 - An owner names a nominee, who may then manage the account, including while
   the owner is alive (KC-075, KC-080), and add new documents (KC-168).
@@ -117,7 +118,7 @@ None of these has a screen yet (KC-092).
 
 | Question | Belongs to |
 | --- | --- |
-| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | This investigation (owner) |
+| Do the emergency details relatives see include the ABHA number and trusted contacts, which share that screen? | Design of accounts |
 | Is three seconds the right time to cancel for a senior, or too slow for others? | A session with a senior user |
 | How does the keypad reach tabs without numbering them, which the handoff rules out? | Feature design |
 

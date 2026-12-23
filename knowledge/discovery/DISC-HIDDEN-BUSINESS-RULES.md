@@ -1,7 +1,7 @@
 ---
 id: DISC-HIDDEN-BUSINESS-RULES
 title: Vault — Hidden Business Rules
-version: 0.2.0
+version: 0.2.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -87,8 +87,8 @@ guess, so they are kept on purpose and not broken by accident.
 **Accounts, set by the owner but not built**
 
 16. SOS sends the logged-in user's details (KC-064).
-17. Relatives edit nothing (KC-075). What they see is unsettled: every detail
-    (KC-076), or only documents (KC-166).
+17. Relatives edit nothing (KC-075). They see documents and emergency
+    details, but not ID, bank or insurance numbers (KC-195).
 18. Only the owner decides who manages their account (KC-080).
 19. Documents arrive only from connected accounts (KC-063).
 20. Family members can form a group (KC-164), and people without a phone are
@@ -131,7 +131,6 @@ guess, so they are kept on purpose and not broken by accident.
 | Question | Belongs to |
 | --- | --- |
 | Is 15 seconds right for seniors? | A session with a senior user |
-| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | This investigation (owner), before accounts are designed |
 | Does "no deletion" cover the owner too, and how does it fit with closing an account? | This investigation (owner) |
 
 ## Recommendations
@@ -149,8 +148,7 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 - Sharing by voice or keypad needs a "yes" (KC-135).
 - Real calls and SOS are never connected while a sample address is shown
   (KC-137).
-- **What relatives see:** documents only, until the owner confirms (KC-171). They may
-  not share them out of Vault (KC-172).
+- **Relatives** may not share someone else's document out of Vault (KC-172).
 - **Nominee:** one at first. They add documents by linking a source or through a linked
   Drive folder, and may edit details and contacts (KC-179, KC-180). They may
   not unlink, share out, manage relatives, name a nominee or close the account

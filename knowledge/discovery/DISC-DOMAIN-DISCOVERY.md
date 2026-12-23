@@ -1,7 +1,7 @@
 ---
 id: DISC-DOMAIN-DISCOVERY
 title: Vault — Domain Discovery
-version: 0.2.0
+version: 0.2.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -51,8 +51,9 @@ boundaries should run.
 - **Events:** none exist in the code. Actions call services and change state directly
   (KC-038).
 - **Rules that name an owner:** only the account's owner decides who manages it
-  (KC-075). Relatives can view but not edit (KC-075); how much they view is unsettled
-  (KC-076, KC-166). Family groups are allowed (KC-164).
+  (KC-075). Relatives can view but not edit (KC-075); they see documents
+  and emergency details, but not other personal details (KC-195).
+  Family groups are allowed (KC-164).
 
 ## Interpretation
 
@@ -108,7 +109,6 @@ The likely areas (KC-039), with what each would own:
 | --- | --- |
 | Is Personal details separate from Emergency? | Architecture |
 | Who owns the phone's position: Emergency, Nearby, or a shared service? | Architecture |
-| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | `user-journeys` |
 
 ## Recommendations
 

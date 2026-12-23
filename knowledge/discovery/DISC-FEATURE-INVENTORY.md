@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.3.0
+version: 0.3.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -101,7 +101,7 @@ splash screen (KC-031). What each feature really does:
 | Edit personal details or emergency contacts | Missing | KC-098 |
 | Lock, sign-in and encryption | Missing | KC-046 |
 | Own account for each family member | Missing | KC-065, KC-092 |
-| Family group, with view-only access | Missing | KC-075, KC-164, KC-092 |
+| Family group, with view-only access to documents and emergency details | Missing | KC-075, KC-195, KC-164, KC-092 |
 | Profile for a person without a phone | Missing | KC-165, KC-092 |
 | Nominee who can manage an account and add documents | Missing | KC-080, KC-168, KC-092 |
 
@@ -144,7 +144,6 @@ splash screen (KC-031). What each feature really does:
 | Question | Belongs to |
 | --- | --- |
 | Does this inventory match how the owner sees the app? | This investigation (owner) |
-| May relatives see only documents, or also emergency details, or everything? The owner's two answers differ (KC-076, KC-166). Held for the owner. | `user-journeys` |
 | How does the keypad reach tabs, filters and later results without numbering the tabs? | `user-journeys` |
 
 ## Recommendations
