@@ -1,7 +1,7 @@
 ---
 id: DISC-DOMAIN-DISCOVERY
 title: Vault — Domain Discovery
-version: 0.2.1
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -20,7 +20,9 @@ related_documents:
   - DISC-USER-JOURNEYS
 related_domains: []
 related_features: []
-related_decisions: []
+related_decisions:
+  - ADR-0001
+  - ADR-0002
 tags:
   - discovery
   - domain-discovery
@@ -119,11 +121,12 @@ The likely areas (KC-039), with what each would own:
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
-- In a group, two people see each other's documents only once both have agreed
-  (KC-173). Nothing is visible from one group to another (KC-174).
-- A nominee can add documents, and edit details and contacts (KC-179,
+- Relatives see what a person has sent them, and nothing else (KC-237).
+- With no linked sources (KC-245), "Connected sources" becomes a way of adding
+  documents, not an area of its own.
+- A nominee can add documents, and edit details and contacts (KC-247,
   KC-180), but may not unlink sources, share documents out, manage relatives or
   close the account (KC-181).
 

@@ -1,7 +1,7 @@
 ---
 id: DISC-DATA-MODEL
 title: Vault — Data Model
-version: 0.2.1
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -20,7 +20,9 @@ related_documents:
   - DISC-USER-JOURNEYS
 related_domains: []
 related_features: []
-related_decisions: []
+related_decisions:
+  - ADR-0001
+  - ADR-0002
 tags:
   - discovery
   - data-model
@@ -84,7 +86,7 @@ A first shape, for `domain-discovery` and architecture to test:
 Person ──owns──> Document ──from──> Connected source
   │  └──has──> Emergency details, Contacts, Personal details
   │
-  ├──member of──> Family group      (view only; each pair agrees: proposal, KC-173)
+  ├──member of──> Family group      (view only; each person sends their own: proposal, KC-237)
   ├──looked after by──> Person      (keeper, for someone with no sign-in: proposal, KC-175)
   ├──managed by──> Person           (nominee, owner approves)
   └──signs in with──> Sign-in       (kept separate: proposal, KC-133)
@@ -111,7 +113,8 @@ Person ──owns──> Document ──from──> Connected source
 - No person on any record except the single user.
 - Emergency details typed out as finished sentences.
 - Dates that a program cannot compare.
-- One sample document marked UPLOADED, though uploads are not wanted (KC-063).
+- One sample document is marked UPLOADED. The demo cannot upload, though the owner now
+  accepts it (KC-222).
 
 ## Questions
 
@@ -131,13 +134,13 @@ Person ──owns──> Document ──from──> Connected source
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
 - Record a person and a sign-in separately (KC-133). People without a phone need this:
   their profile has no sign-in (KC-175).
-- Store a family group, and inside it who has agreed to be seen by whom
-  (KC-173). Two linked people are a group of two.
-- Unlinking a source hides its documents; it does not delete them (KC-184).
+- Store the relatives a person sends their pack to (KC-237).
+- Keep every version of a document, who added it and from where (KC-244,
+  KC-243).
 
 ## Confidence Level
 

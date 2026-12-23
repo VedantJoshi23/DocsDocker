@@ -493,6 +493,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-007]
     investigation: feature-inventory
+    superseded_by: KC-222
     notes: "The sample data still has one document marked UPLOADED (the property tax receipt)."
   - id: KC-064
     statement: "SOS sends the details of the logged-in user."
@@ -995,6 +996,7 @@ claims:
     confidence: 72
     evidence_ids: [EVD-015, EVD-001]
     investigation: feature-inventory
+    superseded_by: KC-252
   - id: KC-125
     statement: "Relatives with view-only access may not share someone else's document. Undecided."
     status: assumption
@@ -1008,6 +1010,7 @@ claims:
     confidence: 78
     evidence_ids: [EVD-015, EVD-007, EVD-012]
     investigation: technical-architecture
+    superseded_by: KC-250
   - id: KC-127
     statement: "Proposed measure of success: a senior opens a named document and reaches the emergency screen without help."
     status: assumption
@@ -1047,6 +1050,7 @@ claims:
     confidence: 80
     evidence_ids: [EVD-015, EVD-001, EVD-007]
     investigation: feature-inventory
+    superseded_by: KC-242
   - id: KC-133
     statement: "A person (whose documents they are) and a sign-in (who is using the app) are recorded separately."
     status: inference
@@ -1372,12 +1376,14 @@ claims:
     confidence: 62
     evidence_ids: [EVD-020, EVD-019]
     investigation: user-journeys
+    superseded_by: KC-237
   - id: KC-174
     statement: "Anyone can leave a group. Online access stops at once, and saved copies go when that phone next connects. A person can be in several groups, and nothing is visible across them."
     status: assumption
     confidence: 55
     evidence_ids: [EVD-020, EVD-019]
     investigation: user-journeys
+    superseded_by: KC-238
   - id: KC-175
     statement: "A person without a phone has a profile without a sign-in of its own, looked after by one signed-in relative, the \"keeper\". It moves to their own sign-in if they get one."
     status: inference
@@ -1390,6 +1396,7 @@ claims:
     confidence: 60
     evidence_ids: [EVD-020, EVD-019, EVD-022]
     investigation: user-journeys
+    superseded_by: KC-246
     notes: "The folder belongs to the keeper's Google account, so the stand-in needs access to it too."
   - id: KC-177
     statement: "A keeper names a stand-in at the start and cannot leave until someone takes over. If the keeper dies or loses access, the profile stays viewable and unchanged until the stand-in takes over."
@@ -1410,6 +1417,7 @@ claims:
     confidence: 80
     evidence_ids: [EVD-020, EVD-019]
     investigation: hidden-business-rules
+    superseded_by: KC-247
   - id: KC-180
     statement: "There is one nominee at first, who may also edit details and emergency contacts."
     status: inference
@@ -1441,12 +1449,14 @@ claims:
     confidence: 62
     evidence_ids: [EVD-020, EVD-019]
     investigation: hidden-business-rules
+    superseded_by: KC-245
   - id: KC-185
     statement: "Clearing a relative's saved copies when their access ends does not count as deletion."
     status: inference
     confidence: 70
     evidence_ids: [EVD-020, EVD-019]
     investigation: hidden-business-rules
+    superseded_by: KC-238
   - id: KC-186
     statement: "Only the owner can close their account. That removes Vault's copies, never the originals."
     status: inference
@@ -1855,6 +1865,289 @@ claims:
     confidence: 95
     evidence_ids: [EVD-035]
     investigation: business-vision
+    superseded_by: KC-219
+```
+
+## EVD-036
+
+```yaml
+id: EVD-036
+type: conversation
+source: "Owner's message late on 2026-12-23, asking for the real-product plan"
+received: 2026-12-23
+summary: "What the real app is for, what it may cost, and how the plan is to be decided."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-219
+    statement: "The demo is finished and tagged, and work towards a real product starts on 2026-12-24. Its main purpose is for the owner and their family to use it."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-036, EVD-035]
+    investigation: business-vision
+  - id: KC-220
+    statement: "The owner wants a free implementation. Paid services are considered only once there are customers, whom the owner will look for later."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-036]
+    investigation: business-vision
+  - id: KC-221
+    statement: "The owner wants creative workarounds where something is not allowed, and solutions that carry few legal duties."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-036]
+    investigation: business-vision
+  - id: KC-222
+    statement: "Adding an image or PDF directly in Vault is acceptable to the owner. They gave an upload screen as an example of what to do if DigiLocker cannot be connected."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-036, EVD-007]
+    investigation: feature-inventory
+    notes: "Replaces the earlier statement that no upload screen is required."
+  - id: KC-223
+    statement: "The owner asked for another round of the proxy to decide these topics, and to be shown the final plan."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-036]
+    investigation: recommendations
+```
+
+## EVD-037
+
+```yaml
+id: EVD-037
+type: other
+source: "Official pages of DigiLocker, UIDAI, Google, Android, Apple, Firebase and Supabase, read on 2026-12-23; other sources are named in the notes"
+received: 2026-12-23
+summary: "Rules and limits that decide what a free family app can do."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-224
+    statement: "DigiLocker lets only registered organisations fetch documents. They must apply from an official email address, may not keep documents beyond the permitted time, and need a yearly audit by an approved auditor. There is no fee today."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+    notes: "DigiLocker Terms for Requesters, June 2025."
+  - id: KC-225
+    statement: "DigiLocker users can view, download and share their own documents from its app or website."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+    notes: "DigiLocker FAQ. Sharing from its Android app into Vault has not been tried."
+  - id: KC-226
+    statement: "Aadhaar OTP checks are for organisations that UIDAI has appointed by agreement, so a family app cannot use them."
+    status: inference
+    confidence: 80
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+    notes: "UIDAI documents, read from search results."
+  - id: KC-227
+    statement: "India's privacy law (DPDP Act 2023, section 3) does not apply to personal data that an individual processes for a personal or domestic purpose. For everyone else, the main duties start in mid-May 2027."
+    status: inference
+    confidence: 80
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+    notes: "The section was read on a third-party copy. This is not legal advice, and it stops fitting once outside families use the app."
+  - id: KC-228
+    statement: "Google Drive gives 15 GB free per account. The permission that avoids a heavy Google review shows Vault only the files it made for that same person, so relatives cannot see each other's files even in a shared folder."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+    notes: "The last part comes from developer forums, not from an official page."
+  - id: KC-229
+    statement: "Google allows a phone to be connected to a Drive account with a short code approved on another phone, so the password need not be shared."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+  - id: KC-230
+    statement: "Free servers have limits that hurt a small family app: Supabase pauses a project after a week of low activity, and Firebase file storage needs a billing account."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+  - id: KC-231
+    statement: "Android apps can be installed from a file. Google will require developers to be registered, worldwide from 2027. A free registration without a government ID covers up to 50 devices."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+  - id: KC-232
+    statement: "An iPhone app installed with a free Apple account stops working after 7 days. Giving it to other people needs Apple's paid programme."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+  - id: KC-233
+    statement: "An Android app can open the dialler with an emergency number filled in, but cannot place that call itself."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+  - id: KC-234
+    statement: "An app installed from a file can send SMS itself, but on recent Android versions the user must first allow \"restricted settings\" for it, once per phone."
+    status: inference
+    confidence: 75
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+    notes: "From developer write-ups. It must be tried on a real phone."
+  - id: KC-235
+    statement: "Android can open Google Maps on a search such as \"hospitals\" near the user, free and without an account key."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-037]
+    investigation: technical-architecture
+```
+
+## EVD-038
+
+```yaml
+id: EVD-038
+type: other
+source: "Owner's proxy and mediator (AI agents), NOT the owner, round 5, 2026-12-23"
+received: 2026-12-23
+summary: "The plan for a free, real app for one family. The owner asked for this round (EVD-036) but has not yet approved the result."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-236
+    statement: "Each phone keeps its own encrypted documents. There is no server and no shared account."
+    status: inference
+    confidence: 78
+    evidence_ids: [EVD-038, EVD-036, EVD-037]
+    investigation: technical-architecture
+  - id: KC-237
+    statement: "Family sharing works by an encrypted file, the \"family pack\", sent through WhatsApp or any app and opened in Vault. The sender chooses who gets it, so nobody's documents are seen unless they send them."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-038, EVD-036]
+    investigation: user-journeys
+    notes: "Phones first exchange QR codes, face to face or on a video call. Opening a pack from WhatsApp has not been tried."
+  - id: KC-238
+    statement: "A relative keeps what they were sent. Vault cannot take it back, and must say so plainly."
+    status: inference
+    confidence: 80
+    evidence_ids: [EVD-038]
+    investigation: user-journeys
+  - id: KC-239
+    statement: "Each pack is signed. A phone accepts changes to a person's records only from that person, their keeper or their nominee, and no pack can delete anything."
+    status: inference
+    confidence: 76
+    evidence_ids: [EVD-038]
+    investigation: hidden-business-rules
+  - id: KC-240
+    statement: "If sending packs becomes a nuisance, phones can exchange the same encrypted files through one Google account made for the family."
+    status: inference
+    confidence: 68
+    evidence_ids: [EVD-038, EVD-037]
+    investigation: technical-architecture
+    notes: "Risks: any phone could empty it, and Google might lock an account used on many phones."
+  - id: KC-241
+    statement: "Documents are added by sharing them into Vault from DigiLocker, WhatsApp, Gmail or Drive, or by picking an image or PDF. Linking to DigiLocker, Drive and Parivahan is dropped."
+    status: inference
+    confidence: 80
+    evidence_ids: [EVD-038, EVD-036, EVD-037]
+    investigation: feature-inventory
+  - id: KC-242
+    statement: "Paper documents are photographed with the phone's camera app and shared into Vault. Scanning inside Vault can come later."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-038]
+    investigation: feature-inventory
+  - id: KC-243
+    statement: "A document says who added it and from where, never that it is verified."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-038]
+    investigation: feature-inventory
+  - id: KC-244
+    statement: "Instead of a delete button there is \"Replace\", which keeps the old version, and \"Archive\", which hides a document from lists and packs."
+    status: inference
+    confidence: 74
+    evidence_ids: [EVD-038]
+    investigation: hidden-business-rules
+  - id: KC-245
+    statement: "With no linked sources, there is nothing to unlink."
+    status: inference
+    confidence: 78
+    evidence_ids: [EVD-038]
+    investigation: hidden-business-rules
+  - id: KC-246
+    statement: "A keeper adds documents for the person they look after in the same way as their own."
+    status: inference
+    confidence: 74
+    evidence_ids: [EVD-038]
+    investigation: user-journeys
+  - id: KC-247
+    statement: "A nominee adds documents to the owner's records on their own phone, and sends them back in a pack."
+    status: inference
+    confidence: 74
+    evidence_ids: [EVD-038]
+    investigation: hidden-business-rules
+  - id: KC-248
+    statement: "Setup asks for a name, uses the phone's own fingerprint or PIN, and teaches voice and numbers. There is no OTP. The phone owner's emergency screen opens without unlocking Vault."
+    status: inference
+    confidence: 76
+    evidence_ids: [EVD-038]
+    investigation: user-journeys
+  - id: KC-249
+    statement: "No real document goes in until an encrypted backup has been restored on another phone. It opens with recovery words kept on paper."
+    status: inference
+    confidence: 78
+    evidence_ids: [EVD-038]
+    investigation: technical-architecture
+  - id: KC-250
+    statement: "Before real documents, Vault needs the lock, encryption, and a backup that has been restored. Before real calls and SOS, it needs the phone's real position and the owner's own details."
+    status: inference
+    confidence: 76
+    evidence_ids: [EVD-038]
+    investigation: technical-architecture
+  - id: KC-251
+    statement: "After the \"yes\", Vault sends the SOS messages itself, with the position and its age, and shows whether each was sent. If that fails, it opens the SMS app filled in. For 100, 108 and 112 the person presses the dialler's call button."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-038, EVD-037]
+    investigation: hidden-business-rules
+  - id: KC-252
+    statement: "Sharing a document outside the family uses the phone's share sheet, after consent. Directions open in Google Maps. The sample map and route screen go, and Nearby shows the family's saved places first."
+    status: inference
+    confidence: 68
+    evidence_ids: [EVD-038, EVD-037]
+    investigation: feature-inventory
+  - id: KC-253
+    statement: "Speech is recognised on the phone by default. Where the phone cannot, Vault starts with the keypad and asks once before sound may leave the phone."
+    status: inference
+    confidence: 62
+    evidence_ids: [EVD-038]
+    investigation: hidden-business-rules
+  - id: KC-254
+    statement: "The real app has its own app id and no sample data. The demo stays under its tag."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-038]
+    investigation: technical-architecture
+  - id: KC-255
+    statement: "The real app is for Android first. A relative with an iPhone gets ordinary shared files."
+    status: inference
+    confidence: 76
+    evidence_ids: [EVD-038, EVD-037]
+    investigation: technical-architecture
+  - id: KC-256
+    statement: "The repository is public, so signing keys, family details and real documents must never be put in it. Losing the signing key would make updates impossible."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-038]
+    investigation: technical-debt
+  - id: KC-257
+    statement: "Before any outside family uses Vault, it needs legal advice, a privacy notice, real erasure, a security review and a support contact."
+    status: inference
+    confidence: 76
+    evidence_ids: [EVD-038]
+    investigation: technical-architecture
 ```
 
 ## Investigation coverage
@@ -1862,35 +2155,34 @@ claims:
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
-| `business-vision` | 16 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 31 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
-| `user-journeys` | 15 | 55 | Draft: `DISC-USER-JOURNEYS`. |
+| `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
+| `feature-inventory` | 33 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 14 | 78 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 50 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
-| `technical-debt` | 15 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
-| `recommendations` | 3 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
+| `technical-architecture` | 32 | 68 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 53 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `technical-debt` | 16 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
+| `recommendations` | 4 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps
 
 **Held for the owner's read-through**
 
-1. The steps proposed for groups, people without a phone and nominees
-   (KC-173, KC-175, KC-180).
+1. `ADR-0001` and `ADR-0002`, the plan for the real app, and the steps proposed for
+   people without a phone and nominees (KC-175, KC-180).
 2. The rest of Business Vision, the Feature Inventory, expiry warnings
    (KC-110), the measure of success (KC-127) and the name "vault
    manager" (KC-140).
 
 **Before real documents go in**
 
-3. A check of Indian privacy law and of the DigiLocker and Drive terms, by someone
-   qualified (KC-126). It should cover consent for children and dependent
-   adults, closing an account, and a nominee who carries on after a death.
-4. API documents and partner access for DigiLocker, Drive and Parivahan. All are
-   stubs (KC-034).
-5. The missing lock and encryption (KC-046) and the fixed SOS address
-   (KC-191).
+3. The lock, encryption and real position listed in KC-250. A check of the
+   law by someone qualified is needed before any outside family uses Vault
+   (KC-257).
+4. A working backup and restore, tried on a second phone (KC-249).
+5. Today's app has no lock or encryption (KC-046), and its SOS address is
+   fixed (KC-191).
 
 **Whenever possible**
 

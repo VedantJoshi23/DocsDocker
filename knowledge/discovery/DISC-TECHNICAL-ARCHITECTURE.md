@@ -1,7 +1,7 @@
 ---
 id: DISC-TECHNICAL-ARCHITECTURE
 title: Vault — Technical Architecture
-version: 0.2.1
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -21,7 +21,9 @@ related_documents:
   - DISC-DOMAIN-DISCOVERY
 related_domains: []
 related_features: []
-related_decisions: []
+related_decisions:
+  - ADR-0001
+  - ADR-0002
 tags:
   - discovery
   - technical-architecture
@@ -74,9 +76,9 @@ which decisions are still open.
 
 - **The app is a well-made front with nothing behind it.** That suits a demo. For
   real use, the missing half is larger than the half that exists.
-- **A server is very likely needed.** Relatives opening each other's accounts from
-  different phones, agreeing links and withdrawing access cannot be done on one phone
-  alone.
+- **A server is not needed for one family.** Each phone can keep its own documents and
+  share them as encrypted files (KC-236, KC-237). The price is that sharing
+  is by hand, and access cannot be withdrawn. `ADR-0001` compares the options.
 - **Offline and withdrawing access pull against each other.** A phone that is offline
   keeps its copies until it next connects.
 - **On Android, passing sound to the recogniser is a repair for one phone's
@@ -84,7 +86,8 @@ which decisions are still open.
 
 ## Hidden Assumptions
 
-- That DigiLocker, Drive and Parivahan will let an app like this fetch documents.
+- That sharing from DigiLocker and WhatsApp into Vault works well on the family's phones.
+  Fetching from DigiLocker directly is for organisations only (KC-224).
 - That a family can manage DigiLocker for someone without a phone. Its code goes to the
   mobile number registered with that person's Aadhaar (KC-194).
 - That one app can serve both a demo and real use. Mixing sample and real data in an
@@ -110,10 +113,8 @@ which decisions are still open.
 
 | Question | Belongs to |
 | --- | --- |
-| Is there a server, who runs it, and in which country is the data kept? | Architecture, with the owner |
-| Are documents encrypted so that even the server cannot read them? | Architecture |
-| How does someone get back in after losing their phone? | Architecture, with the owner |
-| What do Indian privacy law and the DigiLocker and Drive terms require? | Someone qualified, before real documents |
+| Does the owner approve `ADR-0001` and `ADR-0002`? | The owner |
+| What does Indian privacy law require once outside families use Vault? | Someone qualified, before the first of them |
 | Should voice stop, or warn, when speech would leave the phone (KC-103)? | Architecture, with the owner |
 
 ## Recommendations
@@ -127,14 +128,15 @@ which decisions are still open.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
-- **Before real documents go in:** sign-in, a lock, encryption, the phone's real
-  location, working calls and SOS, consent for each link, a legal and terms check, and
-  a decision on speech leaving the phone (KC-126). The legal check should also cover
-  consent for children and dependent adults, closing an account, and a nominee who
-  carries on after the owner's death (KC-187).
+- **Before real documents go in:** a lock, encryption, and a backup that has been
+  restored on another phone. Real calls and SOS also need the real position
+  (KC-250).
+- **Before outside families:** legal advice, which should also cover consent for children
+  and dependent adults, closing an account, and a nominee who carries on after the
+  owner's death (KC-257, KC-187).
 
 ## Confidence Level
 
-**Fact (95%) for how the app is built.** **Inference (75%) that a server is needed.**
+**Fact (95%) for how the app is built.** **Inference (78%) that one family can do without a server.**

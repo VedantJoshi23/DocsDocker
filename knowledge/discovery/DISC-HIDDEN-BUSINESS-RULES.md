@@ -1,7 +1,7 @@
 ---
 id: DISC-HIDDEN-BUSINESS-RULES
 title: Vault — Hidden Business Rules
-version: 0.3.0
+version: 0.4.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -20,7 +20,9 @@ related_documents:
   - DISC-FEATURE-INVENTORY
 related_domains: []
 related_features: []
-related_decisions: []
+related_decisions:
+  - ADR-0001
+  - ADR-0002
 tags:
   - discovery
   - hidden-business-rules
@@ -90,7 +92,7 @@ guess, so they are kept on purpose and not broken by accident.
 17. Relatives edit nothing (KC-075). They see documents and emergency
     details, but not ID, bank or insurance numbers (KC-195).
 18. Only the owner decides who manages their account (KC-080).
-19. Documents arrive only from connected accounts (KC-063).
+19. A person may add an image or PDF themselves (KC-222).
 20. Family members can form a group (KC-164), and people without a phone are
     covered (KC-165).
 21. A nominee can add new documents (KC-168).
@@ -144,18 +146,19 @@ guess, so they are kept on purpose and not broken by accident.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-025).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-025, EVD-038).
 
 - Sharing by voice or keypad needs a "yes" (KC-135).
 - Real calls and SOS are never connected while a sample address is shown
   (KC-137).
 - **Relatives** may not share someone else's document out of Vault (KC-172).
-- **Nominee:** one at first. They add documents by linking a source or through a linked
-  Drive folder, and may edit details and contacts (KC-179, KC-180). They may
-  not unlink, share out, manage relatives, name a nominee or close the account
+- **Nominee:** one at first. They add documents on their own phone and send them back
+  in a pack (KC-247), and may edit details and contacts (KC-180). They may
+  not share out, manage relatives, name a nominee or close the account
   (KC-181). The owner can see what they changed (KC-182).
-- **Unlinking** a source only hides its documents (KC-184). Clearing a relative's saved
-  copies when access ends is not deletion (KC-185).
+- **Packs:** a phone accepts changes only from the person, their keeper or their nominee
+  (KC-239). What was sent cannot be taken back (KC-238).
+- **Replace and archive** stand in for a delete button (KC-244).
 - **Closing an account** removes Vault's copies, never the originals. Only its owner can
   do it (KC-186).
 - **ABHA number and trusted contacts:** the owner left these to the proxy

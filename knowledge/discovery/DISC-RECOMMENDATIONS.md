@@ -1,7 +1,7 @@
 ---
 id: DISC-RECOMMENDATIONS
 title: Vault — Recommendations
-version: 0.4.3
+version: 0.5.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -27,7 +27,9 @@ related_documents:
   - DISC-TECHNICAL-DEBT
 related_domains: []
 related_features: []
-related_decisions: []
+related_decisions:
+  - ADR-0001
+  - ADR-0002
 tags:
   - discovery
   - recommendations
@@ -74,8 +76,8 @@ them, and who is signed in.
 
 ## Hidden Assumptions
 
-- That the owner wants to go on from demo to product soon. They have said "for now it's
-  just a demo", not when that changes.
+- That the family will use it once it is real. The owner starts on that on 2026-12-24
+  (KC-219).
 
 ## Strengths
 
@@ -84,7 +86,7 @@ What to **keep**, from all nine investigations:
 1. Voice and number access as the core, in its own tested module.
 2. For calls and SOS: when unsure, do nothing.
 3. Seniors as first-class users, with one simple back rule.
-4. Documents only from connected accounts.
+4. Showing where each document came from.
 5. React Native, and services behind interfaces.
 
 ## Weaknesses
@@ -94,27 +96,26 @@ What to **improve**, in order:
 | When | What | From |
 | --- | --- | --- |
 | Now, for the project | Run checks automatically; replace the template README | `repo-structure` |
-| Now, to learn early | Start the check of privacy law and of the DigiLocker and Drive terms, because it could rule a source out | `technical-architecture` |
 | Now, in the demo | Say that viewing and sharing a document are not real yet | `technical-debt` |
-| First real step | Design people, sign-in, groups, keepers and nominees together, with a lock and encryption | `domain-discovery`, `technical-architecture` |
-| Next | A data layer, records with owners, each fact stored once, real dates; correcting details and contacts; a screen to enter the code | `data-model`, `feature-inventory` |
-| Then | Real location, calls and messages | `technical-architecture` |
-| Before real documents | Finish the legal and terms check; consent for each link; a decision on speech leaving the phone | `technical-architecture` |
-| Last | Real sources and documents | `technical-architecture` |
+| Next, the real app | Build it in the order set out in `ADR-0002`: lock and storage, documents, backup, emergency, family packs, profiles and nominee, Nearby | `technical-architecture` |
+| Before outside families | Legal advice, a privacy notice, real erasure, a security review and a support contact | `technical-architecture` |
 | Before a store release | Release signing and the app id | `technical-debt` |
 | Throughout | Try it with a senior, on more phones, and in Hindi | `business-vision`, `technical-debt` |
 
-Account screens should be built one at a time, stopping after each for the owner to
+Screens should be built one at a time, stopping after each for the owner to
 compare, as they asked for the first eight (KC-159).
 
-What to **remove**: the template README text, and the UPLOADED source once its sample
-document has moved.
+What to **remove**: the template README text.
 
 ## Questions
 
-**For someone qualified, before real documents**
+**For the owner**
 
-1. What do Indian privacy law and the DigiLocker and Drive terms require, including
+1. Are the two decisions, `ADR-0001` and `ADR-0002`, right?
+
+**For someone qualified, before any outside family**
+
+2. What does Indian privacy law require, including
    consent for children and dependent adults, and a nominee after a death?
 
 ## Recommendations
@@ -127,7 +128,7 @@ to judge.
 | 1 | No call or SOS starts by voice or keypad without a spoken yes or a tap on YES. | Owner (KC-052) |
 | 2 | SOS sends the logged-in user's details. | Owner (KC-064) |
 | 3 | Only an account's owner, or a nominee they approved, can change it. | Owner (KC-075, KC-080) |
-| 4 | Documents come only from connected accounts. | Owner (KC-063) |
+| 4 | Nobody but the family holds its documents, and what was sent to a relative is never said to be recallable. | Proposed (KC-236, KC-238) |
 | 5 | If nothing said matches, do nothing. A second guess never counts as a yes. | Handoff and current behaviour (KC-157, KC-042) |
 | 6 | Every screen after setup can be used by voice, and by number. | Vision and handoff (KC-079, KC-003) |
 | 7 | Sample information is never shown as real in an emergency, and an old position shows its age. | Proposed |
@@ -136,11 +137,12 @@ to judge.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
 - Extend law 1 to sharing (KC-135).
-- Add to law 3 that nobody sees an account unless its owner agrees (KC-173).
-- Groups by mutual agreement (KC-173), and a keeper for a person without a phone
+- Add to law 3 that nobody sees a person's documents unless they send them
+  (KC-237).
+- Family packs in place of group membership, and a keeper for a person without a phone
   (KC-175).
 - Test Hindi next (KC-111).
 

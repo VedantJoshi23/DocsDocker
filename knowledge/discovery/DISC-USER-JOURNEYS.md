@@ -1,7 +1,7 @@
 ---
 id: DISC-USER-JOURNEYS
 title: Vault — User Journeys
-version: 0.4.1
+version: 0.5.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -20,7 +20,9 @@ related_documents:
   - DISC-FEATURE-INVENTORY
 related_domains: []
 related_features: []
-related_decisions: []
+related_decisions:
+  - ADR-0001
+  - ADR-0002
 tags:
   - discovery
   - user-journeys
@@ -129,15 +131,14 @@ None of these has a screen yet (KC-092).
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
-- **Joining a family group:** any member invites. The newcomer sees who is in the group
-  and agrees. Each existing member is asked once whether the newcomer may see their
-  documents, and no answer means no (KC-173). Anyone can leave; access stops at
-  once online, and saved copies go when that phone next connects (KC-174).
+- **Sharing in the family:** two phones exchange QR codes once. After that, each person
+  sends their own "family pack" to whom they choose (KC-237). It cannot be taken
+  back (KC-238).
 - **A person without a phone:** one signed-in relative, the "keeper", looks after a
-  profile for them (KC-175) and adds documents through a Drive folder
-  (KC-176). This is not a sign-in of their own. A stand-in is named at the start,
+  profile for them (KC-175) and adds documents as they do their own
+  (KC-246). This is not a sign-in of their own. A stand-in is named at the start,
   in case the keeper leaves or dies (KC-177).
 - **Naming a nominee:** approved once, withdrawn at any time (KC-114).
 - **Helping a parent start:** a son or daughter sets up on the parent's phone, and

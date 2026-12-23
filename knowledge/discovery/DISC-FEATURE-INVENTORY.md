@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.5.4
+version: 0.6.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -20,7 +20,9 @@ related_documents:
   - DISC-BUSINESS-VISION
 related_domains: []
 related_features: []
-related_decisions: []
+related_decisions:
+  - ADR-0001
+  - ADR-0002
 tags:
   - discovery
   - feature-inventory
@@ -148,23 +150,22 @@ splash screen (KC-031). What each feature really does:
   service interfaces.
 - **Improve now, while it is a demo:** say that viewing and sharing a document
   are not real yet (KC-217).
-- **Improve next, in this order:** accounts and a lock, family groups and
-  nominees, real location, calls and messages, then real documents from connected
-  sources.
+- **Improve next, in this order:** as set out in `ADR-0002`: a lock and storage, adding
+  documents, backup, emergency, family packs, then profiles and nominees.
 - **Remove:** nothing.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
 - **Expiry:** a quiet line in the app for documents near expiry (KC-110).
 - **Languages:** test Hindi next (KC-111); Gujarati perhaps later (KC-112).
 - **Finding documents:** categories and search are enough for now (KC-123).
 - **Sharing:** a copy through the phone's share sheet, after consent, with a "yes"
-  when started by voice or keypad (KC-124, KC-135).
+  when started by voice or keypad (KC-252, KC-135).
 - **Sharing a relative's document:** not allowed (KC-172).
-- **Navigating:** stays inside Vault, using stored routes (KC-124).
-- **Paper documents:** scanned into Drive first (KC-132).
+- **Navigating:** opens Google Maps (KC-252).
+- **Paper documents:** photographed, then shared into Vault (KC-242).
 - **Real calls and SOS:** never connected while a sample address is shown (KC-137).
 
 ## Review

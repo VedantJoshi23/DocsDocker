@@ -1,7 +1,7 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.4.5
+version: 0.5.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -19,7 +19,9 @@ related_documents:
   - DISC-REPO-STRUCTURE
 related_domains: []
 related_features: []
-related_decisions: []
+related_decisions:
+  - ADR-0001
+  - ADR-0002
 tags:
   - discovery
   - business-vision
@@ -42,8 +44,10 @@ must never compromise on.
 
 - A document and emergency-information app for Indian households (KC-001), called
   "Vault" on the phone (KC-056).
-- A demo for now. It will hold real documents later (KC-062). The owner plans to start
-  turning it into a real product on 2026-12-24 (KC-218).
+- A demo for now. It will hold real documents later (KC-062). The demo is finished.
+  Work on the real app, first of all for the owner's own family, starts on 2026-12-24
+  (KC-219). It should be free (KC-220) with few legal duties
+  (KC-221).
 
 **Who it is for**
 
@@ -63,8 +67,8 @@ must never compromise on.
 - Every screen after setup is meant to work by voice or by typing a number. The
   handoff calls this the core of the product (KC-003). Both now reach every
   screen after setup (KC-203).
-- Documents come from accounts the user connects, such as DigiLocker and Drive.
-  Nothing is uploaded by hand (KC-063).
+- Documents are gathered from places such as DigiLocker and Drive. Adding an image or
+  PDF by hand is acceptable too (KC-222).
 - Vault only gathers documents. The accounts they come from handle what happens after
   a death (KC-167), and "no deletion is acceptable" (KC-169). Owners can
   still close their own account (KC-197).
