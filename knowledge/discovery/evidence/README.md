@@ -628,6 +628,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-010]
     investigation: repo-structure
+    superseded_by: KC-163
 ```
 
 ## EVD-011
@@ -868,6 +869,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-014]
     investigation: repo-structure
+    superseded_by: KC-163
   - id: KC-109
     statement: "The owner asked that a subagent act as their proxy, a second mediate, documents be changed from the result, and questions reach them only as a last resort."
     status: fact
@@ -1235,11 +1237,30 @@ claims:
     investigation: technical-debt
 ```
 
+## EVD-018
+
+```yaml
+id: EVD-018
+type: repository
+source: "github.com/VedantJoshi23/DocsDocker, checked on 2026-12-23"
+received: 2026-12-23
+summary: "The state of the public repository after the owner's push."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-163
+    statement: "The owner pushed the project to the public GitHub repository VedantJoshi23/DocsDocker, up to commit ca822b0. Later commits need another push."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-018]
+    investigation: repo-structure
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
-| `repo-structure` | 10 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
+| `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 14 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
 | `feature-inventory` | 31 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 13 | 45 | Draft: `DISC-USER-JOURNEYS`. |

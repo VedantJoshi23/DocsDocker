@@ -1,7 +1,7 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.3.0
+version: 0.3.1
 status: Approved
 owner: Architecture
 reviewers:
@@ -47,8 +47,8 @@ people's real documents.
 | `knowledge/` | This project's specifications and evidence |
 | `.oriveda-framework/` | Oriveda, as a git submodule |
 
-- Version control began on 2026-12-23. The first commit is 41e0c5b, and it exists
-  only on one Mac (KC-078).
+- Version control began on 2026-12-23, and the project is on GitHub in a public
+  repository (KC-163).
 - There is no CI, and the app's README is still the template text (KC-029).
 
 **Inside `VaultApp/src`**
@@ -101,8 +101,6 @@ people's real documents.
 
 ## Weaknesses
 
-- There is no copy of the project anywhere but one Mac until the push to GitHub
-  goes through (KC-108).
 - Tests run only when someone remembers to run them.
 - Screens are tied to one person's sample data.
 - The native speech code can break without any test noticing.
@@ -121,7 +119,7 @@ people's real documents.
 
 - **Keep:** the folder layout, the separate number-access module, and services
   behind interfaces.
-- **Improve:** finish the push to GitHub; run the checks automatically; replace the template README; put a data layer between screens
+- **Improve:** run the checks automatically; replace the template README; put a data layer between screens
   and sample data before accounts are built.
 - **Remove:** nothing.
 
@@ -134,6 +132,7 @@ people's real documents.
 - **Architecture Review:** an independent audit agent checked the claims against the
   code on 2026-12-23. Its corrections are in 0.3.0: which services have an
   interface, and what can be replaced without touching screens.
+- **Revision 0.3.1:** the owner has pushed the project to GitHub.
 - The owner saw 0.1.0. Not Frozen; that is the owner's step.
 
 ## Confidence Level

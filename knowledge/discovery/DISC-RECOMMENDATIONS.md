@@ -87,7 +87,7 @@ What to **improve**, in order:
 
 | When | What | From |
 | --- | --- | --- |
-| Now, for the project | Finish the push to GitHub, which waits only for the owner's sign-in; run checks automatically; replace the template README | `repo-structure` |
+| Now, for the project | Run checks automatically; replace the template README | `repo-structure` |
 | Now, to learn early | Start the check of privacy law and of the DigiLocker and Drive terms, because it could rule a source out | `technical-architecture` |
 | Now, in the demo, **if the owner agrees** | Label the made-up SOS address as sample data; stop claiming that calls and messages were sent | `technical-debt` |
 | Now, in the demo | Let people cancel by voice; let the keypad reach every screen, filter and result; allow linking after setup, or drop the promise | `user-journeys`, `technical-debt` |
