@@ -1,0 +1,6 @@
+# System files
+.DS_Store
+
+# 14 MB source picture for the app icon, kept out of history on purpose. Keep
+# your own copy: VaultApp/scripts/make-icons.swift reads it to make the icons.
+/Document Vault App Icon.png

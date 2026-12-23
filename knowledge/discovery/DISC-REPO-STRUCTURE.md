@@ -1,0 +1,129 @@
+---
+id: DISC-REPO-STRUCTURE
+title: Vault — Repository Structure
+version: 0.1.0
+status: Draft
+owner: Architecture
+reviewers:
+  - Owner
+created: 2026-12-23
+updated: 2026-12-23
+milestone: M1
+category: Discovery
+priority: Medium
+depends_on:
+  - OV-000
+  - OV-001
+required_by: []
+related_documents: []
+related_domains: []
+related_features: []
+related_decisions: []
+tags:
+  - discovery
+  - repo-structure
+risk: Low
+complexity: Low
+---
+
+# Repository Structure
+
+Claim numbers (`KC-`) refer to the [evidence log](evidence/README.md).
+
+## Purpose
+
+To establish how the project's files are arranged, which patterns hold, and
+whether the structure can carry the move from a demo to an app holding several
+people's real documents.
+
+## Observed Facts
+
+**At the project root**
+
+| Folder | Holds |
+| --- | --- |
+| `VaultApp/` | The React Native app |
+| `vault_handoff/` | The original design handoff |
+| `knowledge/` | This project's specifications and evidence |
+| `.oriveda-framework/` | Oriveda, as a git submodule |
+
+- Version control began on 2026-12-23 and nothing is committed yet (KC-030).
+- There is no CI, and the app's README is still the template text (KC-029).
+
+**Inside `VaultApp/src`**
+
+- Code is split by role: screens, components, navigation, number-access,
+  services, store, data, native and theme. Each screen folder except onboarding
+  keeps its spoken targets in one `targets.ts` file (KC-026).
+- Number access is its own module. Its core imports nothing from the rest of the
+  app; its ui folder uses the shared components and theme (KC-027).
+- There are 80 source files, no circular imports, and no screen imports another
+  screen (KC-070).
+- Two pairs of folders depend on each other: `components` with
+  `number-access/ui`, and `navigation` with `screens` (KC-074).
+- Screens import the sample data directly as fixed values (KC-073).
+- Outside services sit behind small interfaces, all stubs today (KC-034).
+
+**Tests**
+
+- All 176 pass (KC-028). 139 cover number access, 28 cover whole-app flows and 9
+  cover the back rule and search (KC-071).
+- The native speech code, about 890 lines, has none (KC-072).
+
+## Interpretation
+
+- The structure is sound for the demo. The most important part, number access, is
+  also the best separated and the best tested.
+- The service interfaces give real integrations a clear place to go. The data
+  does not have one: every screen assumes one person's data is already there.
+  Accounts, family access and loading from DigiLocker or Drive will all need a
+  layer between screens and data.
+- The two folder pairs are normal for this kind of app. They matter only if
+  number access is ever to be reused in another app, because its ui folder could
+  not be lifted out alone.
+
+## Hidden Assumptions
+
+- That one app repository is enough. Accounts and family access probably need a
+  server (KC-067), and nothing here says where its code would live.
+- That files grouped by role will still be easy to follow as features grow.
+  Eight screens are too few to tell.
+
+## Strengths
+
+- Clear, consistent folders, with no circular imports.
+- A number-access core that can be tested without a phone.
+- Stubs that can be replaced one at a time without touching the screens.
+
+## Weaknesses
+
+- Nothing is committed, so a mistake cannot be undone from history.
+- Tests run only when someone remembers to run them.
+- Screens are tied to one person's sample data.
+- The native speech code can break without any test noticing.
+- The root has no `.gitignore`, so a first commit would pick up system files
+  such as `.DS_Store`, and a 14 MB source image for the icon.
+
+## Questions
+
+| Question | Belongs to |
+| --- | --- |
+| What goes into the first commit, and should the 14 MB icon image be in it? | This investigation (owner) |
+| How should screens get data that loads, can fail, and belongs to different people? | `technical-architecture` |
+| Is a server needed, and where would its code live? | `technical-architecture` |
+| How can the native speech code be tested, given how much phones differ? | `technical-debt` |
+
+## Recommendations
+
+- **Keep:** the folder layout, the separate number-access module, and services
+  behind interfaces.
+- **Improve:** make a first commit with a root `.gitignore`; run the checks
+  automatically; replace the template README; put a data layer between screens
+  and sample data before accounts are built.
+- **Remove:** nothing.
+
+## Confidence Level
+
+**Fact (100%) for what is observed**; every fact above rests on claims scored 100.
+**Inference (80%) for what the structure will need next**, because that rests on
+KC-067.

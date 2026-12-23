@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown until the in-app splash has drawn; the vault is in the same place in both. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/vault_ground" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_vault" />
+    </item>
+</layer-list>

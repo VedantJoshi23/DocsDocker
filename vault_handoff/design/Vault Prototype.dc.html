@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="_ds/industry-314eaa87-25af-433e-ace4-ba32ad088653/styles.css">
+<script src="_ds/industry-314eaa87-25af-433e-ace4-ba32ad088653/_ds_bundle.js"></script>
+<style>
+body{margin:0;background:#e6e6e8;font-family:var(--font-body);display:flex;justify-content:center;padding:28px 0}
+a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-900)}
+.scr{min-height:100%;box-sizing:border-box;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);display:flex;flex-direction:column}
+.mono{font-family:"IBM Plex Mono",monospace;letter-spacing:.04em}
+.cond{font-family:var(--font-heading);font-weight:600;letter-spacing:-.01em}
+.eyebrow{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(29,31,32,.5)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--color-divider);text-align:left;background:transparent;border-left:0;border-right:0;border-top:0;width:100%;cursor:pointer;font-family:var(--font-body);color:var(--color-text)}
+.row:hover{background:var(--color-accent-100)}
+.row:active{background:var(--color-accent-200)}
+.tile{padding:14px 12px 12px;text-align:left;background:transparent;cursor:pointer;font-family:var(--font-body);color:var(--color-text);position:relative;border:1px solid var(--color-divider);border-radius:0}
+.tile:hover{background:var(--color-accent-100)}
+.tile:active{background:var(--color-accent-200)}
+.nbadge{position:absolute;top:-1px;left:-1px;min-width:20px;height:20px;display:none;align-items:center;justify-content:center;background:var(--color-accent);color:var(--color-bg);font:500 11px/1 "IBM Plex Mono",monospace;padding:0 4px}
+.nbadge.on{display:flex}
+.nbadge.inline{position:static;display:none}
+.nbadge.inline.on{display:flex}
+.chrome{position:sticky;bottom:0;z-index:3;background:var(--color-bg);border-top:1px solid var(--color-divider)}
+.navrow{display:flex}
+.navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 6px;font:500 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(29,31,32,.45);background:transparent;border:0;border-top:2px solid transparent;cursor:pointer}
+.navbtn:hover{background:var(--color-accent-100)}
+.navglyph{width:15px;height:15px;border:1.5px solid currentColor}
+.navbtn.on{color:var(--color-accent-800);border-top-color:var(--color-accent-800)}
+.navbtn.on .navglyph{background:currentColor}
+.micbtn{width:64px;flex:none;background:var(--color-accent);color:var(--color-bg);border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em}
+.micbtn:hover{background:var(--color-accent-600)}
+.micbtn.live{background:var(--color-accent-900)}
+.bar{width:3px;background:currentColor;animation:lv 900ms ease-in-out infinite}
+@keyframes lv{0%,100%{height:6px}50%{height:16px}}
+.key{padding:12px 0;font:500 19px/1 "IBM Plex Mono",monospace;background:transparent;border:1px solid var(--color-divider);cursor:pointer;color:var(--color-text)}
+.key:hover{background:var(--color-accent-100)}
+.key:active{background:var(--color-accent-200)}
+.chip{font:400 13px/1 var(--font-body);padding:8px 10px;border:1px solid var(--color-accent-400);background:transparent;color:var(--color-accent-800);cursor:pointer}
+.chip:hover{background:var(--color-accent-100)}
+.pv{background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(89,128,166,.16) 7px 8px)}
+.mk{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;background:var(--color-accent);color:var(--color-bg);border:2px solid var(--color-bg);font:500 12px/1 "IBM Plex Mono",monospace;cursor:pointer}
+.mk:hover{background:var(--color-accent-900)}
+.spec{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--color-divider);font-size:13.5px}
+</style>
+</helmet>
+
+<x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" width="{{ 412 }}" height="{{ 892 }}" hint-size="412px,892px">
+<div class="scr">
+
+<sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:20px 18px 16px;background:var(--color-accent-900);color:#f2f2f3">
+    <div class="mono" style="font-size:10px;letter-spacing:.14em;opacity:.7">SETUP {{ stepLabel }}</div>
+    <div class="cond" style="font-size:30px;line-height:1.05;margin-top:8px">{{ stepTitle }}</div>
+    <div style="font-size:13.5px;opacity:.82;margin-top:6px;max-width:300px">{{ stepBody }}</div>
+  </div>
+
+  <sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:18px">
+      <div class="blueprint" style="padding:16px">
+        <div class="eyebrow" style="margin-bottom:10px">Verify with Aadhaar</div>
+        <label class="field" style="display:block">
+          <span class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">AADHAAR NUMBER</span>
+          <input class="input" style="width:100%;box-sizing:border-box;font-size:17px;letter-spacing:.08em;margin-top:6px" value="XXXX XXXX 4821">
+        </label>
+        <div class="mono" style="font-size:10.5px;color:rgba(29,31,32,.5);margin-top:10px">OTP goes to the mobile registered with UIDAI</div>
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      </div>
+      <button class="btn btn-primary blueprint" style="width:100%;padding:15px 0;margin-top:16px;font-size:16px;letter-spacing:.06em" onClick="{{ next }}">
+        SEND OTP
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      </button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:13px" onClick="{{ next }}">Use mobile number instead</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isStep2 }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:18px">
+      <sc-for list="{{ sources }}" as="s" hint-placeholder-count="3">
+        <div class="blueprint" style="padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div style="flex:1">
+            <div class="cond" style="font-size:18px">{{ s.name }}</div>
+            <div class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55);margin-top:2px">{{ s.note }}</div>
+          </div>
+          <button class="btn {{ s.btnCls }}" style="padding:9px 13px" onClick="{{ s.toggle }}">{{ s.btnLabel }}</button>
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        </div>
+      </sc-for>
+      <div class="mono" style="font-size:10.5px;color:rgba(29,31,32,.5);margin-top:4px">{{ linkedSummary }}</div>
+      <button class="btn btn-primary blueprint" style="width:100%;padding:15px 0;margin-top:16px;font-size:16px;letter-spacing:.06em" onClick="{{ next }}">
+        CONTINUE
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isStep3 }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:18px">
+      <div class="blueprint" style="padding:16px">
+        <div class="eyebrow" style="margin-bottom:12px">Number access</div>
+        <div style="font-size:14px;line-height:1.55">Press the blue <b>SPEAK</b> button any time. Every card gets a number. Say the number — or the name — and the vault opens it. You can also type the number.</div>
+        <div style="display:flex;gap:8px;margin-top:14px;align-items:center">
+          <span class="mono" style="background:var(--color-accent);color:var(--color-bg);padding:3px 6px;font-size:12px">4</span>
+          <span class="mono" style="font-size:12px;color:rgba(29,31,32,.55)">= “four”, or “vehicle”</span>
+        </div>
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      </div>
+      <button class="btn btn-primary blueprint" style="width:100%;padding:15px 0;margin-top:16px;font-size:16px;letter-spacing:.06em" onClick="{{ finishOnboard }}">
+        OPEN MY VAULT
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      </button>
+    </div>
+  </sc-if>
+</sc-if>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div style="padding:18px 16px 14px;background:var(--color-accent-900);color:#f2f2f3">
+    <div class="mono" style="font-size:10px;letter-spacing:.14em;opacity:.7">SATURDAY 12 SEPTEMBER</div>
+    <div class="cond" style="font-size:30px;line-height:1.05;margin-top:6px">Namaste, Rohit</div>
+    <div style="font-size:13px;opacity:.8;margin-top:3px">{{ homeMeta }}</div>
+  </div>
+
+  <div style="padding:14px 16px 0">
+    <input class="input" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px" placeholder="Search your documents">
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0">
+    <sc-for list="{{ cats }}" as="c" hint-placeholder-count="6">
+      <button class="tile" onClick="{{ c.open }}">
+        <span class="nbadge {{ numCls }}">{{ c.num }}</span>
+        <div class="cond" style="font-size:34px;line-height:1;color:var(--color-accent-800);text-align:right">{{ c.count }}</div>
+        <div class="cond" style="font-size:18px;margin-top:6px">{{ c.name }}</div>
+        <div class="mono" style="font-size:9.5px;color:rgba(29,31,32,.55);margin-top:3px">{{ c.sub }}</div>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <div class="eyebrow" style="margin-bottom:6px">Recently opened</div>
+    <sc-for list="{{ recents }}" as="r" hint-placeholder-count="2">
+      <button class="row" onClick="{{ r.open }}">
+        <span class="nbadge inline {{ numCls }}">{{ r.num }}</span>
+        <span style="flex:1;font-size:15px">{{ r.title }}</span>
+        <span class="tag {{ r.srcCls }}">{{ r.source }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="flex:1;min-height:16px"></div>
+
+  <div style="padding:14px 16px 14px">
+    <button class="blueprint" style="width:100%;padding:13px;display:flex;align-items:center;gap:12px;background:var(--color-accent-100);border:1px solid var(--color-divider);cursor:pointer;text-align:left;position:relative" onClick="{{ goEmergency }}">
+      <span class="nbadge {{ numCls }}">{{ emNum }}</span>
+      <span style="flex:1">
+        <span class="cond" style="font-size:18px;display:block">Emergency profile</span>
+        <span style="font-size:12.5px;color:var(--color-accent-800)">Blood group B+ · 3 contacts · hospital 1.2 km</span>
+      </span>
+      <span class="btn btn-primary" style="padding:10px 14px">OPEN</span>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    </button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isCat }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:12px">
+    <button class="btn btn-secondary" style="padding:8px 11px" onClick="{{ goHome }}">{{ backLabel }}</button>
+    <div style="flex:1">
+      <div class="cond" style="font-size:22px;line-height:1.1">{{ catName }}</div>
+      <div class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">{{ catMeta }}</div>
+    </div>
+  </div>
+  <div style="padding:6px 16px 0">
+    <sc-for list="{{ catDocs }}" as="d" hint-placeholder-count="5">
+      <button class="row" style="align-items:flex-start" onClick="{{ d.open }}">
+        <span class="nbadge inline {{ numCls }}" style="margin-top:2px">{{ d.num }}</span>
+        <span style="flex:1">
+          <span style="font-size:15.5px;display:block">{{ d.title }}</span>
+          <span class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">{{ d.issuer }}</span>
+        </span>
+        <span class="mono" style="font-size:11px;color:var(--color-accent-800);margin-top:2px">{{ d.valid }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="flex:1;min-height:16px"></div>
+</sc-if>
+
+<sc-if value="{{ isDoc }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:12px">
+    <button class="btn btn-secondary" style="padding:8px 11px" onClick="{{ goBackCat }}">{{ backLabel }}</button>
+    <div style="flex:1">
+      <div class="cond" style="font-size:22px;line-height:1.1">{{ docTitle }}</div>
+      <div class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">{{ docIssuer }}</div>
+    </div>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <figure class="blueprint pv" style="height:186px;display:flex;align-items:flex-end;justify-content:space-between;padding:10px">
+      <span class="mono" style="font-size:10px;color:var(--color-accent-800);background:var(--color-bg);padding:2px 5px">DOCUMENT PREVIEW</span>
+      <span class="mono" style="font-size:10px;color:var(--color-accent-800);background:var(--color-bg);padding:2px 5px">{{ docSource }}</span>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    </figure>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <div class="eyebrow" style="margin-bottom:4px">Record</div>
+    <div class="spec"><span style="color:rgba(29,31,32,.6)">Number</span><span class="mono" style="font-size:12.5px">{{ docNumber }}</span></div>
+    <div class="spec"><span style="color:rgba(29,31,32,.6)">Issued by</span><span class="mono" style="font-size:12.5px">{{ docIssuer }}</span></div>
+    <div class="spec"><span style="color:rgba(29,31,32,.6)">Valid</span><span class="mono" style="font-size:12.5px">{{ docValid }}</span></div>
+    <div class="spec"><span style="color:rgba(29,31,32,.6)">Held in</span><span class="mono" style="font-size:12.5px">{{ docSource }}</span></div>
+    <div class="spec" style="border-bottom:0"><span style="color:rgba(29,31,32,.6)">Offline copy</span><span class="mono" style="font-size:12.5px">{{ docOffline }}</span></div>
+  </div>
+
+  <div style="padding:16px 16px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <sc-for list="{{ docActions }}" as="a" hint-placeholder-count="3">
+      <button class="tile" style="text-align:center;padding:13px 6px" onClick="{{ a.run }}">
+        <span class="nbadge {{ numCls }}">{{ a.num }}</span>
+        <span class="cond" style="font-size:15px">{{ a.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="flex:1;min-height:16px"></div>
+</sc-if>
+
+<sc-if value="{{ isEm }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:18px 16px 16px;background:var(--color-accent-900);color:#f2f2f3">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="btn" style="padding:7px 10px;border:1px solid rgba(242,242,243,.4);color:#f2f2f3" onClick="{{ goHome }}">{{ backLabel }}</button>
+      <div class="mono" style="font-size:10px;letter-spacing:.14em;opacity:.7">EMERGENCY PROFILE</div>
+    </div>
+    <div class="cond" style="font-size:28px;line-height:1.05;margin-top:12px">Rohit Sharma, 34</div>
+    <div style="display:flex;gap:18px;margin-top:10px">
+      <span><span class="mono" style="font-size:9.5px;opacity:.7;display:block">BLOOD</span><span class="cond" style="font-size:20px">B+</span></span>
+      <span><span class="mono" style="font-size:9.5px;opacity:.7;display:block">ALLERGY</span><span class="cond" style="font-size:20px">Penicillin</span></span>
+      <span><span class="mono" style="font-size:9.5px;opacity:.7;display:block">ABHA</span><span class="cond" style="font-size:20px">••41 9902</span></span>
+    </div>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <div class="blueprint" style="padding:14px">
+      <div class="eyebrow" style="margin-bottom:8px">Where you are — read this out</div>
+      <div class="cond" style="font-size:21px;line-height:1.15">{{ locAddress }}</div>
+      <div style="font-size:14px;line-height:1.5;margin-top:6px">{{ locLandmark }}</div>
+      <div class="spec" style="margin-top:10px"><span style="color:rgba(29,31,32,.6)">Coordinates</span><span class="mono" style="font-size:12.5px">{{ locCoords }}</span></div>
+      <div class="spec"><span style="color:rgba(29,31,32,.6)">Accuracy</span><span class="mono" style="font-size:12.5px">{{ locAccuracy }}</span></div>
+      <div class="spec" style="border-bottom:0"><span style="color:rgba(29,31,32,.6)">Nearest hospital</span><span class="mono" style="font-size:12.5px">{{ locHospital }}</span></div>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    </div>
+  </div>
+
+  <div style="padding:14px 16px 0">
+    <div class="eyebrow" style="margin-bottom:4px">Details the operator will ask for</div>
+    <sc-for list="{{ sosScript }}" as="l" hint-placeholder-count="4">
+      <div class="row" style="cursor:default;align-items:flex-start;padding:10px 0">
+        <span class="mono" style="font-size:10px;color:var(--color-accent-700);width:18px;flex:none;margin-top:3px">{{ l.i }}</span>
+        <span style="flex:1;font-size:14.5px">{{ l.text }}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="padding:14px 16px 0">
+    <button class="btn btn-primary blueprint" style="width:100%;padding:14px 0;font-size:15px;letter-spacing:.06em;position:relative" onClick="{{ sendSos }}">
+      <span class="nbadge {{ numCls }}">{{ sosNum }}</span>
+      {{ sendLabel }}
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    </button>
+    <div class="mono" style="font-size:10px;color:rgba(29,31,32,.5);margin-top:6px">{{ sosNote }}</div>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <div class="eyebrow" style="margin-bottom:6px">Trusted contacts</div>
+    <sc-for list="{{ contacts }}" as="c" hint-placeholder-count="3">
+      <button class="row" onClick="{{ c.call }}">
+        <span class="nbadge inline {{ numCls }}">{{ c.num }}</span>
+        <span style="flex:1">
+          <span style="font-size:15.5px;display:block">{{ c.name }}</span>
+          <span class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">{{ c.rel }} · {{ c.phone }}</span>
+        </span>
+        <span class="btn btn-secondary" style="padding:8px 12px">CALL</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <div class="eyebrow" style="margin-bottom:8px">Services</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <sc-for list="{{ services }}" as="s" hint-placeholder-count="3">
+        <button class="tile" style="text-align:center;padding:14px 6px" onClick="{{ s.call }}">
+          <span class="nbadge {{ numCls }}">{{ s.num }}</span>
+          <span class="cond" style="font-size:24px;color:var(--color-accent-800);display:block">{{ s.number }}</span>
+          <span class="mono" style="font-size:9.5px;color:rgba(29,31,32,.55)">{{ s.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="flex:1;min-height:16px"></div>
+</sc-if>
+
+<sc-if value="{{ isInfo }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:12px">
+    <button class="btn btn-secondary" style="padding:8px 11px" onClick="{{ goHome }}">{{ backLabel }}</button>
+    <div style="flex:1">
+      <div class="cond" style="font-size:22px;line-height:1.1">My information</div>
+      <div class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">28 records · tap a number to reveal</div>
+    </div>
+  </div>
+  <div style="padding:8px 16px 0">
+    <sc-for list="{{ records }}" as="g" hint-placeholder-count="5">
+      <div style="padding-top:14px">
+        <button class="row" style="border-bottom:1px solid var(--color-text);padding-bottom:6px" onClick="{{ g.toggle }}">
+          <span class="nbadge inline {{ numCls }}">{{ g.num }}</span>
+          <span class="eyebrow" style="flex:1">{{ g.group }}</span>
+          <span class="mono" style="font-size:10px;color:var(--color-accent-800)">{{ g.state }}</span>
+        </button>
+        <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+          <div class="spec"><span style="color:rgba(29,31,32,.6)">{{ it.k }}</span><span class="mono" style="font-size:12.5px">{{ it.v }}</span></div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <div style="flex:1;min-height:20px"></div>
+</sc-if>
+
+<sc-if value="{{ isNearby }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:14px 16px 12px;border-bottom:1px solid var(--color-divider)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="btn btn-secondary" style="padding:8px 11px" onClick="{{ goHome }}">{{ backLabel }}</button>
+      <div style="flex:1">
+        <div class="cond" style="font-size:22px;line-height:1.1">Nearby services</div>
+        <div class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">{{ nearbyMeta }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:14px 16px 0">
+    <figure class="blueprint pv" style="height:190px;position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(29,31,32,.10) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(29,31,32,.10) 31px 32px)"></div>
+      <div style="position:absolute;left:0;right:0;top:58%;height:7px;background:var(--color-accent-200);border-top:1px solid var(--color-accent-400);border-bottom:1px solid var(--color-accent-400)"></div>
+      <div style="position:absolute;top:0;bottom:0;left:34%;width:7px;background:var(--color-accent-200);border-left:1px solid var(--color-accent-400);border-right:1px solid var(--color-accent-400)"></div>
+      <div style="position:absolute;left:34%;top:58%;transform:translate(-50%,-50%);width:13px;height:13px;background:var(--color-accent-900);border:3px solid var(--color-bg)"></div>
+      <div class="mono" style="position:absolute;left:34%;top:58%;margin:12px 0 0 12px;font-size:9px;color:var(--color-accent-900)">YOU</div>
+      <sc-for list="{{ markers }}" as="m" hint-placeholder-count="6">
+        <button class="mk" style="{{ m.pos }}" onClick="{{ m.open }}">{{ m.num }}</button>
+      </sc-for>
+      <span class="mono" style="position:absolute;right:8px;bottom:8px;font-size:9.5px;color:var(--color-accent-800);background:var(--color-bg);padding:2px 5px">{{ offlineBadge }}</span>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    </figure>
+  </div>
+
+  <div style="padding:12px 16px 0;display:flex;gap:6px;flex-wrap:wrap">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+      <button class="tag {{ f.cls }}" style="cursor:pointer;border:1px solid var(--color-accent-400)" onClick="{{ f.pick }}">{{ f.label }}</button>
+    </sc-for>
+  </div>
+
+  <div style="padding:12px 16px 0">
+    <div class="eyebrow" style="margin-bottom:2px">Routes from here</div>
+    <sc-for list="{{ places }}" as="p" hint-placeholder-count="6">
+      <button class="row" style="align-items:flex-start" onClick="{{ p.open }}">
+        <span class="nbadge inline {{ numCls }}" style="margin-top:2px">{{ p.num }}</span>
+        <span style="flex:1">
+          <span style="font-size:15.5px;display:block">{{ p.name }}</span>
+          <span class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">{{ p.type }} · {{ p.hours }} · VIA {{ p.via }}</span>
+        </span>
+        <span style="text-align:right">
+          <span class="cond" style="font-size:17px;color:var(--color-accent-800);display:block">{{ p.dist }}</span>
+          <span class="mono" style="font-size:10px;color:rgba(29,31,32,.5)">{{ p.mins }}</span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="flex:1;min-height:16px"></div>
+</sc-if>
+
+<sc-if value="{{ isRoute }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:12px">
+    <button class="btn btn-secondary" style="padding:8px 11px" onClick="{{ goNearby }}">{{ backLabel }}</button>
+    <div style="flex:1">
+      <div class="cond" style="font-size:21px;line-height:1.1">{{ placeName }}</div>
+      <div class="mono" style="font-size:10.5px;color:rgba(29,31,32,.55)">{{ placeType }} · {{ placeHours }}</div>
+    </div>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <div class="blueprint" style="padding:13px 14px;display:flex;gap:18px">
+      <span><span class="mono" style="font-size:9.5px;color:rgba(29,31,32,.5);display:block">DISTANCE</span><span class="cond" style="font-size:22px">{{ placeDist }}</span></span>
+      <span><span class="mono" style="font-size:9.5px;color:rgba(29,31,32,.5);display:block">ON FOOT / CAB</span><span class="cond" style="font-size:22px">{{ placeMins }}</span></span>
+      <span style="flex:1;text-align:right"><span class="mono" style="font-size:9.5px;color:rgba(29,31,32,.5);display:block">MAP DATA</span><span class="cond" style="font-size:22px;color:var(--color-accent-800)">OFFLINE</span></span>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    </div>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <div class="eyebrow" style="margin-bottom:2px">Turn by turn</div>
+    <sc-for list="{{ steps }}" as="st" hint-placeholder-count="3">
+      <div class="row" style="cursor:default;align-items:flex-start">
+        <span class="mono" style="font-size:10px;color:var(--color-accent-700);width:18px;flex:none;margin-top:3px">{{ st.i }}</span>
+        <span style="flex:1;font-size:14.5px">{{ st.text }}</span>
+        <span class="mono" style="font-size:10.5px;color:rgba(29,31,32,.5)">{{ st.d }}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="padding:16px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <sc-for list="{{ routeActions }}" as="a" hint-placeholder-count="2">
+      <button class="tile" style="text-align:center;padding:13px 6px" onClick="{{ a.run }}">
+        <span class="nbadge {{ numCls }}">{{ a.num }}</span>
+        <span class="cond" style="font-size:15px">{{ a.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div class="mono" style="padding:10px 16px 0;font-size:10px;color:rgba(29,31,32,.5)">{{ routeNote }}</div>
+  <div style="flex:1;min-height:16px"></div>
+</sc-if>
+
+<sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+<div class="chrome">
+  <sc-if value="{{ pending }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:12px 14px;background:var(--color-accent-900);color:#f2f2f3;display:flex;align-items:center;gap:12px">
+      <span class="mono" style="background:#f2f2f3;color:var(--color-accent-900);padding:4px 7px;font-size:14px">{{ pendingNum }}</span>
+      <span style="flex:1">
+        <span class="mono" style="font-size:9.5px;opacity:.7;display:block">{{ pendingKicker }}</span>
+        <span class="cond" style="font-size:18px">{{ pendingLabel }}</span>
+      </span>
+      <button class="btn" style="border:1px solid rgba(242,242,243,.45);color:#f2f2f3;padding:9px 12px" onClick="{{ cancelPending }}">CANCEL</button>
+    </div>
+    <div style="height:3px;background:rgba(89,128,166,.25)">{{ pendingBar }}</div>
+  </sc-if>
+
+  <sc-if value="{{ listening }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:14px 16px 12px;border-top:1px solid var(--color-divider);background:var(--color-accent-100)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="display:flex;align-items:flex-end;gap:3px;height:18px;color:var(--color-accent-800)">{{ levels }}</span>
+        <span class="cond" style="font-size:17px;flex:1">{{ heardLabel }}</span>
+        <button class="btn btn-ghost" style="padding:6px 8px;font-size:12px" onClick="{{ toggleKeypad }}">{{ keypadLabel }}</button>
+        <button class="btn btn-ghost" style="padding:6px 8px;font-size:12px" onClick="{{ stopListening }}">CLOSE</button>
+      </div>
+      <div class="mono" style="font-size:10px;color:var(--color-accent-800);margin-top:6px">SAY A NUMBER OR A NAME · 0 GOES BACK</div>
+
+      <sc-if value="{{ keypadOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">
+          <sc-for list="{{ keys }}" as="k" hint-placeholder-count="10">
+            <button class="key" onClick="{{ k.press }}">{{ k.d }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ chipsVisible }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
+            <button class="chip" onClick="{{ c.say }}">{{ c.label }}</button>
+          </sc-for>
+        </div>
+        <div class="mono" style="font-size:9.5px;color:rgba(29,31,32,.45);margin-top:7px">SIMULATED SPEECH — TAP A PHRASE TO “SAY” IT</div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <div class="navrow">
+    <button class="navbtn {{ navHome }}" onClick="{{ goHome }}"><span class="navglyph"></span>Home</button>
+    <button class="navbtn {{ navVault }}" onClick="{{ goVault }}"><span class="navglyph"></span>Vault</button>
+    <button class="navbtn {{ navInfo }}" onClick="{{ goInfo }}"><span class="navglyph"></span>Info</button>
+    <button class="navbtn {{ navEm }}" onClick="{{ goEmergency }}"><span class="navglyph"></span>SOS</button>
+    <button class="navbtn {{ navNear }}" onClick="{{ goNearby }}"><span class="navglyph"></span>Nearby</button>
+    <button class="micbtn {{ micCls }}" onClick="{{ toggleMic }}">{{ micGlyph }}{{ micLabel }}</button>
+  </div>
+</div>
+</sc-if>
+
+</div>
+</x-import>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:460,&quot;height&quot;:940},&quot;alwaysShowNumbers&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Number access&quot;},&quot;readbackMs&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1900,&quot;min&quot;:600,&quot;max&quot;:4000,&quot;step&quot;:100,&quot;unit&quot;:&quot;ms&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Number access&quot;}}">
+const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+
+const CATS = [
+  { id:'identity', name:'Identity', count:9, sub:'AADHAAR · PAN · VOTER' },
+  { id:'financial', name:'Financial', count:7, sub:'EPFO · ITR · BANK' },
+  { id:'health', name:'Health', count:6, sub:'ABHA · LIC · REPORTS' },
+  { id:'vehicle', name:'Vehicle', count:4, sub:'RC · DL · INSURANCE' },
+  { id:'education', name:'Education', count:5, sub:'CBSE · DEGREE' },
+  { id:'property', name:'Property', count:3, sub:'DEED · TAX RECEIPT' },
+];
+
+const DOCS = [
+  { id:'aadhaar', cat:'identity', title:'Aadhaar card', issuer:'UIDAI', number:'XXXX XXXX 4821', valid:'LIFETIME', source:'DIGILOCKER', offline:'Saved 12 Aug' },
+  { id:'pan', cat:'identity', title:'PAN card', issuer:'INCOME TAX DEPT', number:'AXFPS••••K', valid:'LIFETIME', source:'DIGILOCKER', offline:'Saved 12 Aug' },
+  { id:'voter', cat:'identity', title:'Voter ID (EPIC)', issuer:'ECI', number:'GJX••••417', valid:'LIFETIME', source:'DIGILOCKER', offline:'Not saved' },
+  { id:'passport', cat:'identity', title:'Passport', issuer:'MEA', number:'Z••••882', valid:'JAN 2031', source:'DRIVE', offline:'Saved 04 Sep' },
+  { id:'epfo', cat:'financial', title:'EPFO passbook (UAN)', issuer:'EPFO', number:'UAN 1012••••44', valid:'ACTIVE', source:'DIGILOCKER', offline:'Not saved' },
+  { id:'itr', cat:'financial', title:'ITR acknowledgement 2025-26', issuer:'INCOME TAX DEPT', number:'ACK 6721••••', valid:'FILED 22 JUL', source:'DRIVE', offline:'Saved 22 Jul' },
+  { id:'lic', cat:'health', title:'LIC Jeevan Anand policy', issuer:'LIC OF INDIA', number:'POLICY 8842••', valid:'2041 · DUE 04 OCT', source:'DRIVE', offline:'Saved 01 Sep' },
+  { id:'abha', cat:'health', title:'ABHA health card', issuer:'NHA', number:'••41 9902 7731', valid:'ACTIVE', source:'DIGILOCKER', offline:'Saved 12 Aug' },
+  { id:'dl', cat:'vehicle', title:'Driving Licence', issuer:'PARIVAHAN', number:'DL-0420110149646', valid:'42 DAYS LEFT', source:'DIGILOCKER', offline:'Saved 12 Aug' },
+  { id:'rc', cat:'vehicle', title:'Vehicle RC — GJ 01 KX 7742', issuer:'PARIVAHAN', number:'GJ01KX7742', valid:'2034', source:'DIGILOCKER', offline:'Saved 12 Aug' },
+  { id:'motorins', cat:'vehicle', title:'Motor insurance', issuer:'ICICI LOMBARD', number:'3005/••••/21', valid:'11 MAR 2027', source:'DRIVE', offline:'Not saved' },
+  { id:'puc', cat:'vehicle', title:'PUC certificate', issuer:'PARIVAHAN', number:'PUC 8871••', valid:'18 DAYS LEFT', source:'DIGILOCKER', offline:'Not saved' },
+  { id:'x', cat:'education', title:'Class X marksheet', issuer:'CBSE', number:'ROLL 4410221', valid:'2008', source:'DIGILOCKER', offline:'Saved 12 Aug' },
+  { id:'degree', cat:'education', title:'B.E. degree certificate', issuer:'GTU', number:'ENR 0910••••', valid:'2014', source:'DRIVE', offline:'Saved 12 Aug' },
+  { id:'deed', cat:'property', title:'Sale deed — Plot 118, Ahmedabad', issuer:'SUB-REGISTRAR', number:'DOC 4471/2019', valid:'REGISTERED 2019', source:'DRIVE', offline:'Saved 19 Aug' },
+  { id:'proptax', cat:'property', title:'Property tax receipt 2025-26', issuer:'AMC', number:'TEN 8891••', valid:'PAID 09 MAY', source:'UPLOADED', offline:'Saved 09 May' },
+];
+
+const CONTACTS = [
+  { name:'Meera Sharma', rel:'Wife', phone:'+91 98250 44120' },
+  { name:'Suresh Sharma', rel:'Father', phone:'+91 94260 77315' },
+  { name:'Dr. Anjali Rao', rel:'Family physician', phone:'+91 79 2630 4412' },
+];
+
+const SERVICES = [
+  { number:'108', label:'AMBULANCE' },
+  { number:'100', label:'POLICE' },
+  { number:'101', label:'FIRE' },
+];
+
+const PLACES = [
+  { id:'sterling', name:'Sterling Hospital', type:'HOSPITAL', hours:'24×7', dist:'1.2 km', mins:'5 min', via:'GURUKUL RD', phone:'+91 79 4001 1111', x:52, y:26,
+    steps:[{text:'Head north on Drive-in Road',d:'450 m'},{text:'Right at Gurukul crossroads',d:'600 m'},{text:'Hospital gate on the left, casualty entrance at the rear',d:'150 m'}] },
+  { id:'apollo', name:'Apollo Pharmacy', type:'PHARMACY', hours:'TILL 11 PM', dist:'0.4 km', mins:'2 min', via:'DRIVE-IN RD', phone:'+91 79 2685 4420', x:26, y:44,
+    steps:[{text:'Walk south along the service lane',d:'250 m'},{text:'Cross at the signal, shop beside the bank',d:'150 m'}] },
+  { id:'vastrapur', name:'Vastrapur Police Station', type:'POLICE', hours:'24×7', dist:'1.8 km', mins:'7 min', via:'JUDGES BUNGALOW RD', phone:'100', x:68, y:70,
+    steps:[{text:'South on Drive-in Road to Helmet circle',d:'900 m'},{text:'West on Judges Bungalow Road',d:'700 m'},{text:'Station is opposite the municipal garden',d:'200 m'}] },
+  { id:'redcross', name:'Red Cross Blood Bank', type:'BLOOD BANK', hours:'8 AM – 8 PM', dist:'3.1 km', mins:'11 min', via:'SG HIGHWAY', phone:'+91 79 2657 7777', x:84, y:38,
+    steps:[{text:'Join SG Highway northbound',d:'2.1 km'},{text:'Exit at Sola flyover',d:'700 m'},{text:'Blood bank inside the civil hospital campus',d:'300 m'}] },
+  { id:'uhc', name:'Urban Health Centre (Govt)', type:'DISPENSARY', hours:'8 AM – 2 PM', dist:'2.2 km', mins:'9 min', via:'MEMNAGAR RD', phone:'+91 79 2749 3300', x:16, y:76,
+    steps:[{text:'West on Memnagar Road',d:'1.4 km'},{text:'Left after the water tank',d:'600 m'},{text:'Centre shares the ward office compound',d:'200 m'}] },
+  { id:'fire', name:'Naranpura Fire Station', type:'FIRE', hours:'24×7', dist:'2.6 km', mins:'9 min', via:'ANKUR RD', phone:'101', x:44, y:86,
+    steps:[{text:'South to Naranpura crossroads',d:'1.5 km'},{text:'East on Ankur Road',d:'900 m'},{text:'Station beside the AMC ward office',d:'200 m'}] },
+];
+
+const FILTERS = ['ALL','HOSPITAL','PHARMACY','POLICE','BLOOD BANK'];
+
+const LOC = {
+  address: '12 Shantiniketan Flats, Drive-in Road, Memnagar, Ahmedabad 380052',
+  landmark: 'Opposite Gurukul petrol pump. Blue gate, second floor, lift on the right.',
+  coords: '23.0480° N, 72.5450° E',
+  accuracy: '±8 m · last fix 9:14 am',
+  hospital: 'STERLING · 1.2 KM',
+};
+
+const SOS_SCRIPT = [
+  'Rohit Sharma, 34, male. Blood group B+. Allergic to penicillin.',
+  'I am at 12 Shantiniketan Flats, Drive-in Road, Memnagar — opposite Gurukul petrol pump.',
+  'Second floor, blue gate. The lift works. Gate will be kept open.',
+  'ABHA ••41 9902 7731. Insurance: LIC 8842•• and Ayushman not enrolled.',
+  'Reachable on this phone, +91 98250 44120 (Meera) as second number.',
+];
+
+const RECORDS = [
+  { group:'Important dates', items:[{k:'Wedding anniversary',v:'14 FEB'},{k:'DL renewal',v:'20 OCT 2026'},{k:'LIC premium',v:'04 OCT'}] },
+  { group:'Identification', items:[{k:'Aadhaar',v:'XXXX XXXX 4821'},{k:'PAN',v:'AXFPS••••K'},{k:'ABHA',v:'••41 9902 7731'}] },
+  { group:'Insurance', items:[{k:'LIC Jeevan Anand',v:'8842•• · 2041'},{k:'Motor — ICICI Lombard',v:'3005/••••/21'},{k:'Ayushman Bharat',v:'NOT ENROLLED'}] },
+  { group:'Vehicle', items:[{k:'Registration',v:'GJ 01 KX 7742'},{k:'Engine / chassis',v:'K12M•••• / MA3••••'},{k:'PUC valid till',v:'26 SEP 2026'}] },
+  { group:'Financial references', items:[{k:'Salary account',v:'HDFC ••••4471'},{k:'UAN',v:'1012••••44'},{k:'Nominee',v:'Meera Sharma'}] },
+];
+
+class Component extends DCLogic {
+  state = {
+    screen: 'onboard', step: 1, catId: null, docId: null, backCat: null,
+    linked: { digilocker:false, drive:false, parivahan:false },
+    listening: false, keypad: false, heard: null, pending: null, tick: 0,
+    openGroups: {}, toast: null, nearFilter: 'ALL', placeId: null,
+  };
+
+  nearList() {
+    const f = this.state.nearFilter;
+    return f === 'ALL' ? PLACES : PLACES.filter(p => p.type === f);
+  }
+
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._h); }
+
+  go(screen, extra) { this.setState({ screen, listening:false, keypad:false, heard:null, pending:null, ...(extra||{}) }); clearTimeout(this._t); }
+
+  // ── number access ────────────────────────────────────────────
+  targets() {
+    const s = this.state, out = [];
+    const push = (label, kicker, run) => out.push({ n: out.length + 1, label, kicker, run });
+    if (s.screen === 'home') {
+      CATS.forEach(c => push(c.name, 'OPENING', () => this.go('category', { catId: c.id })));
+      push('Aadhaar card', 'OPENING', () => this.openDoc('aadhaar', null));
+      push('Sale deed — Plot 118', 'OPENING', () => this.openDoc('deed', null));
+      push('Emergency profile', 'OPENING', () => this.go('emergency'));
+    } else if (s.screen === 'category') {
+      this.catDocs().forEach(d => push(d.title, 'OPENING', () => this.openDoc(d.id, s.catId)));
+    } else if (s.screen === 'doc') {
+      push('View full document', 'OPENING', () => this.toast('Opening viewer'));
+      push('Share a copy', 'CONFIRM SHARE', () => this.toast('Share sheet — consent required'));
+      push('Save offline', 'SAVING', () => this.toast('Saved to this phone'));
+    } else if (s.screen === 'emergency') {
+      CONTACTS.forEach(c => push(c.name, 'CALLING', () => this.toast('Calling ' + c.name)));
+      SERVICES.forEach(v => push(v.label.charAt(0) + v.label.slice(1).toLowerCase() + ' ' + v.number, 'CALLING', () => this.toast('Calling ' + v.number)));
+      push('Send location + details', 'SENDING', () => this.toast('Location and details sent to 3 contacts'));
+    } else if (s.screen === 'nearby') {
+      this.nearList().forEach(p => push(p.name, 'ROUTE TO', () => this.go('route', { placeId: p.id })));
+    } else if (s.screen === 'route') {
+      push('Start navigation', 'STARTING', () => this.toast('Navigating offline'));
+      push('Call this place', 'CALLING', () => this.toast('Calling ' + (PLACES.find(p => p.id === this.state.placeId) || {}).phone));
+    } else if (s.screen === 'info') {
+      RECORDS.forEach(g => push(g.group, 'REVEALING', () => this.toggleGroup(g.group)));
+    }
+    return out;
+  }
+
+  back() {
+    const s = this.state;
+    if (s.screen === 'doc') return s.backCat ? this.go('category', { catId: s.backCat }) : this.go('home');
+    if (s.screen === 'route') return this.go('nearby');
+    return this.go('home');
+  }
+
+  resolve(input) {
+    const t = this.targets();
+    let hit = null, spoken = input;
+    if (typeof input === 'number') { hit = t.find(x => x.n === input); spoken = WORDS[input] || String(input); }
+    else {
+      const q = String(input).toLowerCase();
+      const wi = WORDS.indexOf(q);
+      if (wi >= 0) hit = t.find(x => x.n === wi);
+      if (!hit) hit = t.find(x => x.label.toLowerCase().includes(q));
+      if (!hit && (q === 'emergency' || q === 'sos')) { hit = { n: 0, label: 'Emergency profile', kicker: 'OPENING', run: () => this.go('emergency') }; }
+    }
+    this.setState({ heard: String(spoken) });
+    if (input === 0 || input === '0' || input === 'zero' || input === 'back') {
+      this.setState({ pending: { num: '0', label: 'Go back', kicker: 'GOING BACK', run: () => this.back() }, keypad: false });
+      return this.arm();
+    }
+    if (!hit) { this.setState({ heard: String(spoken) + ' — not on this screen' }); return; }
+    this.setState({ pending: { num: String(hit.n || '·'), label: hit.label, kicker: hit.kicker, run: hit.run }, keypad: false });
+    this.arm();
+  }
+
+  arm() {
+    clearTimeout(this._t);
+    const ms = this.props.readbackMs ?? 1900;
+    this._t = setTimeout(() => {
+      const p = this.state.pending;
+      this.setState({ pending: null, listening: false, heard: null });
+      if (p) p.run();
+    }, ms);
+  }
+
+  toast(msg) {
+    clearTimeout(this._h);
+    this.setState({ toast: msg });
+    this._h = setTimeout(() => this.setState({ toast: null }), 2200);
+  }
+
+  toggleGroup(g) { this.setState(s => ({ openGroups: { ...s.openGroups, [g]: !s.openGroups[g] } })); }
+
+  openDoc(id, catId) { this.go('doc', { docId: id, backCat: catId || (DOCS.find(d => d.id === id) || {}).cat }); }
+
+  catDocs() { return DOCS.filter(d => d.cat === this.state.catId); }
+
+  renderVals() {
+    const s = this.state, t = this.targets();
+    const numOn = s.listening || s.pending || this.props.alwaysShowNumbers === true;
+    const numCls = numOn ? 'on' : '';
+    const byLabel = {};
+    t.forEach(x => { byLabel[x.label] = x; });
+
+    const src = k => (k === 'DIGILOCKER' ? 'tag-accent' : k === 'DRIVE' ? 'tag-neutral' : 'tag-outline');
+    const d = DOCS.find(x => x.id === s.docId) || DOCS[0];
+    const cat = CATS.find(c => c.id === s.catId) || CATS[0];
+    const place = PLACES.find(p => p.id === s.placeId) || PLACES[0];
+
+    const chipsFor = () => {
+      const c = [];
+      if (t[0]) c.push({ label: '“' + WORDS[t[0].n] + '”', say: () => this.resolve(t[0].n) });
+      if (t[3]) c.push({ label: '“' + WORDS[t[3].n] + '”', say: () => this.resolve(t[3].n) });
+      const named = t.find(x => x.label.split(' ')[0].length > 3);
+      if (named) c.push({ label: '“' + named.label.split(' ')[0] + '”', say: () => this.resolve(named.label.split(' ')[0]) });
+      c.push({ label: '“go back”', say: () => this.resolve('back') });
+      return c;
+    };
+
+    const bars = [0, 1, 2, 3].map(i => React.createElement('span', {
+      key: i, className: 'bar', style: { animationDelay: (i * 130) + 'ms', height: 8 + i * 3 },
+    }));
+
+    const bySource = k => DOCS.filter(x => x.source === k).length;
+    const sources = [
+      { key:'digilocker', name:'DigiLocker', note: bySource('DIGILOCKER') + ' ISSUED DOCUMENTS · AADHAAR OTP' },
+      { key:'drive', name:'Google Drive', note: bySource('DRIVE') + ' SCANS IN /DOCUMENTS' },
+      { key:'parivahan', name:'Parivahan', note:'RC · DL · PUC · LINKED VIA DIGILOCKER' },
+    ].map(x => ({
+      name: x.name, note: x.note,
+      btnCls: s.linked[x.key] ? 'btn-secondary' : 'btn-primary',
+      btnLabel: s.linked[x.key] ? 'LINKED' : 'LINK',
+      toggle: () => this.setState(st => ({ linked: { ...st.linked, [x.key]: !st.linked[x.key] } })),
+    }));
+    const nLinked = Object.values(s.linked).filter(Boolean).length;
+
+    return {
+      isOnboard: s.screen === 'onboard', isHome: s.screen === 'home', isCat: s.screen === 'category',
+      isDoc: s.screen === 'doc', isEm: s.screen === 'emergency', isInfo: s.screen === 'info',
+      isNearby: s.screen === 'nearby', isRoute: s.screen === 'route',
+      nearbyMeta: 'AHMEDABAD WEST · OFFLINE PACK 42 MB · UPDATED 2 SEP',
+      offlineBadge: 'OFFLINE MAP',
+      filters: FILTERS.map(f => ({
+        label: f, cls: s.nearFilter === f ? 'tag-accent' : 'tag-outline',
+        pick: () => this.setState({ nearFilter: f }),
+      })),
+      places: this.nearList().map((p, i) => ({ ...p, num: i + 1, open: () => this.go('route', { placeId: p.id }) })),
+      markers: this.nearList().map((p, i) => ({
+        num: i + 1,
+        pos: 'left:' + p.x + '%;top:' + p.y + '%',
+        open: () => this.go('route', { placeId: p.id }),
+      })),
+      placeName: place.name, placeType: place.type, placeHours: place.hours,
+      placeDist: place.dist, placeMins: place.mins,
+      steps: place.steps.map((st, i) => ({ i: String(i + 1).padStart(2, '0'), text: st.text, d: st.d })),
+      routeActions: [
+        { num: 1, label: 'NAVIGATE', run: () => this.toast('Navigating offline') },
+        { num: 2, label: 'CALL ' + place.phone, run: () => this.toast('Calling ' + place.phone) },
+      ],
+      routeNote: s.toast ? s.toast : 'Route drawn from the stored map pack — works with no network.',
+      isStep1: s.step === 1, isStep2: s.step === 2, isStep3: s.step === 3,
+      stepLabel: s.step + ' OF 3',
+      stepTitle: s.step === 1 ? 'Set up your vault' : s.step === 2 ? 'Bring your documents in' : 'One more thing',
+      stepBody: s.step === 1 ? 'One verification, then your issued documents arrive on their own.'
+        : s.step === 2 ? 'Link the places your papers already live. Nothing is copied without your consent.'
+        : 'The vault can be operated entirely by number.',
+      next: () => this.setState(st => ({ step: st.step + 1 })),
+      finishOnboard: () => this.go('home'),
+      sources, linkedSummary: nLinked ? nLinked + ' source(s) linked · ' + DOCS.length + ' documents found' : 'No source linked yet — you can add them later',
+
+      numCls, showChrome: s.screen !== 'onboard', backLabel: numOn ? '← 0' : '←',
+      homeMeta: s.toast || (DOCS.length + ' documents · 3 profiles · last synced 9:12 am'),
+      cats: CATS.map((c, i) => ({ ...c, count: DOCS.filter(x => x.cat === c.id).length, num: i + 1, open: () => this.go('category', { catId: c.id }) })),
+      recents: [
+        { num: 7, title: 'Aadhaar card', source: 'DIGILOCKER', srcCls: 'tag-accent', open: () => this.openDoc('aadhaar', null) },
+        { num: 8, title: 'Sale deed — Plot 118, Ahmedabad', source: 'DRIVE', srcCls: 'tag-neutral', open: () => this.openDoc('deed', null) },
+      ],
+      emNum: 9,
+
+      catName: cat.name, catMeta: this.catDocs().length + ' DOCUMENTS · ' + cat.sub,
+      catDocs: this.catDocs().map((x, i) => ({ num: i + 1, title: x.title, issuer: x.issuer + ' · ' + x.number, valid: x.valid, open: () => this.openDoc(x.id, cat.id) })),
+
+      docTitle: d.title, docIssuer: d.issuer, docNumber: d.number, docValid: d.valid, docSource: d.source, docOffline: d.offline,
+      docActions: [
+        { num: 1, label: 'VIEW', run: () => this.toast('Opening viewer') },
+        { num: 2, label: 'SHARE', run: () => this.toast('Share sheet — consent required') },
+        { num: 3, label: 'OFFLINE', run: () => this.toast('Saved to this phone') },
+      ],
+
+      locAddress: LOC.address, locLandmark: LOC.landmark, locCoords: LOC.coords,
+      locAccuracy: LOC.accuracy, locHospital: LOC.hospital,
+      sosScript: SOS_SCRIPT.map((text, i) => ({ i: String(i + 1).padStart(2, '0'), text })),
+      sosNum: CONTACTS.length + SERVICES.length + 1,
+      sendLabel: 'SEND LOCATION + DETAILS TO ALL CONTACTS',
+      sosNote: s.toast ? s.toast : 'Sends the lines above as a text message. Works on a weak signal.',
+      sendSos: () => this.toast('Location and details sent to 3 contacts'),
+      contacts: CONTACTS.map((c, i) => ({ ...c, num: i + 1, call: () => this.toast('Calling ' + c.name) })),
+      services: SERVICES.map((v, i) => ({ ...v, num: i + 4, call: () => this.toast('Calling ' + v.number) })),
+      records: RECORDS.map((g, i) => ({
+        num: i + 1, group: g.group,
+        state: s.openGroups[g.group] ? 'HIDE' : 'SHOW',
+        items: s.openGroups[g.group] ? g.items : g.items.map(it => ({ k: it.k, v: '••••••' })),
+        toggle: () => this.toggleGroup(g.group),
+      })),
+
+      listening: s.listening, keypadOpen: s.keypad, chipsVisible: !s.keypad,
+      levels: bars,
+      heardLabel: s.toast ? s.toast : s.heard ? '“' + s.heard + '”' : 'Listening…',
+      keypadLabel: s.keypad ? 'PHRASES' : 'KEYPAD',
+      keys: [1,2,3,4,5,6,7,8,9,0].map(dd => ({ d: dd === 0 ? '0 ←' : String(dd), press: () => this.resolve(dd) })),
+      chips: chipsFor(),
+      stopListening: () => { clearTimeout(this._t); this.setState({ listening: false, keypad: false, heard: null, pending: null }); },
+      toggleKeypad: () => this.setState(st => ({ keypad: !st.keypad })),
+      toggleMic: () => { clearTimeout(this._t); this.setState(st => ({ listening: !st.listening, keypad: false, heard: null, pending: null })); },
+      micCls: s.listening ? 'live' : '',
+      micLabel: s.listening ? 'LISTENING' : 'SPEAK',
+      micGlyph: React.createElement('span', { style: { display:'flex', alignItems:'flex-end', gap:3, height:16 } }, bars.slice(0, 3)),
+
+      pending: !!s.pending,
+      pendingNum: s.pending ? s.pending.num : '',
+      pendingLabel: s.pending ? s.pending.label : '',
+      pendingKicker: s.pending ? s.pending.kicker : '',
+      pendingBar: s.pending ? React.createElement('div', {
+        style: { height:'100%', background:'var(--color-accent)', animation: 'none',
+          width:'100%', transformOrigin:'left', transform:'scaleX(1)',
+          transition:'transform ' + (this.props.readbackMs ?? 1900) + 'ms linear' },
+        ref: el => { if (el) { el.style.transform = 'scaleX(1)'; requestAnimationFrame(() => { el.style.transform = 'scaleX(0)'; }); } },
+      }) : null,
+
+      goHome: () => this.go('home'), goVault: () => this.go('category', { catId: 'identity' }),
+      goInfo: () => this.go('info'), goEmergency: () => this.go('emergency'),
+      goBackCat: () => this.back(),
+      navHome: s.screen === 'home' ? 'on' : '', navVault: (s.screen === 'category' || s.screen === 'doc') ? 'on' : '',
+      navInfo: s.screen === 'info' ? 'on' : '', navEm: s.screen === 'emergency' ? 'on' : '',
+      goNearby: () => this.go('nearby'),
+      navNear: (s.screen === 'nearby' || s.screen === 'route') ? 'on' : '',
+    };
+  }
+}
+
+</script>
+</body>
+</html>

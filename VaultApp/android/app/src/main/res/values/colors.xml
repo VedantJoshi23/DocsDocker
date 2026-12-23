@@ -1,0 +1,4 @@
+<resources>
+    <!-- accent900 in src/theme/tokens.ts: behind the app icon and the splash. -->
+    <color name="vault_ground">#1d2d3d</color>
+</resources>

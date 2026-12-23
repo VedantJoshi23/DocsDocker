@@ -1,0 +1,11 @@
+<resources>
+
+    <!-- As in values/styles.xml, plus the launch screen Android 12 and later draws itself. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:windowBackground">@drawable/splash_window</item>
+        <item name="android:windowSplashScreenBackground">@color/vault_ground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_vault</item>
+    </style>
+
+</resources>

@@ -1,0 +1,11 @@
+# Index of this project's own specifications, read by
+# .oriveda-framework/scripts/validate.py --root .
+project: vault
+documents:
+  - id: DISC-REPO-STRUCTURE
+    title: Vault — Repository Structure
+    path: knowledge/discovery/DISC-REPO-STRUCTURE.md
+    status: Draft
+    version: 0.1.0
+    milestone: M1
+decisions: []

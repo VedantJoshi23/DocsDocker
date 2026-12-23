@@ -1,0 +1,100 @@
+{
+  "user": { "name": "Rohit Sharma", "greeting": "Namaste, Rohit", "age": 34, "blood": "B+", "allergy": "Penicillin", "abha": "••41 9902 7731" },
+  "categories": [
+    { "id": "identity",  "name": "Identity",  "sub": "AADHAAR · PAN · VOTER" },
+    { "id": "financial", "name": "Financial", "sub": "EPFO · ITR · BANK" },
+    { "id": "health",    "name": "Health",    "sub": "ABHA · LIC · REPORTS" },
+    { "id": "vehicle",   "name": "Vehicle",   "sub": "RC · DL · INSURANCE" },
+    { "id": "education", "name": "Education", "sub": "CBSE · DEGREE" },
+    { "id": "property",  "name": "Property",  "sub": "DEED · TAX RECEIPT" }
+  ],
+  "documents": [
+    { "id": "aadhaar",  "cat": "identity",  "title": "Aadhaar card", "issuer": "UIDAI", "number": "XXXX XXXX 4821", "valid": "LIFETIME", "source": "DIGILOCKER", "offline": "Saved 12 Aug" },
+    { "id": "pan",      "cat": "identity",  "title": "PAN card", "issuer": "INCOME TAX DEPT", "number": "AXFPS••••K", "valid": "LIFETIME", "source": "DIGILOCKER", "offline": "Saved 12 Aug" },
+    { "id": "voter",    "cat": "identity",  "title": "Voter ID (EPIC)", "issuer": "ECI", "number": "GJX••••417", "valid": "LIFETIME", "source": "DIGILOCKER", "offline": "Not saved" },
+    { "id": "passport", "cat": "identity",  "title": "Passport", "issuer": "MEA", "number": "Z••••882", "valid": "JAN 2031", "source": "DRIVE", "offline": "Saved 04 Sep" },
+    { "id": "epfo",     "cat": "financial", "title": "EPFO passbook (UAN)", "issuer": "EPFO", "number": "UAN 1012••••44", "valid": "ACTIVE", "source": "DIGILOCKER", "offline": "Not saved" },
+    { "id": "itr",      "cat": "financial", "title": "ITR acknowledgement 2025-26", "issuer": "INCOME TAX DEPT", "number": "ACK 6721••••", "valid": "FILED 22 JUL", "source": "DRIVE", "offline": "Saved 22 Jul" },
+    { "id": "lic",      "cat": "health",    "title": "LIC Jeevan Anand policy", "issuer": "LIC OF INDIA", "number": "POLICY 8842••", "valid": "2041 · DUE 04 OCT", "source": "DRIVE", "offline": "Saved 01 Sep" },
+    { "id": "abha",     "cat": "health",    "title": "ABHA health card", "issuer": "NHA", "number": "••41 9902 7731", "valid": "ACTIVE", "source": "DIGILOCKER", "offline": "Saved 12 Aug" },
+    { "id": "dl",       "cat": "vehicle",   "title": "Driving Licence", "issuer": "PARIVAHAN", "number": "DL-0420110149646", "valid": "42 DAYS LEFT", "source": "DIGILOCKER", "offline": "Saved 12 Aug" },
+    { "id": "rc",       "cat": "vehicle",   "title": "Vehicle RC — GJ 01 KX 7742", "issuer": "PARIVAHAN", "number": "GJ01KX7742", "valid": "2034", "source": "DIGILOCKER", "offline": "Saved 12 Aug" },
+    { "id": "motorins", "cat": "vehicle",   "title": "Motor insurance", "issuer": "ICICI LOMBARD", "number": "3005/••••/21", "valid": "11 MAR 2027", "source": "DRIVE", "offline": "Not saved" },
+    { "id": "puc",      "cat": "vehicle",   "title": "PUC certificate", "issuer": "PARIVAHAN", "number": "PUC 8871••", "valid": "18 DAYS LEFT", "source": "DIGILOCKER", "offline": "Not saved" },
+    { "id": "x",        "cat": "education", "title": "Class X marksheet", "issuer": "CBSE", "number": "ROLL 4410221", "valid": "2008", "source": "DIGILOCKER", "offline": "Saved 12 Aug" },
+    { "id": "degree",   "cat": "education", "title": "B.E. degree certificate", "issuer": "GTU", "number": "ENR 0910••••", "valid": "2014", "source": "DRIVE", "offline": "Saved 12 Aug" },
+    { "id": "deed",     "cat": "property",  "title": "Sale deed — Plot 118, Ahmedabad", "issuer": "SUB-REGISTRAR", "number": "DOC 4471/2019", "valid": "REGISTERED 2019", "source": "DRIVE", "offline": "Saved 19 Aug" },
+    { "id": "proptax",  "cat": "property",  "title": "Property tax receipt 2025-26", "issuer": "AMC", "number": "TEN 8891••", "valid": "PAID 09 MAY", "source": "UPLOADED", "offline": "Saved 09 May" }
+  ],
+  "recents": ["aadhaar", "deed"],
+  "sources": [
+    { "key": "digilocker", "name": "DigiLocker",   "note": "{n} ISSUED DOCUMENTS · AADHAAR OTP", "countsSource": "DIGILOCKER" },
+    { "key": "drive",      "name": "Google Drive", "note": "{n} SCANS IN /DOCUMENTS", "countsSource": "DRIVE" },
+    { "key": "parivahan",  "name": "Parivahan",    "note": "RC · DL · PUC · LINKED VIA DIGILOCKER" }
+  ],
+  "contacts": [
+    { "name": "Meera Sharma",   "rel": "Wife",              "phone": "+91 98250 44120" },
+    { "name": "Suresh Sharma",  "rel": "Father",            "phone": "+91 94260 77315" },
+    { "name": "Dr. Anjali Rao", "rel": "Family physician",  "phone": "+91 79 2630 4412" }
+  ],
+  "services": [
+    { "number": "108", "label": "AMBULANCE" },
+    { "number": "100", "label": "POLICE" },
+    { "number": "101", "label": "FIRE" }
+  ],
+  "location": {
+    "address": "12 Shantiniketan Flats, Drive-in Road, Memnagar, Ahmedabad 380052",
+    "landmark": "Opposite Gurukul petrol pump. Blue gate, second floor, lift on the right.",
+    "coords": "23.0480° N, 72.5450° E",
+    "accuracy": "±8 m · last fix 9:14 am",
+    "hospital": "STERLING · 1.2 KM"
+  },
+  "sosScript": [
+    "Rohit Sharma, 34, male. Blood group B+. Allergic to penicillin.",
+    "I am at 12 Shantiniketan Flats, Drive-in Road, Memnagar — opposite Gurukul petrol pump.",
+    "Second floor, blue gate. The lift works. Gate will be kept open.",
+    "ABHA ••41 9902 7731. Insurance: LIC 8842•• and Ayushman not enrolled.",
+    "Reachable on this phone, +91 98250 44120 (Meera) as second number."
+  ],
+  "nearbyFilters": ["ALL", "HOSPITAL", "PHARMACY", "POLICE", "BLOOD BANK"],
+  "nearbyMeta": "AHMEDABAD WEST · OFFLINE PACK 42 MB · UPDATED 2 SEP",
+  "places": [
+    { "id": "sterling", "name": "Sterling Hospital", "type": "HOSPITAL", "hours": "24×7", "dist": "1.2 km", "mins": "5 min", "via": "GURUKUL RD", "phone": "+91 79 4001 1111", "x": 52, "y": 26,
+      "steps": [ { "text": "Head north on Drive-in Road", "d": "450 m" }, { "text": "Right at Gurukul crossroads", "d": "600 m" }, { "text": "Hospital gate on the left, casualty entrance at the rear", "d": "150 m" } ] },
+    { "id": "apollo", "name": "Apollo Pharmacy", "type": "PHARMACY", "hours": "TILL 11 PM", "dist": "0.4 km", "mins": "2 min", "via": "DRIVE-IN RD", "phone": "+91 79 2685 4420", "x": 26, "y": 44,
+      "steps": [ { "text": "Walk south along the service lane", "d": "250 m" }, { "text": "Cross at the signal, shop beside the bank", "d": "150 m" } ] },
+    { "id": "vastrapur", "name": "Vastrapur Police Station", "type": "POLICE", "hours": "24×7", "dist": "1.8 km", "mins": "7 min", "via": "JUDGES BUNGALOW RD", "phone": "100", "x": 68, "y": 70,
+      "steps": [ { "text": "South on Drive-in Road to Helmet circle", "d": "900 m" }, { "text": "West on Judges Bungalow Road", "d": "700 m" }, { "text": "Station is opposite the municipal garden", "d": "200 m" } ] },
+    { "id": "redcross", "name": "Red Cross Blood Bank", "type": "BLOOD BANK", "hours": "8 AM – 8 PM", "dist": "3.1 km", "mins": "11 min", "via": "SG HIGHWAY", "phone": "+91 79 2657 7777", "x": 84, "y": 38,
+      "steps": [ { "text": "Join SG Highway northbound", "d": "2.1 km" }, { "text": "Exit at Sola flyover", "d": "700 m" }, { "text": "Blood bank inside the civil hospital campus", "d": "300 m" } ] },
+    { "id": "uhc", "name": "Urban Health Centre (Govt)", "type": "DISPENSARY", "hours": "8 AM – 2 PM", "dist": "2.2 km", "mins": "9 min", "via": "MEMNAGAR RD", "phone": "+91 79 2749 3300", "x": 16, "y": 76,
+      "steps": [ { "text": "West on Memnagar Road", "d": "1.4 km" }, { "text": "Left after the water tank", "d": "600 m" }, { "text": "Centre shares the ward office compound", "d": "200 m" } ] },
+    { "id": "fire", "name": "Naranpura Fire Station", "type": "FIRE", "hours": "24×7", "dist": "2.6 km", "mins": "9 min", "via": "ANKUR RD", "phone": "101", "x": 44, "y": 86,
+      "steps": [ { "text": "South to Naranpura crossroads", "d": "1.5 km" }, { "text": "East on Ankur Road", "d": "900 m" }, { "text": "Station beside the AMC ward office", "d": "200 m" } ] }
+  ],
+  "infoGroups": [
+    { "group": "Important dates", "items": [ { "k": "Wedding anniversary", "v": "14 FEB" }, { "k": "DL renewal", "v": "20 OCT 2026" }, { "k": "LIC premium", "v": "04 OCT" } ] },
+    { "group": "Identification", "items": [ { "k": "Aadhaar", "v": "XXXX XXXX 4821" }, { "k": "PAN", "v": "AXFPS••••K" }, { "k": "ABHA", "v": "••41 9902 7731" } ] },
+    { "group": "Insurance", "items": [ { "k": "LIC Jeevan Anand", "v": "8842•• · 2041" }, { "k": "Motor — ICICI Lombard", "v": "3005/••••/21" }, { "k": "Ayushman Bharat", "v": "NOT ENROLLED" } ] },
+    { "group": "Vehicle", "items": [ { "k": "Registration", "v": "GJ 01 KX 7742" }, { "k": "Engine / chassis", "v": "K12M•••• / MA3••••" }, { "k": "PUC valid till", "v": "26 SEP 2026" } ] },
+    { "group": "Financial references", "items": [ { "k": "Salary account", "v": "HDFC ••••4471" }, { "k": "UAN", "v": "1012••••44" }, { "k": "Nominee", "v": "Meera Sharma" } ] }
+  ],
+  "copy": {
+    "homeMeta": "16 documents · 3 profiles · last synced 9:12 am",
+    "homeDate": "SATURDAY 12 SEPTEMBER",
+    "emergencyBannerSub": "Blood group B+ · 3 contacts · hospital 1.2 km",
+    "sosButton": "SEND LOCATION + DETAILS TO ALL CONTACTS",
+    "sosNote": "Sends the lines above as a text message. Works on a weak signal.",
+    "routeNote": "Route drawn from the stored map pack — works with no network.",
+    "listenHint": "SAY A NUMBER OR A NAME · 0 GOES BACK",
+    "infoMeta": "28 records · tap a number to reveal",
+    "toasts": {
+      "view": "Opening viewer",
+      "share": "Share sheet — consent required",
+      "offline": "Saved to this phone",
+      "navigate": "Navigating offline",
+      "sos": "Location and details sent to 3 contacts"
+    }
+  },
+  "prefs": { "alwaysShowNumbers": false, "readbackMs": 1900, "toastMs": 2200 }
+}
