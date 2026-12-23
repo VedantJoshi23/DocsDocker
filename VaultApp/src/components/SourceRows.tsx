@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { documents, sources } from '../data/vault';
+import { sources } from '../data/vault';
 import type { Source } from '../data/types';
 import { useAppStore } from '../store/appStore';
 import { colors, cond, mono } from '../theme';
@@ -22,8 +22,9 @@ export function SourceRows({ emptyText, numberOf, onLink }: Props) {
   const linked = useAppStore(s => s.linked);
   const toast = useAppStore(s => s.toast);
   const count = Object.values(linked).filter(Boolean).length;
+  // STUB: linking reaches no real account, so the line says so.
   const summary = count
-    ? `${count} source(s) linked · ${documents.length} documents found`
+    ? `${count} source(s) linked · Demo: no account is connected`
     : emptyText;
 
   return (

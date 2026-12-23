@@ -135,7 +135,7 @@ it('opens a category document by number and returns to the category', async () =
 it.each([
   [1, 'OPENING', 'Opening viewer'],
   ['share', 'CONFIRM SHARE', 'Share sheet — consent required'],
-  ['three', 'SAVING', 'Saved to this phone'],
+  ['three', 'SAVING', 'Demo: no file was saved'],
 ])(
   'runs document action %p after its read-back',
   async (said, kicker, toast) => {
@@ -162,7 +162,7 @@ it('updates the offline row of the saved document only', async () => {
   expect(shows('Not saved')).toBe(true);
   await act(async () => numberAccess.submit(3));
   await act(async () => jest.advanceTimersByTime(1900));
-  expect(shows('Saved 05 Sep')).toBe(true);
+  expect(shows('Saved 05 Sep (demo)')).toBe(true);
 
   await act(async () => open({ name: 'Document', params: { docId: 'puc' } }));
   expect(shows('Not saved')).toBe(true);
@@ -279,7 +279,9 @@ describe('connected sources on My information', () => {
     expect(linked().drive).toBe(false);
     await pass();
     expect(linked().drive).toBe(true);
-    expect(shows('1 source(s) linked · 16 documents found')).toBe(true);
+    expect(shows('1 source(s) linked · Demo: no account is connected')).toBe(
+      true,
+    );
 
     await act(async () => numberAccess.submitSpoken('google drive'));
     expect(numberAccess.store.getState().pending?.kicker).toBe('UNLINKING');
@@ -524,9 +526,13 @@ describe('onboarding', () => {
     expect(shows('No source linked yet — you can add them later')).toBe(true);
     await press('Link DigiLocker');
     await press('Link Google Drive');
-    expect(shows('2 source(s) linked · 16 documents found')).toBe(true);
+    expect(shows('2 source(s) linked · Demo: no account is connected')).toBe(
+      true,
+    );
     await press('DigiLocker linked. Unlink');
-    expect(shows('1 source(s) linked · 16 documents found')).toBe(true);
+    expect(shows('1 source(s) linked · Demo: no account is connected')).toBe(
+      true,
+    );
   });
 
   it('stays put and says so when a service fails', async () => {

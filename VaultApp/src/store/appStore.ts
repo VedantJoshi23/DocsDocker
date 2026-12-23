@@ -41,11 +41,11 @@ export function setNearFilter(nearFilter: string) {
 
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 
-/** STUB: records the save, in the seed's "Saved 12 Aug" form; stores no file. */
+/** STUB: stores no file, so the seed's "Saved 12 Aug" form is marked as a demo. */
 export function saveOffline(docId: string) {
   const now = new Date();
   const day = String(now.getDate()).padStart(2, '0');
-  const line = `Saved ${day} ${MONTHS[now.getMonth()]}`;
+  const line = `Saved ${day} ${MONTHS[now.getMonth()]} (demo)`;
   useAppStore.setState(s => ({
     savedOffline: { ...s.savedOffline, [docId]: line },
   }));

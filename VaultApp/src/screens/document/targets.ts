@@ -27,7 +27,7 @@ export const documentActions = (
     kicker: 'SAVING',
     run: () => {
       saveOffline(docId);
-      showToast(copy.toasts.offline);
+      showToast('Demo: no file was saved');
     },
   },
 ];
