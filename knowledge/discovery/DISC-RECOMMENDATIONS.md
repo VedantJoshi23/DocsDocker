@@ -1,7 +1,7 @@
 ---
 id: DISC-RECOMMENDATIONS
 title: Vault — Recommendations
-version: 0.4.1
+version: 0.4.2
 status: Draft
 owner: Architecture
 reviewers:
@@ -95,7 +95,7 @@ What to **improve**, in order:
 | --- | --- | --- |
 | Now, for the project | Run checks automatically; replace the template README | `repo-structure` |
 | Now, to learn early | Start the check of privacy law and of the DigiLocker and Drive terms, because it could rule a source out | `technical-architecture` |
-| Now, in the demo | Say that the offline map is not real yet | `technical-debt` |
+| Now, in the demo | Say on the route screen too that the offline map is not real yet | `technical-debt` |
 | First real step | Design people, sign-in, groups, keepers and nominees together, with a lock and encryption | `domain-discovery`, `technical-architecture` |
 | Next | A data layer, records with owners, each fact stored once, real dates; correcting details and contacts; a screen to enter the code | `data-model`, `feature-inventory` |
 | Then | Real location, calls and messages | `technical-architecture` |

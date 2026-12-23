@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.5.2
+version: 0.5.3
 status: Draft
 owner: Architecture
 reviewers:
@@ -90,7 +90,7 @@ splash screen (KC-031). What each feature really does:
 | Call a contact or service | Message only; says that nobody was called | KC-034, KC-209 |
 | Send location and details to all contacts | Message only; says that nothing was sent | KC-034, KC-209 |
 | Find nearby places, filter them, see directions | Sample; one travel time, labelled CAB | KC-091, KC-104 |
-| Real offline map | Missing, though the screen names a 42 MB map pack | KC-099 |
+| Real offline map | Missing; Nearby says so, but the route screen still names a stored map pack | KC-214, KC-215 |
 | Start navigation | Message only | KC-086 |
 
 ### Personal information, accounts and family
@@ -146,8 +146,8 @@ splash screen (KC-031). What each feature really does:
 
 - **Keep:** voice and number access as it is; the "yes" before calls and SOS; the
   service interfaces.
-- **Improve now, while it is a demo:** say that the offline map is not real yet
-  (KC-099).
+- **Improve now, while it is a demo:** say on the route screen too that the
+  offline map is not real yet (KC-215).
 - **Improve next, in this order:** accounts and a lock, family groups and
   nominees, real location, calls and messages, then real documents from connected
   sources.

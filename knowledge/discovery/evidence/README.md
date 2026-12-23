@@ -807,6 +807,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-013, EVD-001, EVD-002]
     investigation: feature-inventory
+    superseded_by: KC-214
   - id: KC-100
     statement: "The handoff makes privacy promises: \"Nothing is copied without your consent\", consent before sharing, and personal details masked until revealed."
     status: fact
@@ -1786,6 +1787,31 @@ claims:
     investigation: feature-inventory
 ```
 
+## EVD-033
+
+```yaml
+id: EVD-033
+type: repository
+source: "VaultApp/ at commit d4dbd78, tried on the iOS simulator on 2026-12-23"
+received: 2026-12-23
+summary: "The demo label on Nearby, which the owner approved."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-214
+    statement: "The handoff asks for a real offline map of Ahmedabad West. The app has none, and Nearby now says so: \"Demo: no map is downloaded\" in the header and \"SAMPLE MAP\" on the map."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-033, EVD-001]
+    investigation: feature-inventory
+  - id: KC-215
+    statement: "The route screen still claims an offline map in three places: \"MAP DATA OFFLINE\", \"Route drawn from the stored map pack\", and the message \"Navigating offline\". The route steps are sample text inside the app, and no navigation starts."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-033, EVD-002]
+    investigation: technical-debt
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
@@ -1798,7 +1824,7 @@ claims:
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
 | `technical-architecture` | 14 | 78 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 50 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
-| `technical-debt` | 13 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
+| `technical-debt` | 14 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 3 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps
