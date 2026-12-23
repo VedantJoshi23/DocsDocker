@@ -472,6 +472,12 @@ describe('by keypad alone', () => {
   });
 });
 
+it('says that the nearby map is only a sample', async () => {
+  await act(async () => open({ name: 'Nearby' }));
+  expect(shows('AHMEDABAD WEST · Demo: no map is downloaded')).toBe(true);
+  expect(shows('SAMPLE MAP')).toBe(true);
+});
+
 it('shows a route and runs both of its actions by number', async () => {
   const note = 'Route drawn from the stored map pack — works with no network.';
   await act(async () =>

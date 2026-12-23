@@ -43,7 +43,7 @@ export function PlacesMap({ places, onOpen }: Props) {
         <View style={styles.you} />
         <Txt style={styles.youLabel}>YOU</Txt>
         <View style={styles.badge}>
-          <FigureChip>OFFLINE MAP</FigureChip>
+          <FigureChip>SAMPLE MAP</FigureChip>
         </View>
         {places.map((place, i) => (
           <Pressable

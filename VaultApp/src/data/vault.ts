@@ -49,7 +49,12 @@ const recordCount = infoGroups.reduce((n, g) => n + g.items.length, 0);
 /** The seed line says 28; the header shows how many records there are. */
 export const infoMeta = copy.infoMeta.replace(/^\d+/, `${recordCount}`);
 
-export const nearbyMeta = seed.nearbyMeta;
+/** STUB: the seed line names a 42 MB map pack; there is none, so it says so. */
+export const nearbyMeta = seed.nearbyMeta.replace(
+  / · .*/,
+  ' · Demo: no map is downloaded',
+);
+
 export const nearbyFilters = seed.nearbyFilters;
 export const ALL_PLACES = 'ALL';
 const places: Place[] = seed.places;
