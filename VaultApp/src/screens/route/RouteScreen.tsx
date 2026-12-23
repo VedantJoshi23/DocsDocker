@@ -12,7 +12,7 @@ import {
   useRevealedToast,
   useScrollReveal,
 } from '../../components/useScrollReveal';
-import { copy, placeById } from '../../data/vault';
+import { placeById } from '../../data/vault';
 import { goBack } from '../../navigation/navigate';
 import type { RootStackParamList } from '../../navigation/routes';
 import { useScreenTargets } from '../../number-access';
@@ -44,7 +44,7 @@ export function RouteScreen({ route }: Props) {
           <Stat label="DISTANCE" value={place.dist} />
           <Stat label="CAB" value={place.mins} />
           <View style={styles.mapData}>
-            <Stat label="MAP DATA" value="OFFLINE" color={colors.accent800} />
+            <Stat label="MAP DATA" value="SAMPLE" color={colors.accent800} />
           </View>
         </BlueprintBox>
       </View>
@@ -78,7 +78,7 @@ export function RouteScreen({ route }: Props) {
 
       <View style={styles.footer} onLayout={onSectionLayout(NOTE)}>
         <Txt accessibilityLiveRegion="polite" style={styles.note}>
-          {toast ?? copy.routeNote}
+          {toast ?? 'Demo: these are sample directions.'}
         </Txt>
       </View>
     </Screen>

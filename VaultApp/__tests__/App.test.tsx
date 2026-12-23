@@ -479,16 +479,17 @@ it('says that the nearby map is only a sample', async () => {
 });
 
 it('shows a route and runs both of its actions by number', async () => {
-  const note = 'Route drawn from the stored map pack — works with no network.';
+  const note = 'Demo: these are sample directions.';
   await act(async () =>
     open({ name: 'Route', params: { placeId: 'vastrapur' } }),
   );
   expect(shows('West on Judges Bungalow Road')).toBe(true);
   expect(shows(note)).toBe(true);
+  expect(shows('SAMPLE')).toBe(true);
 
   await act(async () => numberAccess.submit(1));
   await act(async () => jest.advanceTimersByTime(1900));
-  expect(shows('Navigating offline')).toBe(true);
+  expect(shows('Demo: navigation did not start')).toBe(true);
   expect(shows(note)).toBe(false);
 
   await act(async () => numberAccess.submit('call'));

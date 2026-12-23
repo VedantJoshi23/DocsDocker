@@ -1,5 +1,4 @@
 import type { Place } from '../../data/types';
-import { copy } from '../../data/vault';
 import type { Target } from '../../number-access';
 import { callWithToast } from '../../services/callWithToast';
 import { showToast } from '../../store/appStore';
@@ -11,7 +10,7 @@ export const routeActions = (place: Place): (Target & { tile: string })[] => [
     tile: 'NAVIGATE',
     label: 'Start navigation',
     kicker: 'STARTING',
-    run: () => showToast(copy.toasts.navigate),
+    run: () => showToast('Demo: navigation did not start'),
   },
   {
     id: 'call',
