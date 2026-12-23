@@ -1,7 +1,7 @@
 ---
 id: DISC-RECOMMENDATIONS
 title: Vault — Recommendations
-version: 0.2.1
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -53,8 +53,8 @@ in what order, and what only the owner can decide. It adds no new findings.
   them by voice or by number* (KC-079).
 - It is a demo now and will hold real documents (KC-062).
 - All eight screens are built (KC-031). Opening things and switching tabs by voice
-  work on the one phone tested (KC-057). The keypad has gaps
-  (KC-095).
+  work on the one phone tested (KC-057). The keypad
+  reaches everything after setup (KC-203).
 - The content is sample data and the outside services are stubs (KC-035,
   KC-034).
 - The owner has set the main rules for accounts, family access and nominees
@@ -96,7 +96,7 @@ What to **improve**, in order:
 | Now, for the project | Run checks automatically; replace the template README | `repo-structure` |
 | Now, to learn early | Start the check of privacy law and of the DigiLocker and Drive terms, because it could rule a source out | `technical-architecture` |
 | Now, on a phone | Try cancelling by voice with a real person | `technical-debt` |
-| Now, in the demo | Let the keypad reach every screen, filter and result; allow linking after setup, or drop the promise | `user-journeys`, `technical-debt` |
+| Now, in the demo | Allow linking after setup, or drop the promise | `user-journeys`, `technical-debt` |
 | First real step | Design people, sign-in, groups, keepers and nominees together, with a lock and encryption | `domain-discovery`, `technical-architecture` |
 | Next | A data layer, records with owners, each fact stored once, real dates; correcting details and contacts; a screen to enter the code | `data-model`, `feature-inventory` |
 | Then | Real location, calls and messages | `technical-architecture` |
@@ -113,15 +113,9 @@ document has moved.
 
 ## Questions
 
-**For the owner's read-through**
-
-1. Does "no deletion" also stop an owner? The stores require a way to delete an account
-   (KC-193). Suggested: no delete button for documents, but an owner can close
-   their account.
-
 **For someone qualified, before real documents**
 
-2. What do Indian privacy law and the DigiLocker and Drive terms require, including
+1. What do Indian privacy law and the DigiLocker and Drive terms require, including
    consent for children and dependent adults, and a nominee after a death?
 
 ## Recommendations
@@ -138,7 +132,7 @@ to judge.
 | 5 | If nothing said matches, do nothing. A second guess never counts as a yes. | Handoff and current behaviour (KC-157, KC-042) |
 | 6 | Every screen after setup can be used by voice, and by number. | Vision and handoff (KC-079, KC-003) |
 | 7 | Sample information is never shown as real in an emergency, and an old position shows its age. | Proposed |
-| 8 | Vault offers no way to delete a document. | Owner (KC-169); its exact reach is proposed (KC-183) |
+| 8 | No document in Vault can be deleted, but owners can close their own account. | Owner (KC-169, KC-197) |
 | 9 | Vault itself never stores or logs what a user says. | Current behaviour (KC-152); proposed as a law |
 
 ## Proposals, not confirmed by the owner
@@ -149,7 +143,6 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 - Add to law 3 that nobody sees an account unless its owner agrees (KC-173).
 - Groups by mutual agreement (KC-173), and a keeper for a person without a phone
   (KC-175).
-- Make the keypad reach everything (KC-136).
 - Test Hindi next (KC-111).
 
 ## Review

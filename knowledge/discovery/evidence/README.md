@@ -779,6 +779,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-013, EVD-001]
     investigation: feature-inventory
+    superseded_by: KC-203
   - id: KC-096
     statement: "Only the Aadhaar OTP, linking, calls and SMS have a service interface. Viewing, sharing and navigating do not, and the source interface can link and unlink but not fetch documents."
     status: fact
@@ -1067,6 +1068,7 @@ claims:
     confidence: 72
     evidence_ids: [EVD-015, EVD-001]
     investigation: feature-inventory
+    superseded_by: KC-199
   - id: KC-137
     statement: "Real calls and SOS are never connected while a sample address is shown. Without a position fix, the screen says that location is not available."
     status: inference
@@ -1428,6 +1430,7 @@ claims:
     confidence: 72
     evidence_ids: [EVD-020, EVD-019]
     investigation: hidden-business-rules
+    superseded_by: KC-197
   - id: KC-184
     statement: "Unlinking a source hides its documents in Vault, and the originals stay where they are. Only the account's owner may unlink, or the keeper of a profile, after a warning. A keeper's group is told."
     status: inference
@@ -1552,6 +1555,89 @@ claims:
     investigation: repo-structure
 ```
 
+## EVD-024
+
+```yaml
+id: EVD-024
+type: conversation
+source: "Owner's answers on 2026-12-23, after the documents settled what relatives see"
+received: 2026-12-23
+summary: "Deletion, who decides about the ABHA number and contacts, trying the app on the phone, and the keypad."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-197
+    statement: "No document in Vault has a delete button, for its owner either, but owners can close their own account."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-024, EVD-019]
+    investigation: hidden-business-rules
+    notes: "The owner said yes to this suggestion. What closing an account removes is still a proposal (KC-186)."
+  - id: KC-198
+    statement: "The owner asked their proxy to decide whether relatives see the ABHA number and the trusted contacts."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-024]
+    investigation: hidden-business-rules
+  - id: KC-199
+    statement: "The owner asked for the keypad gaps to be fixed, so that the keypad reaches every screen, filter and result."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-024, EVD-001]
+    investigation: feature-inventory
+```
+
+## EVD-025
+
+```yaml
+id: EVD-025
+type: other
+source: "Owner's proxy (an AI agent), round 4, 2026-12-23"
+received: 2026-12-23
+summary: "Two points the owner handed to the proxy (EVD-024). They are the proxy's decisions, not the owner's words."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-200
+    statement: "Relatives see only the last four digits of the ABHA number. Someone who needs all of it can open the ABHA health card, which is a document."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-025, EVD-024]
+    investigation: hidden-business-rules
+  - id: KC-201
+    statement: "Relatives see each trusted contact's name, relationship and a Call button. The phone number stays hidden until tapped."
+    status: inference
+    confidence: 68
+    evidence_ids: [EVD-025, EVD-024]
+    investigation: hidden-business-rules
+  - id: KC-202
+    statement: "In a relative's view, the lines to read to an operator follow the same rules and leave out the insurance policy number. The owner's own emergency screen and SOS message do not change."
+    status: inference
+    confidence: 65
+    evidence_ids: [EVD-025, EVD-024]
+    investigation: hidden-business-rules
+```
+
+## EVD-026
+
+```yaml
+id: EVD-026
+type: repository
+source: "VaultApp/ at commit 7f18a95, tried on the iOS simulator on 2026-12-23"
+received: 2026-12-23
+summary: "The keypad."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-203
+    statement: "On every screen after setup, the keypad now reaches every tab, the nearby filters and every search result. A key beside 0 turns the page: 10 and up when there are more than nine items, then tabs and filters by name."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-026, EVD-024]
+    investigation: feature-inventory
+    notes: "Tabs and filters still have no numbers, as the handoff requires."
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
@@ -1563,7 +1649,7 @@ claims:
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
 | `technical-architecture` | 14 | 78 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 46 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `hidden-business-rules` | 50 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 13 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 3 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
@@ -1571,27 +1657,25 @@ claims:
 
 **Held for the owner's read-through**
 
-1. How "no deletion" fits with the stores' rule that people can delete their account
-   (KC-169, KC-193).
-2. The steps proposed for groups, people without a phone and nominees
+1. The steps proposed for groups, people without a phone and nominees
    (KC-173, KC-175, KC-180).
-3. The rest of Business Vision, the Feature Inventory, expiry warnings
+2. The rest of Business Vision, the Feature Inventory, expiry warnings
    (KC-110), the measure of success (KC-127) and the name "vault
    manager" (KC-140).
 
 **Before real documents go in**
 
-4. A check of Indian privacy law and of the DigiLocker and Drive terms, by someone
+3. A check of Indian privacy law and of the DigiLocker and Drive terms, by someone
    qualified (KC-126). It should cover consent for children and dependent
    adults, closing an account, and a nominee who carries on after a death.
-5. API documents and partner access for DigiLocker, Drive and Parivahan. All are
+4. API documents and partner access for DigiLocker, Drive and Parivahan. All are
    stubs (KC-034).
-6. The missing lock and encryption (KC-046) and the fixed SOS address
+5. The missing lock and encryption (KC-046) and the fixed SOS address
    (KC-191).
 
 **Whenever possible**
 
-7. One short session with a senior user. There has been none (KC-061).
+6. One short session with a senior user. There has been none (KC-061).
 
 ## Entry check (`OV-000` section 4)
 

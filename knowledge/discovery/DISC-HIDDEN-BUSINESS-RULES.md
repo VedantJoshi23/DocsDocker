@@ -1,7 +1,7 @@
 ---
 id: DISC-HIDDEN-BUSINESS-RULES
 title: Vault — Hidden Business Rules
-version: 0.2.1
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -94,7 +94,8 @@ guess, so they are kept on purpose and not broken by accident.
 20. Family members can form a group (KC-164), and people without a phone are
     covered (KC-165).
 21. A nominee can add new documents (KC-168).
-22. "No deletion is acceptable" (KC-169).
+22. "No deletion is acceptable" (KC-169): no document has a delete button, but owners
+    can close their own account (KC-197).
 23. Nothing changes in Vault when an owner dies (KC-167).
 
 ## Interpretation
@@ -123,15 +124,15 @@ guess, so they are kept on purpose and not broken by accident.
 - Most of these rules lived only in code and conversation until now.
 - The handoff still states two rules the owner has replaced: that the panel closes
   after each command, and that calls and SOS run unless cancelled.
-- **"No deletion" cannot be absolute.** The app stores require a way to delete an
-  account from inside the app (KC-193).
+- **Closing an account has to be designed.** The app stores require a way to do it from
+  inside the app (KC-193), and what it removes is only a proposal
+  (KC-186).
 
 ## Questions
 
 | Question | Belongs to |
 | --- | --- |
 | Is 15 seconds right for seniors? | A session with a senior user |
-| Does "no deletion" cover the owner too, and how does it fit with closing an account? | This investigation (owner) |
 
 ## Recommendations
 
@@ -143,7 +144,7 @@ guess, so they are kept on purpose and not broken by accident.
 
 ## Proposals, not confirmed by the owner
 
-Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020).
+Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-025).
 
 - Sharing by voice or keypad needs a "yes" (KC-135).
 - Real calls and SOS are never connected while a sample address is shown
@@ -153,10 +154,14 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
   Drive folder, and may edit details and contacts (KC-179, KC-180). They may
   not unlink, share out, manage relatives, name a nominee or close the account
   (KC-181). The owner can see what they changed (KC-182).
-- **Deleting:** nobody can delete a document (KC-183). Unlinking a source only
-  hides its documents (KC-184). Clearing a relative's saved copies when access ends is
-  not deletion (KC-185). Only the owner can close their account, which never
-  touches the originals (KC-186).
+- **Unlinking** a source only hides its documents (KC-184). Clearing a relative's saved
+  copies when access ends is not deletion (KC-185).
+- **Closing an account** removes Vault's copies, never the originals. Only its owner can
+  do it (KC-186).
+- **ABHA number and trusted contacts:** the owner left these to the proxy
+  (KC-198). Relatives see the last four digits of the ABHA number
+  (KC-200), and contacts with the phone number hidden until tapped
+  (KC-201). The lines to read out follow the same rules (KC-202).
 - **Death:** no special rule. Links and an existing nominee continue
   (KC-187).
 

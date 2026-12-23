@@ -1,7 +1,7 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.4.1
+version: 0.4.2
 status: Draft
 owner: Architecture
 reviewers:
@@ -60,12 +60,13 @@ must never compromise on.
 **What it promises**
 
 - Every screen after setup is meant to work by voice or by typing a number. The
-  handoff calls this the core of the product (KC-003). Today the keypad alone
-  cannot reach some of them (KC-095).
+  handoff calls this the core of the product (KC-003). Both now reach every
+  screen after setup (KC-203).
 - Documents come from accounts the user connects, such as DigiLocker and Drive.
   Nothing is uploaded by hand (KC-063).
 - Vault only gathers documents. The accounts they come from handle what happens after
-  a death (KC-167), and "no deletion is acceptable" (KC-169).
+  a death (KC-167), and "no deletion is acceptable" (KC-169). Owners can
+  still close their own account (KC-197).
 - In an emergency, SOS sends the logged-in user's details (KC-064).
 - Security stays quiet: no padlock icons, with trust carried by showing who issued
   each document (KC-025).

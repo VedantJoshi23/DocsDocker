@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.3.1
+version: 0.4.0
 status: Draft
 owner: Architecture
 reviewers:
@@ -52,7 +52,7 @@ splash screen (KC-031). What each feature really does:
 | Feature | State | Evidence |
 | --- | --- | --- |
 | Open numbered items by voice or keypad, on every screen after setup | Works | KC-012, KC-057 |
-| Reach every screen, filter and result by keypad alone | Missing: My information, Nearby, its filters, and results after the ninth | KC-095 |
+| Reach every screen, filter and result by keypad alone | Works; tried on a simulator | KC-203 |
 | Open anything on screen by name, by voice | Works | KC-040, KC-057 |
 | Switch tabs by voice, with voice staying on across screens | Works | KC-051, KC-057 |
 | Read the choice back before acting | Works | KC-053 |
@@ -133,7 +133,6 @@ splash screen (KC-031). What each feature really does:
   KC-190), but it cannot find the user, call or send.
 - **Saving offline still claims success:** "Saved to this phone", though no file is
   saved (KC-190).
-- **The keypad is not yet "the guaranteed path"** the handoff calls it (KC-095).
 - **Setup makes a promise the app does not keep:** "you can add them later"
   (KC-083).
 - **Home shows invented facts:** the date, sync time, profiles and recent
@@ -144,14 +143,13 @@ splash screen (KC-031). What each feature really does:
 | Question | Belongs to |
 | --- | --- |
 | Does this inventory match how the owner sees the app? | This investigation (owner) |
-| How does the keypad reach tabs, filters and later results without numbering the tabs? | `user-journeys` |
 
 ## Recommendations
 
 - **Keep:** voice and number access as it is; the "yes" before calls and SOS; the
   service interfaces.
 - **Improve now, while it is a demo:** let people link sources after setup, or drop the
-  promise; close the keypad gaps.
+  promise.
 - **Improve next, in this order:** accounts and a lock, family groups and
   nominees, real location, calls and messages, then real documents from connected
   sources.
@@ -167,7 +165,6 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 - **Sharing:** a copy through the phone's share sheet, after consent, with a "yes"
   when started by voice or keypad (KC-124, KC-135).
 - **Sharing a relative's document:** not allowed (KC-172).
-- **Deleting:** no delete button for anyone (KC-183).
 - **Navigating:** stays inside Vault, using stored routes (KC-124).
 - **Paper documents:** scanned into Drive first (KC-132).
 - **Real calls and SOS:** never connected while a sample address is shown (KC-137).
@@ -181,6 +178,7 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 - **Revision 0.2.1:** added cancelling by voice, and moved real documents to last.
 - **Revision 0.3.0:** voice cancel and the demo labels are in the app, with the owner's
   yes (KC-170). Family groups and people without a phone added.
+- **Revision 0.4.0:** the keypad gaps are closed, as the owner asked (KC-199).
 
 ## Confidence Level
 
