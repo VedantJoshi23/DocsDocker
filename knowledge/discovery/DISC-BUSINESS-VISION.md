@@ -1,8 +1,8 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.1.0
-status: Draft
+version: 0.2.0
+status: Approved
 owner: Architecture
 reviewers:
   - Owner
@@ -50,8 +50,9 @@ must never compromise on.
   and senior citizens, who are first-class users (KC-002).
 - Family members each have their own account and can open each other's (KC-065),
   seeing every detail, including ID and insurance numbers (KC-076).
-- An owner can name a nominee who may manage their account. Everyone else in the
-  family can only view it (KC-075).
+- An owner can name a nominee who may manage their account, including while the
+  owner is alive, with the owner's approval (KC-075, KC-080). Everyone else in the
+  family can only view it.
 
 **What it promises**
 
@@ -88,7 +89,7 @@ What sets it apart is the combination: a family's papers and emergency details,
 usable by someone who finds ordinary apps difficult. Voice and number access is
 therefore the product, not an extra feature.
 
-**In one sentence, for the owner to confirm:** *Vault keeps an Indian family's
+**In one sentence, confirmed by the owner (KC-079):** *Vault keeps an Indian family's
 documents and emergency details in one place, where every member, including the
 oldest, can reach them by voice or by number.*
 
@@ -119,16 +120,14 @@ oldest, can reach them by voice or by number.*
   links or nominees (KC-023).
 - **Offline and voice pull against each other.** Without on-device recognition,
   speech may need the network (KC-049). The keypad covers this gap.
-- **No measure of success** and no business model are recorded.
+- **No measure of success** is recorded, and pricing is undecided (KC-082).
 
 ## Questions
 
 | Question | Belongs to |
 | --- | --- |
-| Is the one-sentence vision right? | This investigation (owner) |
-| Does a nominee only help while the owner is alive, or also take over after their death? In Indian banking and insurance the word usually means the second. | This investigation (owner) |
-| How will you know Vault is working: number of families, documents found quickly, something else? | This investigation (owner) |
-| Will Vault be free, paid, or something else? | This investigation (owner) |
+| How does a nominee take over after the owner's death, which KC-081 infers is intended? | `user-journeys` |
+| How will success be measured? Open; does not block Discovery. | This investigation (owner) |
 | Which languages should voice understand, and which first? | `feature-inventory` |
 | How do two people link accounts, and how does a link or a nominee's access end? | `user-journeys` |
 | What do Indian privacy law and the DigiLocker and Drive terms require before real documents are stored? | `technical-architecture` |
@@ -143,8 +142,14 @@ oldest, can reach them by voice or by number.*
 - **Remove:** the "3 profiles" line on the home screen until family accounts
   exist, because it promises something the app does not have.
 
+## Review
+
+- **Discussion:** the owner confirmed the vision on 2026-12-23 (KC-079).
+- **Revision 0.2.0:** added when a nominee can act, and moved or closed the
+  questions the owner answered.
+
 ## Confidence Level
 
-**Fact (95%) for what Vault is, who it is for and what it promises.**
-**Inference (75%) for the interpretation**, which joins those facts into problems
-and a one-sentence vision the owner has not yet confirmed.
+**Fact (95%) for what Vault is, who it is for, what it promises, and the vision.**
+**Inference (75%) for the three problems behind it**, which are a reading of those
+facts.

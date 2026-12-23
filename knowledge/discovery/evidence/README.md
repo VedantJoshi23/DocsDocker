@@ -629,27 +629,139 @@ claims:
     investigation: repo-structure
 ```
 
+## EVD-011
+
+```yaml
+id: EVD-011
+type: conversation
+source: "Owner's review of the Business Vision draft, 2026-12-23"
+received: 2026-12-23
+summary: "The owner confirmed the one-sentence vision, explained when a nominee can act, and left pricing open."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-079
+    statement: "The owner confirmed the vision: \"Vault keeps an Indian family's documents and emergency details in one place, where every member, including the oldest, can reach them by voice or by number.\""
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-011]
+    investigation: business-vision
+  - id: KC-080
+    statement: "A nominee can manage an account while its owner is alive, with the owner's approval."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-011, EVD-009]
+    investigation: hidden-business-rules
+  - id: KC-081
+    statement: "A nominee also takes over after the owner's death."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-011]
+    investigation: hidden-business-rules
+    notes: "The owner said \"even when the owner is alive\", which implies this but does not state it."
+  - id: KC-082
+    statement: "Whether Vault will be free or paid is not decided yet."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-011]
+    investigation: business-vision
+```
+
+## EVD-012
+
+```yaml
+id: EVD-012
+type: repository
+source: "VaultApp/ at commit bb6df8d (features read in code, 2026-12-23)"
+received: 2026-12-23
+summary: "A pass over every screen to see what each feature really does, for the feature-inventory investigation."
+pipeline: "repository"
+processed: true
+claims:
+  - id: KC-083
+    statement: "Sources can be linked only during setup. The setup screen says \"you can add them later\", but no later screen offers it."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: feature-inventory
+  - id: KC-084
+    statement: "Linking a source changes only its label. All 16 sample documents are shown whether or not anything is linked."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: feature-inventory
+  - id: KC-085
+    statement: "Search finds documents by title, issuer, number or category name, and every typed word must match."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: feature-inventory
+  - id: KC-086
+    statement: "Viewing, sharing and navigating only show a message. The document preview is a placeholder, and saving offline only updates the row's text."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: feature-inventory
+  - id: KC-087
+    statement: "The stubs report success for things that did not happen: \"Calling 100\", \"Location and details sent to 3 contacts\" and \"Saved to this phone\"."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: technical-debt
+    notes: "Expected in a demo; dangerous if anyone relies on it in an emergency."
+  - id: KC-088
+    statement: "The date, last-synced time, \"3 profiles\" and Recently opened list on home are fixed sample text."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: feature-inventory
+  - id: KC-089
+    statement: "The app has no reminders for expiring documents, though the sample shows two with 42 and 18 days left. An early design had a \"Needs attention\" list."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012, EVD-002, EVD-003]
+    investigation: feature-inventory
+  - id: KC-090
+    statement: "The Vault tab opens the Identity category. No screen lists all documents."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: feature-inventory
+  - id: KC-091
+    statement: "The map is a drawing with six stored places, and routes are stored text. The app does not use the phone's position."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: feature-inventory
+  - id: KC-092
+    statement: "There are no screens for signing in, family links, nominees or settings."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-012]
+    investigation: feature-inventory
+```
+
 ## Investigation coverage
 
 | Investigation | Claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
-| `business-vision` | 9 | 95 | Drafted in `DISC-BUSINESS-VISION`, waiting for review. |
-| `feature-inventory` | 6 | 75 | Ready to draft. |
+| `business-vision` | 11 | 95 | Approved: `DISC-BUSINESS-VISION`. |
+| `feature-inventory` | 15 | 75 | Drafted in `DISC-FEATURE-INVENTORY`, waiting for review. |
 | `user-journeys` | 9 | 70 | Family access and nominees are decided; how links and nominees start and end is not. |
 | `data-model` | 6 | 95 | Clear for one person. Accounts and family links are decided but not modelled. |
 | `domain-discovery` | 4 | 65 | Thin: the domain list (KC-039) is an inference. Checked for domain events: none exist (KC-038). |
 | `technical-architecture` | 8 | 90 | Ready to draft. Non-functional requirements known: offline and accessibility. None found for performance or security. |
-| `hidden-business-rules` | 17 | 75 | Ready to draft. |
-| `technical-debt` | 10 | 90 | Ready to draft. |
+| `hidden-business-rules` | 19 | 75 | Ready to draft. |
+| `technical-debt` | 11 | 90 | Ready to draft. |
 | `recommendations` | 0 | n/a | Gap on purpose: it sums up the other nine, so it comes last. |
 
 ## Open gaps, most blocking first
 
-1. **Nominees.** An owner can name one (KC-075), but it is not known
-   whether that also covers access after the owner's death, which is what
-   "nominee" usually means in Indian banking and insurance.
-   *Would close it:* the owner's answer.
+1. **Nominees after death.** A nominee helps while the owner is alive, with the
+   owner's approval (KC-080). Taking over after the owner's death seems
+   intended (KC-081), but how the app would learn of it is not known.
+   *Would close it:* a few sentences.
 2. **Family links.** Not known: how two people link accounts, and how a link or a
    nominee's access ends.
    *Would close it:* a few sentences or a sketch.
