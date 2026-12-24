@@ -92,7 +92,6 @@ which decisions are still open.
 
 - That a small daily sync is enough to stop the free server from pausing (KC-264).
   Supabase does not promise it.
-- That offline routes fit on the family's phones (KC-268). It has not been tried.
 - That sharing from DigiLocker and WhatsApp into Vault works well on the family's phones.
   Fetching from DigiLocker directly is for organisations only (KC-224).
 - That a family can manage DigiLocker for someone without a phone. Its code goes to the

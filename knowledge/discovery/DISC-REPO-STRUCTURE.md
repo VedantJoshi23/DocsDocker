@@ -1,13 +1,13 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.3.3
+version: 0.3.4
 status: Approved
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Discovery
 priority: Medium
@@ -43,6 +43,7 @@ people's real documents.
 | Folder | Holds |
 | --- | --- |
 | `VaultApp/` | The React Native app |
+| `phone-checks/` | A small test app for step 1 of `ADR-0002`. Not part of Vault (KC-285) |
 | `vault_handoff/` | The original design handoff |
 | `knowledge/` | This project's specifications and evidence |
 | `.oriveda-framework/` | Oriveda, as a git submodule |

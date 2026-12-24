@@ -1996,6 +1996,7 @@ claims:
     evidence_ids: [EVD-037]
     investigation: technical-architecture
     notes: "From developer write-ups. It must be tried on a real phone."
+    superseded_by: KC-284
   - id: KC-235
     statement: "Android can open Google Maps on a search such as \"hospitals\" near the user, free and without an account key."
     status: fact
@@ -2361,17 +2362,78 @@ claims:
     investigation: feature-inventory
 ```
 
+## EVD-042
+
+```yaml
+id: EVD-042
+type: repository
+source: "phone-checks/, a small test app, run on 2026-12-24 on an Android 17 emulator with made-up documents"
+received: 2026-12-24
+summary: "Step 1 of ADR-0002: what a phone lets Vault do."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-284
+    statement: "An app installed from a file is refused the SMS permission until the user opens App info, the three-dot menu and \"Allow restricted settings\", once per phone. After that Android asks as usual, and the app can send an SMS and learn whether it went."
+    status: fact
+    confidence: 92
+    evidence_ids: [EVD-042, EVD-037]
+    investigation: technical-architecture
+    notes: "Sent inside the emulator only. Not tried with a real SIM, and phone makers may word the menu differently."
+  - id: KC-285
+    statement: "A PDF or picture can be shared into an app of ours through Android's share menu. Tried from the Files app."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-042]
+    investigation: technical-architecture
+    notes: "Not tried from DigiLocker or WhatsApp, which are not on the emulator."
+  - id: KC-286
+    statement: "With flight mode on, the phone read a text PDF, a scanned PDF, a clear photo and a tilted photo of made-up documents, and found the right kind, number and expiry date in each. Gujarati text came out as nonsense."
+    status: fact
+    confidence: 92
+    evidence_ids: [EVD-042]
+    investigation: feature-inventory
+    notes: "The first try missed the numbers and the tilted photo's date; both were fixed. Real documents are messier and have not been tried."
+  - id: KC-287
+    statement: "Some PDFs are locked with a password. Vault can open one if the user types the password."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-042]
+    investigation: feature-inventory
+    notes: "Tried with a made-up locked PDF."
+  - id: KC-288
+    statement: "With flight mode on, the phone worked out a 9.6 km route across Ahmedabad with 25 written steps in about 0.1 seconds, the same route as on a computer."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-042]
+    investigation: technical-architecture
+    notes: "The quality of the directions has not been checked on the road."
+  - id: KC-289
+    statement: "Route data for Ahmedabad and Gandhinagar takes 34 MB, or 12 MB to download. For the whole western zone of India it takes 670 MB, or 256 MB to download. The map picture is extra and has not been measured."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-042]
+    investigation: technical-architecture
+  - id: KC-290
+    statement: "ML Kit does not send pictures or their text to Google, but it does send usage statistics. The test app has no internet permission, so it sends nothing; the real app will need internet, so this has to be switched off or told to the user."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-042]
+    investigation: technical-architecture
+    notes: "From Google's ML Kit terms."
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 39 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 41 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 42 | 75 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 46 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 53 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 16 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |

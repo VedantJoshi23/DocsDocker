@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.0.0
+version: 1.0.1
 status: Approved
 owner: Architecture
 reviewers:
@@ -46,7 +46,7 @@ of those are closed to a private person, and each has a free way round.
 | Linking DigiLocker | Registered organisations only, no keeping of documents, yearly audit (KC-224) | In DigiLocker, press Share and choose Vault (KC-225) |
 | Linking Drive and Parivahan | Google's review; Parivahan comes through DigiLocker | Share or pick the file (KC-241) |
 | Aadhaar OTP | Appointed organisations only (KC-226) | A Supabase sign-in and the phone's own lock (KC-278) |
-| SOS by SMS | Needs a permission switched on once per phone (KC-234) | Vault sends it from the phone's own SIM (KC-251) |
+| SOS by SMS | Needs a permission switched on once per phone (KC-284) | Vault sends it from the phone's own SIM (KC-251) |
 | Calling 100, 108 or 112 | Android does not let an app place the call (KC-233) | The dialler opens with the number filled in |
 | Offline map and routes | No free service does it whole | OpenStreetMap, saved on the phone, with a route planner that runs on it (KC-268) |
 
@@ -108,6 +108,15 @@ and 112 stay the main buttons.
 | 6 | Family sharing, profiles for people without a phone, then a nominee | A relative sees the owner's documents, but not their ID numbers |
 | 7 | Offline map and navigation | A route to a hospital works in flight mode |
 
+**Step 1 results, 2026-12-24,** on an emulator with made-up documents:
+
+| Check | Result |
+| --- | --- |
+| Share a file in | Works from the Files app (KC-285). DigiLocker and WhatsApp still have to be tried on a real phone |
+| Read the details | Works for PDFs and pictures (KC-286). Locked PDFs need their password (KC-287) |
+| Offline route | Works in flight mode (KC-288). The two cities need 34 MB (KC-289) |
+| Send an SMS | Works after "Allow restricted settings" is switched on (KC-284). A real SIM still has to be tried |
+
 **Left for later:** scanning inside Vault, reading QR codes, several groups, stand-ins for
 keepers, a printed emergency card, iPhone.
 
@@ -125,6 +134,8 @@ keepers, a printed emergency card, iPhone.
   phone plan's SMS charges; and keeping the signing key and recovery words safe.
 - Signing keys, family details, Supabase's secret keys and real documents never go into the
   public repository (KC-256).
+
+- ML Kit's usage statistics have to be switched off, or told to the user (KC-290).
 
 ## Revisit Criteria
 
