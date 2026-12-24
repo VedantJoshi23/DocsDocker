@@ -2813,6 +2813,61 @@ claims:
     confidence: 95
     evidence_ids: [EVD-050]
     investigation: repo-structure
+    superseded_by: KC-336
+```
+
+## EVD-051
+
+```yaml
+id: EVD-051
+type: conversation
+source: "The owner's message after trying the app again, 2026-12-24"
+received: 2026-12-24
+summary: "What works for the owner, and one fault."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-333
+    statement: "The owner says that everything works for them, except that the Nearby page shows no map."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-051]
+    investigation: feature-inventory
+    notes: "They did not list what they tried. An SOS message that arrived, and records shared between two phones, are not named."
+```
+
+## EVD-052
+
+```yaml
+id: EVD-052
+type: code
+source: "VaultApp at commit c3f53b0: the map's style, the map engine's version, and the checks run on a Motorola phone with Android 15, 2026-12-24"
+received: 2026-12-24
+summary: "The cause of the missing map."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-334
+    statement: "The map was missing because version 13.6.1 of the map engine cannot read a part of a file kept inside the app. Vault now sets version 13.8.1 itself, which is newer than the one the map library asks for."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-052]
+    investigation: technical-debt
+    notes: "The engine's list of changes names the fault as fixed in 13.7.1. Remove the setting once the map library asks for 13.7.1 or newer."
+  - id: KC-335
+    statement: "The map's style also filled the middle lines of rivers and canals, which showed water over dry parts of the city. It now fills only areas."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-052]
+    investigation: technical-debt
+    notes: "Hidden until the map could be drawn."
+  - id: KC-336
+    statement: "The app has 115 TypeScript source files, 292 automated tests, 26 Android unit tests and 14 checks for a real phone. All passed on 2026-12-24. The new check draws the map without a screen."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-052]
+    investigation: repo-structure
+    notes: "The map on the page itself has to be looked at by a person."
 ```
 
 ## Investigation coverage
@@ -2821,13 +2876,13 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 47 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 48 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
 | `technical-architecture` | 64 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 59 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
-| `technical-debt` | 18 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
+| `technical-debt` | 20 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps

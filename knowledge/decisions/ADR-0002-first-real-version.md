@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.1.4
+version: 1.1.5
 status: Approved
 owner: Architecture
 reviewers:
@@ -130,7 +130,8 @@ and 112 stay the main buttons.
   (KC-300). Real documents wait for the backup in step 4.
 
 **Steps 3 to 7, state on 2026-12-24** *(detail)*. The owner has
-started to try the screens on their phone (KC-322).
+tried the screens on their phone. They work, except for a missing map (KC-333), which is
+fixed (KC-334).
 
 | Step | Built, and what was shown | Still open |
 | --- | --- | --- |

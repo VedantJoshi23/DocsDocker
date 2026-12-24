@@ -46,6 +46,6 @@ npx jest
 cd android && ./gradlew :app:testReleaseUnitTest
 ```
 
-[storage-check](storage-check/README.md) checks encryption, documents, backup, reminders, position
-and routes on a real phone. The fingerprint, calls, messages, voice and the look of the screens
+[storage-check](storage-check/README.md) checks encryption, documents, backup, reminders, position,
+routes and the map on a real phone. The fingerprint, calls, messages, voice and the look of the screens
 need a person.
