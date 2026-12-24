@@ -10,6 +10,15 @@ import { SectionEyebrow } from '../../components/SectionEyebrow';
 import { SpecRow } from '../../components/SpecRow';
 import { Txt } from '../../components/Txt';
 import files, { type Page } from '../../native/NativeVaultFiles';
+import { useFamily } from '../../family/family';
+import type { Relative } from '../../family/relatives';
+import {
+  firstName,
+  mayChange,
+  useShown,
+  type FamilyVault,
+} from '../../family/shown';
+import { useSync } from '../../sync/sync';
 import { useScreenTargets, type Target } from '../../number-access';
 import { body, colors, space } from '../../theme';
 import { setReplaces } from '../arrival';
@@ -48,9 +57,29 @@ async function share(doc: VaultDocument) {
 
 type Action = Target & { tile: string };
 
+/** Who added the newest file, seen from the person holding the phone. */
+function addedBy(
+  helper: string | null,
+  vault: FamilyVault | null,
+  me: string | null,
+  relatives: Relative[],
+) {
+  if (helper === null) {
+    return vault ? `By ${firstName(vault.name)}` : 'By you';
+  }
+  if (helper === me) {
+    return 'By you';
+  }
+  const name = relatives.find(r => r.account === helper)?.name;
+  return !vault && name ? `By ${firstName(name)}` : 'By a nominee';
+}
+
 function Shown({ doc }: { doc: VaultDocument }) {
   const message = useMessage(s => s.message);
   const name = usePeople(s => nameOf(s.people, doc.personId));
+  const vault = useShown(s => s.vault);
+  const relatives = useFamily(s => s.relatives);
+  const me = useSync(s => s.account);
   const [page, setPage] = useState<Page | null>(null);
   const [failed, setFailed] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -79,8 +108,8 @@ function Shown({ doc }: { doc: VaultDocument }) {
     };
   }, [id, fileAddedAt]);
 
-  const actions = useMemo(
-    (): Action[] => [
+  const actions = useMemo(() => {
+    const all: Action[] = [
       {
         id: 'view',
         tile: 'VIEW',
@@ -123,9 +152,15 @@ function Shown({ doc }: { doc: VaultDocument }) {
             () => say('That did not work. Nothing was changed.'),
           ),
       },
-    ],
-    [id, archived],
-  );
+    ];
+    // Somebody else's documents stay in the family, and only a nominee may
+    // change them.
+    return all.filter(
+      action =>
+        action.id === 'view' ||
+        (action.id === 'share' ? vault === null : mayChange(vault)),
+    );
+  }, [id, archived, vault]);
   const answers = useMemo(
     (): Target[] => [
       {
@@ -149,7 +184,7 @@ function Shown({ doc }: { doc: VaultDocument }) {
   const numberOf = useScreenTargets(sharing ? answers : actions);
 
   const added = [
-    'By you',
+    addedBy(doc.helper, vault, me, relatives),
     doc.cameFrom && `from ${doc.cameFrom}`,
     momentInWords(fileAddedAt),
   ]
@@ -160,7 +195,7 @@ function Shown({ doc }: { doc: VaultDocument }) {
     ['Kept under', categoryName(doc.category)],
     ['Number', doc.number ?? 'None'],
     ['Expiry', doc.expiry ? expiryInWords(doc.expiry) : 'No expiry date'],
-    ...(doc.expiry && !archived && daysUntil(doc.expiry) >= 0
+    ...(vault === null && doc.expiry && !archived && daysUntil(doc.expiry) >= 0
       ? [
           [
             'Reminders',
@@ -224,19 +259,21 @@ function Shown({ doc }: { doc: VaultDocument }) {
 
       {!sharing && (
         <View style={[styles.block, styles.actions]}>
-          {[actions.slice(0, 3), actions.slice(3)].map(row => (
-            <View key={row[0].id} style={styles.row}>
-              {row.map(({ id: action, tile, label, run }) => (
-                <ActionTile
-                  key={action}
-                  label={tile}
-                  accessibilityLabel={label}
-                  n={numberOf(action)}
-                  onPress={run}
-                />
-              ))}
-            </View>
-          ))}
+          {[actions.slice(0, 3), actions.slice(3)]
+            .filter(row => row.length > 0)
+            .map(row => (
+              <View key={row[0].id} style={styles.row}>
+                {row.map(({ id: action, tile, label, run }) => (
+                  <ActionTile
+                    key={action}
+                    label={tile}
+                    accessibilityLabel={label}
+                    n={numberOf(action)}
+                    onPress={run}
+                  />
+                ))}
+              </View>
+            ))}
         </View>
       )}
 

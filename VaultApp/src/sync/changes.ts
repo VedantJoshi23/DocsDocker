@@ -1,10 +1,13 @@
 import type { Scalar } from '@op-engineering/op-sqlite';
+import native from '../native/NativeVaultSync';
 import type { Storage } from '../storage/storage';
-import { keyOfFile, lock, unlock, type Keys } from './lockbox';
+import { digest, keyOfFile, lock, unlock, type Keys } from './lockbox';
 import type { SentChange, StoredChange } from './server';
 
 /** Raised when what is sent changes so much that older apps cannot read it. */
-const FORMAT = 1;
+const FORMAT = 2;
+/** From before family sharing, and still written until the person shares. */
+const UNSIGNED = 1;
 
 type Row = Record<string, string | number | null>;
 
@@ -18,14 +21,21 @@ export interface Change {
   data: Row;
 }
 
-/** All columns but `id`, and those that relatives must never see. */
-const tables: Record<string, { columns: string[]; own: string[] }> = {
+/**
+ * All columns but `id`, those that relatives must never see, and whether a
+ * nominee may change it.
+ */
+const tables: Record<
+  string,
+  { columns: string[]; own: string[]; helper?: boolean }
+> = {
   person: {
     columns:
       'is_owner name born blood allergies illnesses medicines abha home way_there added_at changed_at archived_at'.split(
         ' ',
       ),
     own: ['abha'],
+    helper: true,
   },
   place: {
     columns:
@@ -40,22 +50,34 @@ const tables: Record<string, { columns: string[]; own: string[] }> = {
         ' ',
       ),
     own: [],
+    helper: true,
   },
   contact: {
     columns:
       'person_id name relation phone added_at changed_at removed_at'.split(' '),
     own: [],
+    helper: true,
   },
   note: {
     columns:
       'person_id section label value added_at changed_at removed_at'.split(' '),
     own: ['section', 'label', 'value'],
+    helper: true,
   },
   file: {
     columns: 'document_id added_at came_from name type password size'.split(
       ' ',
     ),
     own: [],
+    helper: true,
+  },
+  // Relatives learn from it whose signature counts, but not who else is there.
+  relative: {
+    columns:
+      'account name sign_key box_key invite nominee added_at changed_at ended_at'.split(
+        ' ',
+      ),
+    own: ['name', 'box_key', 'invite'],
   },
 };
 
@@ -65,51 +87,80 @@ export class NewerApp extends Error {}
 const label = (account: string, id: string, part: 'body' | 'own') =>
   `${account} ${id} ${part}`;
 
+/** The second part is in it by way of its digest, which is in the first part. */
+const signedText = (account: string, id: string, body: string) =>
+  `vault change 1 ${account} ${id} ${body}`;
+
+/** `signer` is null as long as the person shares with nobody. */
 export function wrap(
   { id, tbl, row, rev, at, data }: Change,
   keys: Keys,
   account: string,
+  signer: string | null = null,
 ): SentChange {
   const { own } = tables[tbl];
   const open = Object.entries(data).filter(([name]) => !own.includes(name));
   const hidden = Object.entries(data).filter(([name]) => own.includes(name));
-  const body = {
-    v: FORMAT,
-    tbl,
-    row,
-    rev,
-    at,
-    data: Object.fromEntries(open),
-    ...(tbl === 'file' ? { key: keyOfFile(keys, row) } : {}),
-  };
-  return {
-    id,
-    body: lock(body, keys.shared, label(account, id, 'body')),
-    secret:
-      hidden.length > 0
-        ? lock(Object.fromEntries(hidden), keys.own, label(account, id, 'own'))
-        : null,
-  };
-}
-
-const ID = /^[0-9a-f]{32}$/;
-
-export function unwrap(
-  { id, body, secret }: StoredChange,
-  keys: Keys,
-  account: string,
-): Change {
-  const found = unlock<Omit<Change, 'id'> & { v: number }>(
-    body,
+  const secret =
+    hidden.length > 0
+      ? lock(Object.fromEntries(hidden), keys.own, label(account, id, 'own'))
+      : null;
+  const body = lock(
+    {
+      v: signer ? FORMAT : UNSIGNED,
+      tbl,
+      row,
+      rev,
+      at,
+      data: Object.fromEntries(open),
+      ...(tbl === 'file' ? { key: keyOfFile(keys, row) } : {}),
+      ...(signer && secret ? { own: digest(secret) } : {}),
+      // All that relatives see of it.
+      ...(signer && data.abha ? { abha: String(data.abha).slice(-4) } : {}),
+    },
     keys.shared,
     label(account, id, 'body'),
   );
+  return {
+    id,
+    body,
+    secret,
+    ...(signer
+      ? { sig: native!.sign(signer, signedText(account, id, body)) }
+      : {}),
+  };
+}
+
+export const isSignedBy = (
+  key: string,
+  { id, body, sig }: StoredChange,
+  account: string,
+) => !!sig && native!.isSigned(key, signedText(account, id, body), sig);
+
+const ID = /^[0-9a-f]{32}$/;
+
+/** Without the second key, what only the person may see is simply missing. */
+export function unwrap(
+  { id, body, secret, sig }: StoredChange,
+  keys: Keys,
+  account: string,
+): Change {
+  const found = unlock<
+    Omit<Change, 'id'> & { v: number; own?: string; abha?: string }
+  >(body, keys.shared, label(account, id, 'body'));
   if (found.v > FORMAT) {
     throw new NewerApp();
   }
   const { tbl, row, rev, at } = found;
   if (!(tbl in tables) || !ID.test(row) || !Number.isInteger(rev)) {
     throw new Error('Not a change');
+  }
+  if (keys.own === '') {
+    const abha = found.abha ?? null;
+    return { id, tbl, row, rev, at, data: { ...found.data, abha } };
+  }
+  if (sig && found.own !== (secret ? digest(secret) : undefined)) {
+    throw new Error('Another second part');
   }
   const hidden = secret
     ? unlock<Row>(secret, keys.own, label(account, id, 'own'))
@@ -149,6 +200,9 @@ function put({ id, tbl, row, rev, at, data }: Change): Command[] {
       mark,
     ];
   }
+  if (tbl === 'note' && data.section == null) {
+    return [mark]; // Not for relatives. See unwrap.
+  }
   const { columns } = tables[tbl];
   return [
     [
@@ -163,6 +217,9 @@ function put({ id, tbl, row, rev, at, data }: Change): Command[] {
         ...[tbl, row, rev, at, id, tbl, row],
       ],
     ],
+    ...(tbl === 'relative' && data.ended_at != null
+      ? [['UPDATE relative SET ended_there = 1 WHERE id = ?', [row]] as Command]
+      : []),
     mark,
   ];
 }
@@ -214,11 +271,39 @@ async function putOwner(
   ];
 }
 
+/** What a nominee may do. Null if this goes further than that. */
+export async function asHelper(
+  storage: Storage,
+  change: Change,
+): Promise<Change | null> {
+  if (!tables[change.tbl].helper) {
+    return null;
+  }
+  if (change.tbl !== 'person') {
+    return change;
+  }
+  // Their details, but not who is there and whose vault it is.
+  const { rows } = await storage.execute(
+    'SELECT is_owner, archived_at FROM person WHERE id = ?',
+    [change.row],
+  );
+  return rows.length === 0
+    ? null
+    : { ...change, data: { ...change.data, ...(rows[0] as Row) } };
+}
+
+interface Arrived {
+  seq: number;
+  signed?: boolean;
+  /** The nominee who made it, if it was not the person. */
+  helper?: string | null;
+}
+
 /** Takes in one change, together with how far the server has been read. */
 export async function apply(
   storage: Storage,
   change: Change | null,
-  seq: number,
+  { seq, signed = false, helper = null }: Arrived,
   joining: boolean,
 ) {
   const commands =
@@ -229,7 +314,18 @@ export async function apply(
       : quietly(put(change));
   await storage.executeBatch([
     ...commands,
+    ...(change && helper
+      ? [
+          [
+            'INSERT OR IGNORE INTO helped VALUES (?, ?, ?, ?, ?)',
+            [change.id, change.tbl, change.row, change.at, helper],
+          ] as Command,
+        ]
+      : []),
     ['UPDATE sync SET seen = ? WHERE seen < ?', [seq, seq]],
+    ...(signed
+      ? [['UPDATE sync SET signing = 1, signed_seen = 1', []] as Command]
+      : []),
   ]);
 }
 
@@ -300,6 +396,62 @@ export async function startNoting(
     ...['contact', 'note'].map(touch),
   ]);
 }
+
+const fileData = `json_object(${tables.file.columns
+  .map(c => `'${c}', ${c}`)
+  .join(', ')})`;
+
+/** Lines up rows again that the server has already, to have them signed. */
+function again(where: string, values: Scalar[] = []): Command[] {
+  const touch = (tbl: string): Command => [
+    `UPDATE ${tbl} SET id = id WHERE ${where}`,
+    values,
+  ];
+  // A stored file cannot be touched, and one may still be on its way here.
+  const here = `(SELECT id, added_at, ${fileData} AS data FROM file
+     UNION ALL SELECT id, json_extract(data, '$.added_at'), data
+     FROM waiting_file)`;
+  return [
+    ...['person', 'place', 'document'].map(touch),
+    [
+      `INSERT INTO sync_row
+       SELECT 'file', id, 1, added_at, lower(hex(randomblob(16)))
+       FROM ${here} WHERE ${where}
+       ON CONFLICT (tbl, id) DO UPDATE
+       SET rev = rev + 1, change = excluded.change`,
+      values,
+    ],
+    [
+      `INSERT INTO outbox (change, tbl, id, rev, at, data)
+       SELECT r.change, 'file', r.id, r.rev, r.at, h.data
+       FROM ${here} h JOIN sync_row r ON r.tbl = 'file' AND r.id = h.id
+       WHERE ${where.replace(/\bid\b/g, 'h.id')}`,
+      values,
+    ],
+    ...['contact', 'note', 'relative'].map(touch),
+  ];
+}
+
+/**
+ * Relatives believe only what is signed. So before the first of them comes in,
+ * everything is sent once more, with a signature.
+ */
+export async function signEverything(storage: Storage) {
+  await storage.executeBatch([
+    ['UPDATE sync SET signing = 1', []],
+    // The newest state of each row is lined up below. Files have to stay: they
+    // may not have been sent at all.
+    ["DELETE FROM outbox WHERE tbl <> 'file'", []],
+    ...again('1'),
+  ]);
+}
+
+/** Another phone sent this unsigned, just before it knew better. */
+export const signAgain = (storage: Storage, row: string) =>
+  storage.executeBatch(again('id = ?', [row]));
+
+export const startSigning = (storage: Storage) =>
+  storage.execute('UPDATE sync SET signing = 1');
 
 export async function nextToSend(
   storage: Storage,

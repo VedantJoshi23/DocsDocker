@@ -108,6 +108,10 @@ jest.mock('@op-engineering/op-sqlite', () => {
         close: () => {
           closed = true;
         },
+        delete: () => {
+          closed = true;
+          files.delete(name);
+        },
       };
     }),
   };

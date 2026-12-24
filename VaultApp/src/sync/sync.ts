@@ -1,9 +1,17 @@
 import { AppState } from 'react-native';
 import { create } from 'zustand';
-import { openedStorage, useLock } from '../lock/lockStore';
+import { loadFamily } from '../family/family';
+import { firstName } from '../family/shown';
+import {
+  dropBeside,
+  openBeside,
+  openedStorage,
+  useLock,
+} from '../lock/lockStore';
 import type { Storage } from '../storage/storage';
 import { loadBackup, useBackup } from '../vault/backup';
 import { loadDocuments } from '../vault/documents';
+import { say } from '../vault/message';
 import { loadPeople } from '../vault/people';
 import { loadPlaces } from '../vault/places';
 import { NewerApp } from './changes';
@@ -39,6 +47,7 @@ interface SyncState {
    */
   stage: 'off' | 'write' | 'words' | 'on';
   email: string | null;
+  account: string | null;
   signedIn: boolean;
   busy: boolean;
   at: string | null;
@@ -47,12 +56,15 @@ interface SyncState {
   problem: Problem | null;
   /** Entries on the server that could not be read. */
   unreadable: number;
+  /** Whether the server can do family sharing. Null until it was asked. */
+  family: boolean | null;
 }
 
 const nothing: SyncState = {
   loaded: false,
   stage: 'off',
   email: null,
+  account: null,
   signedIn: false,
   busy: false,
   at: null,
@@ -60,6 +72,7 @@ const nothing: SyncState = {
   toFetch: 0,
   problem: null,
   unreadable: 0,
+  family: null,
 };
 
 export const useSync = create<SyncState>(() => nothing);
@@ -76,6 +89,7 @@ async function look(storage: Storage) {
       ? {
           stage: 'on',
           email: account.email,
+          account: account.id,
           signedIn: account.session !== null,
           at: account.syncedAt,
         }
@@ -92,6 +106,8 @@ const problemOf = (error: unknown): Problem =>
     ? 'newerApp'
     : 'other';
 
+const shelf = { open: openBeside, drop: dropBeside };
+
 let running: Promise<void> | null = null;
 
 async function run() {
@@ -103,9 +119,15 @@ async function run() {
   // Also after a failure: part of it may have arrived.
   let changed = true;
   try {
-    const outcome = await exchange(storage);
-    const { unreadable } = outcome;
+    const outcome = await exchange(storage, shelf);
+    const { unreadable, family, gone } = outcome;
     changed = outcome.changed;
+    if (stillOpen()) {
+      useSync.setState({ family });
+      gone.forEach(name =>
+        say(`${firstName(name)} does not share their vault with you any more`),
+      );
+    }
     if (unreadable > 0 && stillOpen()) {
       useSync.setState(s => ({ unreadable: s.unreadable + unreadable }));
     }
@@ -114,6 +136,8 @@ async function run() {
   }
   if (stillOpen()) {
     if (changed) {
+      // First, as the vault on the screen may be gone.
+      await loadFamily();
       await Promise.all([loadDocuments(), loadPeople(), loadPlaces()]);
     }
     await look(storage);

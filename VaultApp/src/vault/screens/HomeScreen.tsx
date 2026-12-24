@@ -10,6 +10,8 @@ import { Screen } from '../../components/Screen';
 import { SearchField } from '../../components/SearchField';
 import { SectionEyebrow } from '../../components/SectionEyebrow';
 import { Txt } from '../../components/Txt';
+import { showMine, showVault, useFamily } from '../../family/family';
+import { firstName, mayChange, useShown } from '../../family/shown';
 import { closeVault } from '../../lock/lockStore';
 import {
   useScreenTargets,
@@ -69,6 +71,22 @@ const syncTarget: Target = {
   run: () => open({ name: 'Sync' }),
 };
 
+const familyTarget: Target = {
+  id: 'family',
+  label: 'My family',
+  kicker: 'OPENING',
+  run: () => open({ name: 'Family' }),
+};
+
+const mineTarget: Target = {
+  id: 'mine',
+  label: 'Back to my vault',
+  kicker: 'OPENING',
+  run: () => {
+    showMine();
+  },
+};
+
 const personTarget: Target = {
   id: 'person',
   label: 'Fill in my emergency details',
@@ -91,7 +109,11 @@ export function HomeScreen() {
   const message = useMessage(s => s.message);
   const { people, contacts, notes } = usePeople();
   const owner = people?.find(p => p.owner);
-  const detailsMissing = people !== null && !owner;
+  /** Whose vault this is, if it is not the own one. */
+  const vault = useShown(s => s.vault);
+  const { vaults, relatives } = useFamily();
+  const mayAdd = mayChange(vault);
+  const detailsMissing = vault === null && people !== null && !owner;
   const [search, setSearch] = useState('');
   const query = search.trim();
 
@@ -121,20 +143,39 @@ export function HomeScreen() {
     [kept, query, people],
   );
 
+  const vaultTargets = useMemo(
+    () =>
+      vaults.map(
+        (other): Target => ({
+          id: `vault:${other.account}`,
+          label: `The vault of ${other.name}`,
+          kicker: 'OPENING',
+          run: () => {
+            showVault(other);
+          },
+        }),
+      ),
+    [vaults],
+  );
   const targets = useMemo(
     () =>
       query
         ? results.map(documentTarget)
         : [
             ...soon.map(documentTarget),
-            addTarget,
+            ...(mayAdd ? [addTarget] : []),
             ...(detailsMissing ? [personTarget] : []),
             ...categoryTargets,
             ...recent.map(documentTarget),
-            backupTarget,
-            ...(hasServer ? [syncTarget] : []),
+            ...(vault
+              ? [mineTarget]
+              : [
+                  ...(hasServer ? [...vaultTargets, familyTarget] : []),
+                  backupTarget,
+                  ...(hasServer ? [syncTarget] : []),
+                ]),
           ],
-    [query, results, soon, recent, detailsMissing],
+    [query, results, soon, recent, detailsMissing, mayAdd, vault, vaultTargets],
   );
   // Any document can be opened by saying its name, whether it is shown or not.
   const commands = useMemo(
@@ -179,11 +220,15 @@ export function HomeScreen() {
         'hardwareBackPress',
         () => {
           setSearch('');
+          if (search === '' && vault) {
+            showMine();
+            return true;
+          }
           return search !== '';
         },
       );
       return () => subscription.remove();
-    }, [search]),
+    }, [search, vault]),
   );
 
   if (all === null) {
@@ -208,10 +253,21 @@ export function HomeScreen() {
       <View style={[styles.header, { paddingTop: top + 18 }]}>
         <Txt style={styles.date}>{dayInWords(today()).toUpperCase()}</Txt>
         <Txt accessibilityRole="header" style={styles.title}>
-          {owner ? `Namaste, ${owner.name.split(' ')[0]}` : 'Your vault'}
+          {vault
+            ? `${firstName(vault.name)}’s vault`
+            : owner
+            ? `Namaste, ${firstName(owner.name)}`
+            : 'Your vault'}
         </Txt>
         <Txt accessibilityLiveRegion="polite" style={styles.meta}>
-          {message ?? `${count} · kept on this phone, encrypted`}
+          {message ??
+            `${count} · ${
+              vault === null
+                ? 'kept on this phone, encrypted'
+                : vault.nominee
+                ? 'you are the nominee'
+                : 'you can look, not change'
+            }`}
         </Txt>
       </View>
 
@@ -239,14 +295,16 @@ export function HomeScreen() {
               {list(soon)}
             </View>
           )}
-          <View style={styles.block}>
-            <PrimaryAction
-              label="ADD A DOCUMENT"
-              n={numberOf(addTarget.id)}
-              size={18}
-              onPress={addTarget.run}
-            />
-          </View>
+          {mayAdd && (
+            <View style={styles.block}>
+              <PrimaryAction
+                label="ADD A DOCUMENT"
+                n={numberOf(addTarget.id)}
+                size={18}
+                onPress={addTarget.run}
+              />
+            </View>
+          )}
           {detailsMissing && (
             <View style={styles.block}>
               <ListRowTile
@@ -285,35 +343,79 @@ export function HomeScreen() {
               {list(recent)}
             </View>
           )}
-          <View style={styles.block}>
-            <ListRowTile
-              n={numberOf(backupTarget.id)}
-              title="Backup"
-              titleSize={17}
-              meta={backupLine}
-              centered
-              onPress={backupTarget.run}
-            />
-          </View>
-          {hasServer && (
-            <View style={styles.block}>
-              <ListRowTile
-                n={numberOf(syncTarget.id)}
-                title={syncTarget.label}
-                titleSize={17}
-                meta={syncLine(sync)}
-                centered
-                onPress={syncTarget.run}
+          {vault ? (
+            <View style={[styles.block, styles.close]}>
+              <Button
+                label="BACK TO MY VAULT"
+                n={numberOf(mineTarget.id)}
+                variant="secondary"
+                size={17}
+                onPress={mineTarget.run}
               />
             </View>
+          ) : (
+            <>
+              {hasServer && (
+                <View style={styles.block}>
+                  <SectionEyebrow>Family</SectionEyebrow>
+                  {vaults.map(({ account, name, nominee }, i) => (
+                    <ListRowTile
+                      key={account}
+                      n={numberOf(`vault:${account}`)}
+                      title={`${name}’s vault`}
+                      titleSize={17}
+                      meta={nominee ? 'You are the nominee' : 'You can look'}
+                      centered
+                      onPress={vaultTargets[i].run}
+                    />
+                  ))}
+                  <ListRowTile
+                    n={numberOf(familyTarget.id)}
+                    title={familyTarget.label}
+                    titleSize={17}
+                    meta={
+                      relatives.length === 0
+                        ? 'Let a relative see your vault, or see theirs'
+                        : `${relatives
+                            .map(r => firstName(r.name))
+                            .join(', ')} can see your vault`
+                    }
+                    centered
+                    onPress={familyTarget.run}
+                  />
+                </View>
+              )}
+              <View style={styles.block}>
+                <ListRowTile
+                  n={numberOf(backupTarget.id)}
+                  title="Backup"
+                  titleSize={17}
+                  meta={backupLine}
+                  centered
+                  onPress={backupTarget.run}
+                />
+              </View>
+              {hasServer && (
+                <View style={styles.block}>
+                  <ListRowTile
+                    n={numberOf(syncTarget.id)}
+                    title={syncTarget.label}
+                    titleSize={17}
+                    meta={syncLine(sync)}
+                    centered
+                    onPress={syncTarget.run}
+                  />
+                </View>
+              )}
+              <View style={[styles.block, styles.close]}>
+                <Button
+                  label="CLOSE MY VAULT"
+                  variant="secondary"
+                  onPress={closeVault}
+                />
+              </View>
+            </>
           )}
-          <View style={[styles.block, styles.close]}>
-            <Button
-              label="CLOSE MY VAULT"
-              variant="secondary"
-              onPress={closeVault}
-            />
-          </View>
         </>
       )}
     </Screen>

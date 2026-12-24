@@ -85,6 +85,9 @@ test('a vault from the first version keeps its day and gains the new tables', as
     'DROP TABLE sync_row',
     'DROP TABLE outbox',
     'DROP TABLE waiting_file',
+    'DROP TABLE relative',
+    'DROP TABLE helped',
+    'DROP TABLE family_vault',
     'PRAGMA user_version = 1',
   ]) {
     await first.execute(sql);

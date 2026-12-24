@@ -7,6 +7,33 @@ import type { VaultKey } from '../lock/vaultKey';
  */
 export type Storage = DB;
 
+/** Released entries use this, so what it makes must not change. */
+const noted = (table: string, columns: string) =>
+  ['INSERT', 'UPDATE'].map(
+    event => `CREATE TRIGGER ${table}_${event.toLowerCase()}_is_noted
+         AFTER ${event} ON ${table}
+         WHEN (SELECT watching = 1 AND applying = 0 FROM sync)
+         BEGIN
+           INSERT INTO sync_row VALUES ('${table}', NEW.id, 1, NEW.changed_at,
+               lower(hex(randomblob(16))))
+             ON CONFLICT (tbl, id) DO UPDATE
+             SET rev = rev + 1, at = excluded.at, change = excluded.change;
+           ${
+             // What was taken out must not leave the phone any more.
+             columns.includes('removed_at')
+               ? `DELETE FROM outbox WHERE NEW.removed_at IS NOT NULL
+                    AND tbl = '${table}' AND id = NEW.id;`
+               : ''
+           }
+           INSERT INTO outbox (change, tbl, id, rev, at, data)
+             SELECT change, tbl, id, rev, at, json_object(${columns
+               .split(' ')
+               .map(column => `'${column}', NEW.${column}`)
+               .join(', ')})
+             FROM sync_row WHERE tbl = '${table}' AND id = NEW.id;
+         END`,
+  );
+
 /**
  * Each entry takes the storage from one version to the next. Entries that have
  * been released are never changed: only add new ones.
@@ -167,32 +194,7 @@ const versions: string[][] = [
         'title category kind number expiry added_at changed_at archived_at person_id',
       contact: 'person_id name relation phone added_at changed_at removed_at',
       note: 'person_id section label value added_at changed_at removed_at',
-    }).flatMap(([table, columns]) =>
-      ['INSERT', 'UPDATE'].map(
-        event => `CREATE TRIGGER ${table}_${event.toLowerCase()}_is_noted
-         AFTER ${event} ON ${table}
-         WHEN (SELECT watching = 1 AND applying = 0 FROM sync)
-         BEGIN
-           INSERT INTO sync_row VALUES ('${table}', NEW.id, 1, NEW.changed_at,
-               lower(hex(randomblob(16))))
-             ON CONFLICT (tbl, id) DO UPDATE
-             SET rev = rev + 1, at = excluded.at, change = excluded.change;
-           ${
-             // What was taken out must not leave the phone any more.
-             columns.includes('removed_at')
-               ? `DELETE FROM outbox WHERE NEW.removed_at IS NOT NULL
-                    AND tbl = '${table}' AND id = NEW.id;`
-               : ''
-           }
-           INSERT INTO outbox (change, tbl, id, rev, at, data)
-             SELECT change, tbl, id, rev, at, json_object(${columns
-               .split(' ')
-               .map(column => `'${column}', NEW.${column}`)
-               .join(', ')})
-             FROM sync_row WHERE tbl = '${table}' AND id = NEW.id;
-         END`,
-      ),
-    ),
+    }).flatMap(([table, columns]) => noted(table, columns)),
     `CREATE TRIGGER file_insert_is_noted AFTER INSERT ON file
      WHEN (SELECT watching = 1 AND applying = 0 FROM sync)
      BEGIN
@@ -205,6 +207,54 @@ const versions: string[][] = [
            'password', NEW.password, 'size', NEW.size)
          FROM sync_row WHERE tbl = 'file' AND id = NEW.id;
      END`,
+  ],
+  // Family sharing. See src/family.
+  [
+    // Who may see this vault. Every permission has a row of its own, and `id` is
+    // also its name on the server, so that an ended one can never come back.
+    `CREATE TABLE relative (
+       id TEXT PRIMARY KEY,
+       account TEXT NOT NULL,
+       name TEXT,
+       sign_key TEXT NOT NULL,
+       box_key TEXT,
+       invite TEXT,
+       nominee INTEGER NOT NULL CHECK (nominee IN (0, 1)),
+       added_at TEXT NOT NULL,
+       changed_at TEXT NOT NULL,
+       ended_at TEXT,
+       -- Its end has come by in the list of changes. Later ones do not count.
+       ended_there INTEGER NOT NULL DEFAULT 0
+     ) STRICT`,
+    `CREATE TRIGGER relative_stays BEFORE DELETE ON relative
+     BEGIN SELECT RAISE(ABORT, 'Nothing in the vault is deleted'); END`,
+    ...noted(
+      'relative',
+      'account name sign_key box_key invite nominee added_at changed_at ended_at',
+    ),
+    // What the nominee did, for the person to look through.
+    `CREATE TABLE helped (
+       change TEXT PRIMARY KEY,
+       tbl TEXT NOT NULL,
+       id TEXT NOT NULL,
+       at TEXT NOT NULL,
+       account TEXT NOT NULL
+     ) STRICT`,
+    'CREATE INDEX helped_with ON helped (tbl, id)',
+    // Vaults of relatives on this phone. Each is a database of its own.
+    `CREATE TABLE family_vault (
+       account TEXT PRIMARY KEY,
+       share TEXT NOT NULL,
+       name TEXT NOT NULL,
+       nominee INTEGER NOT NULL,
+       file TEXT NOT NULL,
+       key TEXT NOT NULL
+     ) STRICT`,
+    // Changes are signed from here on, and a signed one has come by in the list.
+    'ALTER TABLE sync ADD COLUMN signing INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE sync ADD COLUMN signed_seen INTEGER NOT NULL DEFAULT 0',
+    // In the vault of a relative: the key that their signatures fit.
+    'ALTER TABLE sync ADD COLUMN owner_key TEXT',
   ],
 ];
 
@@ -232,15 +282,21 @@ export function rawKey(key: string): string {
   return `x'${key}'`;
 }
 
-/** Fails with a wrong key or a damaged file, and then changes nothing. */
-export async function openStorage({ name, key }: VaultKey): Promise<Storage> {
+/**
+ * Fails with a wrong key or a damaged file, and then changes nothing. `loose` is
+ * for the vaults of relatives, where a row may come before the one it belongs to.
+ */
+export async function openStorage(
+  { name, key }: VaultKey,
+  loose = false,
+): Promise<Storage> {
   // Without SQLCipher the library ignores the key and writes readable files.
   if (!isSQLCipher()) {
     throw new Error('This build cannot encrypt');
   }
   const storage = open({ name: `${name}.db`, encryptionKey: rawKey(key) });
   try {
-    await storage.execute('PRAGMA foreign_keys = ON');
+    await storage.execute(`PRAGMA foreign_keys = ${loose ? 'OFF' : 'ON'}`);
     await bringUpToDate(storage);
     return storage;
   } catch (error) {

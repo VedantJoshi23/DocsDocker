@@ -21,6 +21,8 @@ export type Trouble =
   /** 1-sync.sql has not been run in this project. */
   | 'notPrepared'
   | 'busy'
+  /** This account signs its changes by now, and this one was not signed. */
+  | 'unsigned'
   | 'other';
 
 /** Carries a kind, never an address or an answer from the server. */
@@ -80,8 +82,11 @@ async function ask(
 
 function troubleOf(status: number, answer: unknown): Trouble {
   const code = (answer as { code?: unknown } | null)?.code;
-  if (code === 'PGRST205' || code === '42P01') {
+  if (['PGRST202', 'PGRST205', '42P01'].includes(String(code))) {
     return 'notPrepared';
+  }
+  if (code === 'VT001') {
+    return 'unsigned';
   }
   if (status === 401 || status === 403) {
     return 'signedOut';
@@ -146,8 +151,13 @@ export interface SentChange {
   id: string;
   body: string;
   secret: string | null;
+  sig?: string | null;
 }
-export type StoredChange = SentChange & { seq: number };
+export type StoredChange = SentChange & {
+  seq: number;
+  /** Who added it, if it was not the person themselves. */
+  author?: string | null;
+};
 
 export async function readLock(session: string): Promise<string | null> {
   const { status, answer } = await ask('rest/v1/account?select=lock', 'GET', {
@@ -197,7 +207,8 @@ export async function readChanges(
   limit: number,
 ): Promise<StoredChange[]> {
   const { status, answer } = await ask(
-    `rest/v1/change?select=id,seq,body,secret&seq=gt.${after}&order=seq&limit=${limit}`,
+    // All columns: a server without 2-family.sql has fewer of them.
+    `rest/v1/change?select=*&seq=gt.${after}&order=seq&limit=${limit}`,
     'GET',
     { session },
   );
@@ -206,6 +217,79 @@ export async function readChanges(
   }
   return answer as StoredChange[];
 }
+
+/** Permission for one relative to see one person's vault. */
+export interface Share {
+  owner: string;
+  id: string;
+  relative: string;
+  nominee: boolean;
+  letter: string;
+  ended_at: string | null;
+}
+
+/** Those the person gave and those they were given, the ended ones too. */
+export async function readShares(session: string): Promise<Share[]> {
+  const { status, answer } = await ask('rest/v1/share?select=*', 'GET', {
+    session,
+  });
+  if (status !== 200) {
+    throw new ServerError(troubleOf(status, answer), status);
+  }
+  return answer as Share[];
+}
+
+export async function addShare(
+  session: string,
+  share: Omit<Share, 'owner' | 'ended_at'>,
+) {
+  const { status, answer } = await ask('rest/v1/share', 'POST', {
+    session,
+    body: share,
+    prefer: 'return=minimal',
+  });
+  // 409: another phone of this person was quicker.
+  if (status !== 201 && status !== 409) {
+    throw new ServerError(troubleOf(status, answer), status);
+  }
+}
+
+async function run(session: string, what: string, body: object) {
+  const { status, answer } = await ask(`rest/v1/rpc/${what}`, 'POST', {
+    session,
+    body,
+  });
+  if (status !== 200 && status !== 204) {
+    // The sign-in was fine a moment ago. This one thing is not allowed.
+    throw new ServerError(
+      status === 403 ? 'other' : troubleOf(status, answer),
+      status,
+    );
+  }
+  return answer;
+}
+
+export const endShare = (session: string, id: string) =>
+  run(session, 'end_share', { which: id });
+
+/** From the vault of a relative. Nothing if it is not shared any more. */
+export const readChangesOf = (
+  session: string,
+  owner: string,
+  after: number,
+  limit: number,
+) =>
+  run(session, 'changes_of', {
+    whose: owner,
+    above: after,
+    up_to: limit,
+  }) as Promise<StoredChange[]>;
+
+export const addChangesFor = (
+  session: string,
+  owner: string,
+  changes: SentChange[],
+) => run(session, 'add_for', { whose: owner, changes });
 
 const fileTrouble = (error: unknown) =>
   new ServerError(

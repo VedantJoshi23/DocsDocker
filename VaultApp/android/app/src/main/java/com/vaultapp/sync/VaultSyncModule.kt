@@ -5,6 +5,9 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.WritableMap
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.vaultapp.BuildConfig
 import com.vaultapp.specs.NativeVaultSyncSpec
 import java.io.IOException
@@ -42,6 +45,32 @@ class VaultSyncModule(context: ReactApplicationContext) : NativeVaultSyncSpec(co
     received = null
     return ArrayBuffer.arrayBufferWithCopiedBytes(bytes)
   }
+
+  override fun signKey(secret: String): String = Signer.signKey(Scrambler.fromHex(secret)).hex()
+
+  override fun sign(secret: String, text: String): String =
+      Signer.sign(Scrambler.fromHex(secret), text.toByteArray()).hex()
+
+  override fun isSigned(key: String, text: String, signature: String): Boolean =
+      runCatching { Signer.isSigned(Scrambler.fromHex(key), text.toByteArray(), Scrambler.fromHex(signature)) }
+          .getOrDefault(false)
+
+  override fun boxKey(secret: String): String = Signer.boxKey(Scrambler.fromHex(secret)).hex()
+
+  override fun agree(secret: String, key: String): String =
+      Signer.agree(Scrambler.fromHex(secret), Scrambler.fromHex(key)).hex()
+
+  /** Google Play services shows the camera, so Vault needs no permission for it. */
+  override fun scan(promise: Promise) {
+    val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
+    GmsBarcodeScanning.getClient(reactApplicationContext, options)
+        .startScan()
+        .addOnSuccessListener { promise.resolve(it.rawValue) }
+        .addOnCanceledListener { promise.resolve(null) }
+        .addOnFailureListener { promise.reject("no_scanner", "no_scanner") }
+  }
+
+  private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
 
   override fun invalidate() {
     received = null

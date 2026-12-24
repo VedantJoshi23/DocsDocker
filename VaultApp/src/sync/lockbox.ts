@@ -82,6 +82,42 @@ export const keyOfWords = (words: string, account: string) =>
     ),
   );
 
+/** What a person signs and is known by. Their phones all make it from the words. */
+export interface Identity {
+  sign: string;
+  box: string;
+  /** Goes out in their code: who has it was shown the code. */
+  invite: string;
+}
+
+export const identityOf = (words: string, account: string): Identity => {
+  const part = (what: string, bytes = KEY_BYTES) =>
+    toHex(
+      hkdf(
+        sha256,
+        mnemonicToEntropy(words, wordlist),
+        toBytes(account),
+        toBytes(`vault ${what} 1`),
+        bytes,
+      ),
+    );
+  return { sign: part('sign'), box: part('box'), invite: part('invite', 16) };
+};
+
+/** For a letter between two people: both must be right, the box and the invite. */
+export const keyOfLetter = (agreed: string, invite: string) =>
+  toHex(
+    hkdf(
+      sha256,
+      fromHex(agreed),
+      fromHex(invite),
+      toBytes('vault letter 1'),
+      KEY_BYTES,
+    ),
+  );
+
+export const digest = (text: string) => toHex(sha256(toBytes(text)));
+
 /** Every file has a key of its own, so that one can be given away alone. */
 export const keyOfFile = (keys: Keys, fileId: string) =>
   toHex(

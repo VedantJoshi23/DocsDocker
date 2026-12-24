@@ -20,13 +20,22 @@ import files from '../src/native/NativeVaultFiles';
 import {
   addFetched,
   apply,
+  isSignedBy,
   nextToSend,
   startNoting,
   unwrap,
   waitingFiles,
   wrap,
 } from '../src/sync/changes';
-import { keyOfWords, lock, newKeys, unlock } from '../src/sync/lockbox';
+import { openLetter, writeLetter } from '../src/sync/letter';
+import {
+  identityOf,
+  keyOfWords,
+  lock,
+  newKeys,
+  unlock,
+} from '../src/sync/lockbox';
+import signer from '../src/native/NativeVaultSync';
 import { madeAt, openStorage } from '../src/storage/storage';
 
 // The check needs no screen. This is for somebody who opens it by mistake.
@@ -86,9 +95,10 @@ async function check(marker, vault) {
   const details = await checkDocument(storage);
   const places = checkPlaces();
   const sync = await checkSync();
+  const family = await checkFamily();
   const backup = await checkBackup(storage);
   // Left open, so that any side files are looked through as well.
-  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}; ${places}; ${sync}; ${backup}`;
+  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}; ${places}; ${sync}; ${family}; ${backup}`;
 }
 
 /** A made-up licence, from Android into the database, out again and read. */
@@ -181,7 +191,7 @@ async function checkSync() {
   await startNoting(two, account, keys);
   // The other way round for the notes would break their link to the person.
   for (const [i, change] of [...changes, ...changes].entries()) {
-    await apply(two, change, i + 1, false);
+    await apply(two, change, { seq: i + 1 }, false);
   }
   expect('the file is waited for', (await waitingFiles(two))[0] === id);
   await addFetched(two, id, new Uint8Array([1, 2, 3]).buffer);
@@ -204,7 +214,7 @@ async function checkSync() {
   expect('nothing is sent back', (await nextToSend(two, 1)).length === 0);
   await two.execute("UPDATE person SET name = 'Later', changed_at = 'a'");
   const [{ change }] = await nextToSend(two, 1);
-  await apply(one, change, 1, false);
+  await apply(one, change, { seq: 1 }, false);
   const { rows: after } = await one.execute('SELECT name FROM person');
   expect('a later change wins', after[0].name === 'Later');
   const from = Date.now();
@@ -218,6 +228,101 @@ async function checkSync() {
   return `${sent.length} changes locked in ${locked - start} ms, opened in ${
     opened - locked
   } ms, words in ${took} ms`;
+}
+
+/** One person lets another see their vault, with this phone's own signatures. */
+async function checkFamily() {
+  const owner = '11111111-1111-4111-8111-111111111111';
+  const relative = '22222222-2222-4222-8222-222222222222';
+  const me = identityOf(newWords(), owner);
+  const them = identityOf(newWords(), relative);
+  const keys = newKeys();
+  const share = { owner, relative, id: hex(16), nominee: false };
+  const start = Date.now();
+  const text = writeLetter(
+    me,
+    { box: signer.boxKey(them.box), invite: them.invite },
+    share,
+    'આશા पटेल 👪',
+    keys,
+  );
+  const letter = openLetter(them, { ...share, letter: text });
+  const read = Date.now();
+  expect('the letter is read', letter.keys.shared === keys.shared);
+  expect('a relative gets one key', letter.keys.own === '');
+  expect('the name comes along', letter.name === 'આશા पटेल 👪');
+  for (const [what, who, where] of [
+    ['another person', me, share],
+    ['another role', them, { ...share, nominee: true }],
+  ]) {
+    let opened = true;
+    try {
+      openLetter(who, { ...where, letter: text });
+    } catch {
+      opened = false;
+    }
+    expect(`not for ${what}`, !opened);
+  }
+
+  const vault = { name: `family-${hex(8)}`, key: hex(32) };
+  let theirs = await openStorage(vault, true);
+  const count = 100;
+  const made = Array.from({ length: count }, (_, i) => ({
+    id: hex(16),
+    tbl: i % 2 ? 'note' : 'contact',
+    row: hex(16),
+    rev: 1,
+    at: 'x',
+    data: {
+      // Not here: a relative's phone must take it all the same.
+      person_id: hex(16),
+      ...(i % 2
+        ? { section: 'identity', label: 'PAN', value: `number ${i}` }
+        : { name: 'Meera', relation: null, phone: `${i}` }),
+      added_at: 'x',
+      changed_at: 'x',
+      removed_at: null,
+    },
+  }));
+  const from = Date.now();
+  const sent = made.map(change => wrap(change, keys, owner, me.sign));
+  const signed = Date.now();
+  expect(
+    'the signatures fit',
+    sent.every(change => isSignedBy(letter.sign, change, owner)),
+  );
+  const checked = Date.now();
+  expect(
+    'a forged one does not',
+    !isSignedBy(signer.signKey(them.sign), sent[0], owner) &&
+      !isSignedBy(letter.sign, { ...sent[0], body: sent[1].body }, owner),
+  );
+  for (const [i, change] of sent.entries()) {
+    const seen = unwrap(
+      { ...change, secret: null, seq: 1 },
+      letter.keys,
+      owner,
+    );
+    await apply(theirs, seen, { seq: i + 1, signed: true }, false);
+  }
+  const { rows } = await theirs.execute(
+    `SELECT (SELECT count(*) FROM contact) AS contacts,
+       (SELECT count(*) FROM note) AS notes,
+       (SELECT count(*) FROM sync_row) AS seen`,
+  );
+  expect('the contacts are there', rows[0].contacts === count / 2);
+  expect('identity lines stay with the person', rows[0].notes === 0);
+  expect('every change was looked at', rows[0].seen === count);
+  theirs.delete();
+  theirs = await openStorage(vault, true);
+  const { rows: left } = await theirs.execute(
+    'SELECT count(*) AS n FROM contact',
+  );
+  expect('nothing is left once sharing ends', left[0].n === 0);
+  theirs.delete();
+  return `letter in ${read - start} ms, ${count} changes signed in ${
+    signed - from
+  } ms, checked in ${checked - signed} ms`;
 }
 
 /** Makes a backup, refuses wrong words, and restores into a second vault. */

@@ -1,4 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
+import { showMine } from '../family/family';
+import { useShown } from '../family/shown';
 import type { Command } from '../number-access';
 import { openVault, showEmergency, useLock } from '../lock/lockStore';
 import { openFromHome } from './navigate';
@@ -37,7 +39,17 @@ export const tabs: Tab[] = [
   {
     label: 'Home',
     icon: require('../../assets/images/tab-home.png'),
-    screens: ['Home', 'Add', 'Check', 'Details', 'Backup', 'Sync'],
+    screens: [
+      'Home',
+      'Add',
+      'Check',
+      'Details',
+      'Backup',
+      'Sync',
+      'Family',
+      'Code',
+      'Relative',
+    ],
     phrases: ['home', 'go home'],
     open: () => go(),
   },
@@ -72,11 +84,28 @@ export const tabs: Tab[] = [
   },
 ];
 
-export const tabCommands: Command[] = tabs.flatMap(({ label, phrases, open }) =>
-  phrases.map(phrase => ({
+/** Out of the vault of a relative, or simply Home. */
+const backToMine = () => {
+  if (useShown.getState().vault) {
+    showMine();
+  } else {
+    go();
+  }
+};
+
+export const tabCommands: Command[] = [
+  ...tabs.flatMap(({ label, phrases, open }) =>
+    phrases.map(phrase => ({
+      phrase,
+      label,
+      kicker: 'OPENING' as const,
+      run: open,
+    })),
+  ),
+  ...['back to my vault', 'back to my volt', 'back to mine'].map(phrase => ({
     phrase,
-    label,
+    label: 'My vault',
     kicker: 'OPENING' as const,
-    run: open,
+    run: backToMine,
   })),
-);
+];

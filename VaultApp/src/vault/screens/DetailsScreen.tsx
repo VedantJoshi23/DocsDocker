@@ -10,6 +10,7 @@ import { TextField } from '../../components/TextField';
 import { Txt } from '../../components/Txt';
 import { useScrollReveal } from '../../components/useScrollReveal';
 import files, { type FoundDetails } from '../../native/NativeVaultFiles';
+import { firstName, useShown } from '../../family/shown';
 import { useScreenTargets, type Target } from '../../number-access';
 import { body, colors, space } from '../../theme';
 import { forgetArrival, useArrival } from '../arrival';
@@ -129,6 +130,7 @@ function Form({ old, found, arrival }: FormProps) {
     old?.category ?? known?.category ?? null,
   );
   const people = usePeople(s => s.people) ?? [];
+  const vault = useShown(s => s.vault);
   const [personId, setPersonId] = useState(old?.personId ?? null);
   const [number, setNumber] = useState(found.number ?? old?.number ?? '');
   // An edit starts from what was confirmed before. A new file has its own date.
@@ -219,7 +221,10 @@ function Form({ old, found, arrival }: FormProps) {
   const whose: { id: string | null; label: string }[] =
     family.length > 0
       ? [
-          { id: null, label: 'Mine' },
+          {
+            id: null,
+            label: vault ? firstName(vault.name) : 'Mine',
+          },
           ...family.map(({ id, name }) => ({ id, label: name })),
         ]
       : [];
@@ -283,7 +288,13 @@ function Form({ old, found, arrival }: FormProps) {
     <Screen {...scrollProps}>
       <ScreenHeader
         title={arrival ? 'Is this right?' : 'Change the details'}
-        meta={arrival ? 'CHECK, THEN SAVE' : 'THE DOCUMENT ITSELF STAYS'}
+        meta={
+          arrival
+            ? vault
+              ? `FOR ${firstName(vault.name).toUpperCase()}’S VAULT`
+              : 'CHECK, THEN SAVE'
+            : 'THE DOCUMENT ITSELF STAYS'
+        }
         onBack={goBack}
       />
       {arrival && (

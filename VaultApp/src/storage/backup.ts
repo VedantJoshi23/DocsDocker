@@ -51,6 +51,7 @@ async function contents(storage: Storage) {
        (SELECT count(*) FROM contact) AS contacts,
        (SELECT count(*) FROM note) AS notes,
        (SELECT count(*) FROM place) AS places,
+       (SELECT count(*) FROM relative) AS relatives,
        (SELECT total(size) FROM file) AS bytes,
        (SELECT total(length(data)) FROM file) AS stored`,
   );
@@ -117,5 +118,7 @@ export async function restoreInto(backup: Storage, { name, key }: VaultKey) {
     rawKey(key),
     // Two phones with one sign-in would throw each other out.
     'UPDATE copy.sync SET session = NULL',
+    // The vaults of relatives are not in the backup, and are fetched again.
+    'DELETE FROM copy.family_vault',
   );
 }

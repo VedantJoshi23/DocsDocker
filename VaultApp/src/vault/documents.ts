@@ -1,6 +1,6 @@
-import type { Scalar } from '@op-engineering/op-sqlite';
+import type { Scalar, Transaction } from '@op-engineering/op-sqlite';
 import { create } from 'zustand';
-import { openedStorage } from '../lock/lockStore';
+import { helperHere, shownStorage } from '../family/shown';
 import { randomHex } from '../lock/random';
 import type { Day } from './dates';
 
@@ -25,6 +25,8 @@ export interface VaultDocument extends Details {
   cameFrom: string | null;
   /** When the newest file was added. */
   fileAddedAt: string;
+  /** The account of the nominee who added it; null for the vault's owner. */
+  helper: string | null;
   versions: number;
 }
 
@@ -45,14 +47,20 @@ interface DocumentsState {
 export const useDocuments = create<DocumentsState>(() => ({ documents: null }));
 
 export async function loadDocuments() {
-  const { rows } = await openedStorage().execute(
+  const storage = shownStorage();
+  const { rows } = await storage.execute(
     `SELECT d.*, f.came_from, f.added_at AS file_added_at,
+       (SELECT account FROM helped WHERE tbl = 'file' AND id = f.id) AS helper,
        (SELECT count(*) FROM file WHERE document_id = d.id) AS versions
      FROM document d JOIN file f ON f.id = (
        SELECT id FROM file WHERE document_id = d.id
        ORDER BY added_at DESC, rowid DESC LIMIT 1)
      ORDER BY d.added_at DESC, d.rowid DESC`,
   );
+  // Another vault may have been opened meanwhile.
+  if (storage !== shownStorage()) {
+    return;
+  }
   const text = (value: Scalar) => (value == null ? null : String(value));
   useDocuments.setState({
     documents: rows.map(row => ({
@@ -68,6 +76,7 @@ export async function loadDocuments() {
       archived: row.archived_at != null,
       cameFrom: text(row.came_from),
       fileAddedAt: String(row.file_added_at),
+      helper: text(row.helper),
       versions: Number(row.versions),
     })),
   });
@@ -80,9 +89,15 @@ export function clearDocuments() {
 
 const now = () => new Date().toISOString();
 
-function fileRow(documentId: string, file: NewFile, at: string): Scalar[] {
-  return [
-    randomHex(16),
+async function insertFile(
+  tx: Pick<Transaction, 'execute'>,
+  documentId: string,
+  file: NewFile,
+  at: string,
+) {
+  const id = randomHex(16);
+  await tx.execute('INSERT INTO file VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+    id,
     documentId,
     at,
     file.from,
@@ -91,10 +106,17 @@ function fileRow(documentId: string, file: NewFile, at: string): Scalar[] {
     file.password,
     file.data.byteLength,
     file.data,
-  ];
+  ]);
+  const helper = helperHere();
+  if (helper) {
+    // The server says the same later on, under the same name for the change.
+    await tx.execute(
+      `INSERT INTO helped SELECT change, tbl, id, at, ? FROM sync_row
+       WHERE tbl = 'file' AND id = ?`,
+      [helper, id],
+    );
+  }
 }
-
-const INSERT_FILE = 'INSERT INTO file VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 const detailValues = (d: Details): Scalar[] => [
   d.title.trim(),
@@ -108,7 +130,7 @@ const detailValues = (d: Details): Scalar[] => [
 export async function addDocument(details: Details, file: NewFile) {
   const id = randomHex(16);
   const at = now();
-  await openedStorage().transaction(async tx => {
+  await shownStorage().transaction(async tx => {
     await tx.execute(
       `INSERT INTO document
          (id, title, category, kind, number, expiry, person_id, added_at,
@@ -116,7 +138,7 @@ export async function addDocument(details: Details, file: NewFile) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [id, ...detailValues(details), at, at],
     );
-    await tx.execute(INSERT_FILE, fileRow(id, file, at));
+    await insertFile(tx, id, file, at);
   });
   await loadDocuments();
   return id;
@@ -129,14 +151,14 @@ export async function changeDocument(
   file: NewFile | null = null,
 ) {
   const at = now();
-  await openedStorage().transaction(async tx => {
+  await shownStorage().transaction(async tx => {
     await tx.execute(
       `UPDATE document SET title = ?, category = ?, kind = ?, number = ?,
          expiry = ?, person_id = ?, changed_at = ? WHERE id = ?`,
       [...detailValues(details), at, id],
     );
     if (file) {
-      await tx.execute(INSERT_FILE, fileRow(id, file, at));
+      await insertFile(tx, id, file, at);
     }
   });
   await loadDocuments();
@@ -145,7 +167,7 @@ export async function changeDocument(
 /** Archiving only hides a document from the lists. */
 export async function setArchived(id: string, archived: boolean) {
   const at = now();
-  await openedStorage().execute(
+  await shownStorage().execute(
     'UPDATE document SET archived_at = ?, changed_at = ? WHERE id = ?',
     [archived ? at : null, at, id],
   );
@@ -163,7 +185,7 @@ export async function readFile(
   documentId: string,
   age = 0,
 ): Promise<StoredFile> {
-  const { rows } = await openedStorage().execute(
+  const { rows } = await shownStorage().execute(
     `SELECT name, password, data FROM file WHERE document_id = ?
      ORDER BY added_at DESC, rowid DESC LIMIT 1 OFFSET ?`,
     [documentId, age],
@@ -191,7 +213,7 @@ function toArrayBuffer(value: Scalar): ArrayBuffer {
 export async function findSameFile(
   data: ArrayBuffer,
 ): Promise<{ id: string; title: string } | null> {
-  const { rows } = await openedStorage().execute(
+  const { rows } = await shownStorage().execute(
     `SELECT d.id, d.title FROM file f JOIN document d ON d.id = f.document_id
      WHERE f.size = ? AND f.data = ? LIMIT 1`,
     [data.byteLength, data],

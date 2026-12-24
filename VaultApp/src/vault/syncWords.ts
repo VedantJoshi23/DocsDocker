@@ -10,6 +10,8 @@ const problems: Record<Problem, string> = {
   signedOut: 'Please sign in again. Nothing on this phone is lost.',
   notPrepared:
     'The server is not ready yet. The script in server/1-sync.sql has to be run there once.',
+  unsigned:
+    'Another phone of yours has a newer version of Vault. Please update this one.',
   busy: 'The server is busy. Vault tries again later.',
   other: 'Something did not work. Vault tries again later.',
   newerApp:

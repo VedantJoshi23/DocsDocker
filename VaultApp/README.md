@@ -4,7 +4,8 @@ An Android app that keeps a family's documents on the phone, encrypted, and read
 in an emergency. Everything on the screen can be reached by its number or its name, by touch,
 keypad or voice.
 
-It needs Android 8 or newer and works without the internet; only keeping several phones the same needs it. The `ios` folder is from the earlier
+It needs Android 8 or newer and works without the internet; only keeping several phones the
+same and sharing with relatives need it. The `ios` folder is from the earlier
 demo and does not build the current app. The demo itself is under the git tag `demo-v1`.
 
 ## Where things are
@@ -14,6 +15,7 @@ demo and does not build the current app. The demo itself is under the git tag `d
 | `src/lock`, `src/screens/lock`                         | The key, the phone's fingerprint or PIN, the closed vault                           |
 | `src/storage`                                          | The encrypted database, its versions, backup and the 12 words                       |
 | `src/sync`, `server`                                   | Keeping a person's phones the same through Supabase, see [server](server/README.md) |
+| `src/family`                                           | Letting relatives see a vault, and the nominee                                      |
 | `src/vault`                                            | The screens of the open vault                                                       |
 | `src/emergency`                                        | The emergency screen, which also works while the vault is closed                    |
 | `src/map`                                              | Offline map, places, routes and spoken directions                                   |

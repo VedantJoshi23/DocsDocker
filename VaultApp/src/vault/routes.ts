@@ -12,6 +12,12 @@ export type VaultRoutes = {
   Backup: undefined;
   /** The account that keeps the person's phones the same. */
   Sync: undefined;
+  /** Who may see this vault, and whose vaults this person may see. */
+  Family: undefined;
+  /** The QR code for relatives. */
+  Code: undefined;
+  /** What one relative may do. */
+  Relative: { account: string };
   Emergency: undefined;
   /** "My information", or that of someone looked after. */
   Info: { person?: string } | undefined;

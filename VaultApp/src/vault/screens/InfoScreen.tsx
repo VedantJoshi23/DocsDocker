@@ -11,13 +11,16 @@ import { SectionEyebrow } from '../../components/SectionEyebrow';
 import { SpecRow } from '../../components/SpecRow';
 import { Txt } from '../../components/Txt';
 import { useScrollReveal } from '../../components/useScrollReveal';
+import { call } from '../../emergency/targets';
+import { phoneNumber } from '../../emergency/words';
+import { firstName, mayChange, useShown } from '../../family/shown';
 import { useScreenTargets, type Target } from '../../number-access';
 import { body, colors, eyebrow, mono, space } from '../../theme';
 import { dayInWords } from '../dates';
 import { useDocuments } from '../documents';
 import { useMessage } from '../message';
 import { goBack, open } from '../navigate';
-import { usePeople } from '../people';
+import { usePeople, type Person } from '../people';
 import type { VaultRoutes } from '../routes';
 import { linesOf, sections } from '../sections';
 
@@ -25,8 +28,26 @@ const MASK = '••••••';
 
 type Props = NativeStackScreenProps<VaultRoutes, 'Info'>;
 
+/** All that a relative may know for an emergency, as far as it is filled in. */
+const forRelatives = (p: Person) =>
+  (
+    [
+      ['Name', p.name],
+      ['Born', p.born && dayInWords(p.born)],
+      ['Blood group', p.blood],
+      ['Allergies', p.allergies],
+      ['Illnesses', p.illnesses],
+      ['Daily medicines', p.medicines],
+      ['ABHA number', p.abha && `ends in ${p.abha.slice(-4)}`],
+      ['Home address', p.home],
+      ['How to find it', p.wayThere],
+    ] as [string, string | null][]
+  ).filter((fact): fact is [string, string] => !!fact[1]);
+
 export function InfoScreen({ route }: Props) {
   const other = route.params?.person;
+  const vault = useShown(s => s.vault);
+  const change = mayChange(vault);
   const { people, contacts, notes } = usePeople();
   const documents = useDocuments(s => s.documents);
   const message = useMessage(s => s.message);
@@ -52,6 +73,9 @@ export function InfoScreen({ route }: Props) {
     [contacts, person],
   );
   const groups = useMemo(() => {
+    if (!change) {
+      return []; // ID, bank and insurance details are not for relatives.
+    }
     const kept = (documents ?? []).filter(
       d => !d.archived && d.personId === (other ?? null),
     );
@@ -60,27 +84,35 @@ export function InfoScreen({ route }: Props) {
       lines: linesOf(section, kept, notes, person),
       shown: shown[section.id] === true,
     }));
-  }, [documents, notes, person, shown, other]);
+  }, [documents, notes, person, shown, other, change]);
 
   const targets = useMemo((): Target[] => {
-    const id = person?.id;
+    const id = change ? person?.id : undefined;
     return [
-      {
-        id: 'person',
-        label: other
-          ? 'Change these details'
-          : person
-          ? 'Change my details'
-          : 'Fill in my details',
-        kicker: 'OPENING',
-        run: () => open({ name: 'Person', params: id ? { id } : {} }),
-      },
+      ...(change
+        ? [
+            {
+              id: 'person',
+              label:
+                other || vault
+                  ? 'Change these details'
+                  : person
+                  ? 'Change my details'
+                  : 'Fill in my details',
+              kicker: 'OPENING' as const,
+              run: () => open({ name: 'Person', params: id ? { id } : {} }),
+            },
+          ]
+        : []),
       ...mine.map(
         (contact): Target => ({
           id: contact.id,
           label: contact.name,
-          kicker: 'OPENING',
-          run: () => open({ name: 'Contact', params: { id: contact.id } }),
+          kicker: change ? 'OPENING' : 'CALLING',
+          run: () =>
+            change
+              ? open({ name: 'Contact', params: { id: contact.id } })
+              : call(phoneNumber(contact.phone) ?? contact.phone, contact.name),
         }),
       ),
       ...(id
@@ -137,7 +169,7 @@ export function InfoScreen({ route }: Props) {
           run: () => open({ name: 'Info', params: { person: member } }),
         }),
       ),
-      ...(other
+      ...(other || vault
         ? []
         : [
             {
@@ -148,11 +180,15 @@ export function InfoScreen({ route }: Props) {
             },
           ]),
     ];
-  }, [person, mine, groups, toggle, family, other]);
+  }, [person, mine, groups, toggle, family, other, change, vault]);
   const numberOf = useScreenTargets(targets);
   const run = (id: string) => targets.find(t => t.id === id)?.run();
 
-  const facts: [string, string][] = person
+  const facts: [string, string][] = !change
+    ? person
+      ? forRelatives(person)
+      : []
+    : person
     ? [
         ['Name', person.name],
         ['Born', person.born ? dayInWords(person.born) : 'Not filled in'],
@@ -164,8 +200,17 @@ export function InfoScreen({ route }: Props) {
   return (
     <Screen {...scrollProps}>
       <ScreenHeader
-        title={other ? person?.name ?? '' : 'My information'}
-        meta={message ?? 'HIDDEN UNTIL YOU PRESS SHOW'}
+        title={
+          other
+            ? person?.name ?? ''
+            : vault
+            ? `About ${firstName(vault.name)}`
+            : 'My information'
+        }
+        meta={
+          message ??
+          (change ? 'HIDDEN UNTIL YOU PRESS SHOW' : 'YOU CAN LOOK, NOT CHANGE')
+        }
         onBack={goBack}
       />
       <View style={styles.block}>
@@ -178,9 +223,11 @@ export function InfoScreen({ route }: Props) {
             last={i === facts.length - 1}
           />
         ))}
-        {person ? (
+        {!change ? null : person ? (
           <Button
-            label={other ? 'CHANGE THESE DETAILS' : 'CHANGE MY DETAILS'}
+            label={
+              other || vault ? 'CHANGE THESE DETAILS' : 'CHANGE MY DETAILS'
+            }
             n={numberOf('person')}
             variant="secondary"
             size={16}
@@ -207,7 +254,9 @@ export function InfoScreen({ route }: Props) {
           <SectionEyebrow>Trusted contacts</SectionEyebrow>
           {mine.length === 0 && (
             <Txt style={styles.text}>
-              {other
+              {vault
+                ? 'Nobody yet'
+                : other
                 ? 'Nobody of their own yet, so your contacts are used.'
                 : 'Who should be called, and get your message for help?'}
             </Txt>
@@ -216,25 +265,37 @@ export function InfoScreen({ route }: Props) {
             <ListRowTile
               key={contact.id}
               centered
-              accessibilityLabel={`Change ${contact.name}`}
+              accessibilityLabel={`${change ? 'Change' : 'Call'} ${
+                contact.name
+              }`}
               n={numberOf(contact.id)}
               title={contact.name}
               titleSize={17}
-              meta={[contact.relation, contact.phone]
-                .filter(Boolean)
-                .join(' · ')}
-              trailing={<ButtonFace label="CHANGE" variant="ghost" />}
+              // Relatives see the number once they press the button.
+              meta={
+                [contact.relation, change ? contact.phone : null]
+                  .filter(Boolean)
+                  .join(' · ') || undefined
+              }
+              trailing={
+                <ButtonFace
+                  label={change ? 'CHANGE' : 'CALL'}
+                  variant="ghost"
+                />
+              }
               onPress={() => run(contact.id)}
             />
           ))}
-          <Button
-            label="ADD A TRUSTED CONTACT"
-            n={numberOf('add-contact')}
-            variant="secondary"
-            size={16}
-            style={styles.button}
-            onPress={() => run('add-contact')}
-          />
+          {change && (
+            <Button
+              label="ADD A TRUSTED CONTACT"
+              n={numberOf('add-contact')}
+              variant="secondary"
+              size={16}
+              style={styles.button}
+              onPress={() => run('add-contact')}
+            />
+          )}
         </View>
       )}
 
@@ -293,11 +354,13 @@ export function InfoScreen({ route }: Props) {
           )}
         </View>
       ))}
-      {!other && (
+      {!other && (!vault || family.length > 0) && (
         <View style={[styles.block, styles.family]}>
           <SectionEyebrow>Family without a phone</SectionEyebrow>
           <Txt style={styles.text}>
-            You keep their documents and emergency details in your vault.
+            {vault
+              ? `${firstName(vault.name)} keeps their documents and details.`
+              : 'You keep their documents and emergency details in your vault.'}
           </Txt>
           {family.map(({ id, name }) => (
             <ListRowTile
@@ -308,15 +371,17 @@ export function InfoScreen({ route }: Props) {
               onPress={() => run(id)}
             />
           ))}
-          <Button
-            label="ADD SOMEONE"
-            accessibilityLabel="Add someone without a phone"
-            n={numberOf('add-person')}
-            variant="secondary"
-            size={16}
-            style={styles.button}
-            onPress={() => run('add-person')}
-          />
+          {!vault && (
+            <Button
+              label="ADD SOMEONE"
+              accessibilityLabel="Add someone without a phone"
+              n={numberOf('add-person')}
+              variant="secondary"
+              size={16}
+              style={styles.button}
+              onPress={() => run('add-person')}
+            />
+          )}
         </View>
       )}
       <View style={styles.tail} />

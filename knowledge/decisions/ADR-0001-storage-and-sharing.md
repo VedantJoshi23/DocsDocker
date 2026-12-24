@@ -1,7 +1,7 @@
 ---
 id: ADR-0001
 title: Vault — Where Family Data Lives and How It Is Shared
-version: 1.0.1
+version: 1.0.2
 status: Approved
 owner: Architecture
 reviewers:
@@ -93,7 +93,10 @@ syncs through hosted Supabase.
 **As built on 2026-12-24** *(detail)*: the server keeps a list of encrypted changes that can
 only grow (KC-325). The owner makes the accounts, with email and password (KC-326). The 12 words
 of the backup also open the account (KC-327). What was removed after it was sent stays on the
-server, encrypted (KC-329). Signatures and QR codes come with family sharing (KC-331).
+server, encrypted (KC-329). Since family sharing,
+changes are signed (KC-343) and relatives join by QR code (KC-340). A relative sees the whole vault
+except what the second key locks (KC-341). The keys are not changed when a relative is removed
+(KC-344).
 
 ## Consequences
 

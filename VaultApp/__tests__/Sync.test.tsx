@@ -156,6 +156,10 @@ beforeEach(() => {
       server.lock = sent.lock;
       return reply(201);
     }
+    // Without 2-family.sql, everything else goes on as before.
+    if (path.startsWith('rest/v1/share')) {
+      return reply(404, { code: 'PGRST205' });
+    }
     if (init.method === 'POST') {
       for (const change of sent) {
         server.changes.push({ ...change, seq: server.changes.length + 1 });

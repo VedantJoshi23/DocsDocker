@@ -14,6 +14,8 @@ It writes a text and a 10 MB file, then checks that:
 - a backup opens only with its 12 words, and brings the same document back into a second vault;
 - the nearest hospital is found in the list of places;
 - two vaults exchange their changes and end up the same, without a server;
+- a relative opens the letter with the keys to a vault and nobody else does, changes with a forged
+  signature are refused, and nothing is left on the phone once sharing ends;
 - a reminder appears on the right morning, once (`ReminderCheck.kt`);
 - the phone's position arrives once it is allowed; it is not shown or kept (`HelpCheck.kt`);
 - a route between two public places is worked out from the road data in the app (`RouteCheck.kt`);

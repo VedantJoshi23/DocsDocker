@@ -1,4 +1,5 @@
 import { PermissionsAndroid, Platform } from 'react-native';
+import { useShown } from '../family/shown';
 import reminders from '../native/NativeVaultReminders';
 import { today } from './dates';
 import { useDocuments, type VaultDocument } from './documents';
@@ -7,8 +8,8 @@ import { useDocuments, type VaultDocument } from './documents';
 export function keepReminders(): () => void {
   let last: string | null = null;
   const update = (documents: VaultDocument[] | null) => {
-    if (documents === null) {
-      return; // Closed: the reminders stay as they are.
+    if (documents === null || useShown.getState().vault !== null) {
+      return; // Closed, or not the own ones: the reminders stay as they are.
     }
     const now = today();
     const dates = documents

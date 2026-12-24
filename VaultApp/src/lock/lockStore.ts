@@ -10,6 +10,7 @@ import {
   type Failure,
   type KeyResult,
   type Start,
+  type VaultKey,
 } from './vaultKey';
 
 /** Long enough to pick a file or send a message, short enough for a lost phone. */
@@ -39,6 +40,8 @@ export const showEmergency = (emergency: boolean) =>
 
 /** There only while the vault is open. The key itself is not kept. */
 let storage: Storage | null = null;
+/** Vaults of relatives that are open beside it, by file. */
+const beside = new Map<string, Promise<Storage>>();
 let busy = false;
 let leftAt: number | null = null;
 
@@ -136,7 +139,39 @@ export const restoreVault = (words: string) =>
     }
   });
 
+/** Opened once, for the screens and the exchange alike, until the vault closes. */
+export function openBeside(vault: VaultKey): Promise<Storage> {
+  const mine = openedStorage();
+  let opening = beside.get(vault.name);
+  if (!opening) {
+    opening = openStorage(vault, true).then(opened => {
+      if (storage !== mine) {
+        opened.close();
+        throw new Error('The vault is closed');
+      }
+      return opened;
+    });
+    beside.set(vault.name, opening);
+    opening.catch(() => beside.delete(vault.name));
+  }
+  return opening;
+}
+
+/** Takes the vault of a relative off this phone. */
+export async function dropBeside(vault: VaultKey) {
+  const opened = await openBeside(vault);
+  beside.delete(vault.name);
+  opened.delete();
+}
+
 export function closeVault() {
+  beside.forEach(opening =>
+    opening.then(
+      opened => opened.close(),
+      () => {},
+    ),
+  );
+  beside.clear();
   storage?.close();
   storage = null;
   useLock.setState({ status: 'closed', message: null });

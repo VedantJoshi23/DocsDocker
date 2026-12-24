@@ -2807,6 +2807,7 @@ claims:
     confidence: 95
     evidence_ids: [EVD-050]
     investigation: technical-architecture
+    superseded_by: KC-343
   - id: KC-332
     statement: "The app has 115 TypeScript source files, 291 automated tests, 26 Android unit tests and 13 checks for a real phone. All passed on 2026-12-24."
     status: fact
@@ -2868,6 +2869,107 @@ claims:
     evidence_ids: [EVD-052]
     investigation: repo-structure
     notes: "The map on the page itself has to be looked at by a person."
+    superseded_by: KC-347
+```
+
+## EVD-053
+
+```yaml
+id: EVD-053
+type: conversation
+source: "The owner's answer to two questions about their try-out, 2026-12-24"
+received: 2026-12-24
+summary: "Two results that only a person could confirm, and the start of family sharing."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-337
+    statement: "An SOS message sent from Vault reached a relative."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-053]
+    investigation: feature-inventory
+    notes: "The owner's word. Which phones and app were used is not recorded."
+  - id: KC-338
+    statement: "A record added on one of the owner's phones showed up on the other, through the real server."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-053]
+    investigation: technical-architecture
+    notes: "The owner's word."
+  - id: KC-339
+    statement: "The owner asked for family sharing to be started."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-053]
+    investigation: feature-inventory
+```
+
+## EVD-054
+
+```yaml
+id: EVD-054
+type: code
+source: "VaultApp with family sharing, and its automated tests, server checks and phone checks, 2026-12-24"
+received: 2026-12-24
+summary: "Family sharing and the nominee as built. Not yet tried by two people on two phones."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-340
+    statement: "A person lets a relative see their vault by scanning the QR code on the relative's phone and confirming the name. The code holds only public keys, an invitation and the name, and lets nobody in by itself."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-054]
+    investigation: user-journeys
+    notes: "The relative needs an account and Vault on their own phone."
+  - id: KC-341
+    statement: "A relative sees the whole vault, including people looked after in it, but not ID, bank and insurance lines, and only the last 4 digits of the ABHA number. They can change nothing and share nothing out. The lines they may not see are locked with a second key that they never get."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-054]
+    investigation: hidden-business-rules
+    notes: "Sharing only some documents is not possible. This was not put to the owner."
+  - id: KC-342
+    statement: "One relative can be the nominee. They get the second key, and may add and change documents, details, contacts and lines. The owner sees a list of what they did, and can take the right back at any time."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-054]
+    investigation: hidden-business-rules
+  - id: KC-343
+    statement: "Once a person shares, each change carries an Ed25519 signature. Phones ignore changes signed by anybody but the person or their current nominee, and the server refuses unsigned ones. All of the person's own phones then need this version of Vault."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-054]
+    investigation: technical-architecture
+    notes: "The first permission has every entry sent again, signed."
+  - id: KC-344
+    statement: "When sharing ends, the server gives nothing more, and Vault deletes the copy on the relative's phone the next time it reaches the server. The keys are not changed, and Vault says that nobody can be sure that a copy is gone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-054]
+    investigation: technical-architecture
+    notes: "New keys after each removal would mean sending all files again."
+  - id: KC-345
+    statement: "A relative cannot leave a shared vault by themselves. Only its owner can end the sharing."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-054]
+    investigation: hidden-business-rules
+    notes: "A gap, not a decision."
+  - id: KC-346
+    statement: "The QR code is read by Google Play services, so Vault does not ask for the camera. The first time, the reader may need the internet."
+    status: fact
+    confidence: 92
+    evidence_ids: [EVD-054]
+    investigation: technical-architecture
+    notes: "Not tried on a phone yet."
+  - id: KC-347
+    statement: "The app has 124 TypeScript source files, 304 automated tests, 28 Android unit tests, 81 checks of the server's rules and 14 checks for a real phone. All passed on 2026-12-24."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-054]
+    investigation: repo-structure
 ```
 
 ## Investigation coverage
@@ -2876,12 +2978,12 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 48 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
-| `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
+| `feature-inventory` | 50 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 64 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 59 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `technical-architecture` | 67 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 20 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 

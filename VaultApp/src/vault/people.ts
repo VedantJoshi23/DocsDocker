@@ -1,8 +1,10 @@
 import type { Scalar } from '@op-engineering/op-sqlite';
 import { create } from 'zustand';
 import { keepCards, type Card } from '../emergency/card';
+import { shownStorage } from '../family/shown';
 import { openedStorage } from '../lock/lockStore';
 import { randomHex } from '../lock/random';
+import type { Storage } from '../storage/storage';
 import type { Day } from './dates';
 import { say } from './message';
 
@@ -90,8 +92,7 @@ function cardOf(person: Person, contacts: Contact[], owner?: Person): Card {
   };
 }
 
-export async function loadPeople() {
-  const storage = openedStorage();
+async function readPeople(storage: Storage) {
   const [people, contacts, notes] = [
     await storage.execute(
       `SELECT * FROM person WHERE archived_at IS NULL
@@ -104,7 +105,7 @@ export async function loadPeople() {
       'SELECT * FROM note WHERE removed_at IS NULL ORDER BY added_at, rowid',
     ),
   ];
-  const next = {
+  return {
     people: people.rows.map(row => ({
       id: String(row.id),
       owner: row.is_owner === 1,
@@ -136,9 +137,20 @@ export async function loadPeople() {
       changedAt: String(row.changed_at),
     })),
   };
-  usePeople.setState(next);
-  const owner = next.people.find(p => p.owner);
-  const cards = next.people.map(p => cardOf(p, next.contacts, owner));
+}
+
+export async function loadPeople() {
+  const storage = shownStorage();
+  const next = await readPeople(storage);
+  // Another vault may have been opened meanwhile.
+  if (storage === shownStorage()) {
+    usePeople.setState(next);
+  }
+  // The emergency page is about the owner of this phone, whatever is shown here.
+  const own = openedStorage();
+  const mine = storage === own ? next : await readPeople(own);
+  const owner = mine.people.find(p => p.owner);
+  const cards = mine.people.map(p => cardOf(p, mine.contacts, owner));
   await keepCards(cards).catch(() =>
     say('While Vault is closed, the emergency page may show older details.'),
   );
@@ -168,14 +180,14 @@ export async function savePerson(
     at,
   ];
   if ('id' in who) {
-    await openedStorage().execute(
+    await shownStorage().execute(
       `UPDATE person SET name = ?, born = ?, blood = ?, allergies = ?,
          illnesses = ?, medicines = ?, abha = ?, home = ?, way_there = ?,
          changed_at = ? WHERE id = ?`,
       [...values, id],
     );
   } else {
-    await openedStorage().execute(
+    await shownStorage().execute(
       `INSERT INTO person
          (name, born, blood, allergies, illnesses, medicines, abha, home,
           way_there, changed_at, added_at, id, is_owner)
@@ -199,13 +211,13 @@ export async function saveContact(
     at,
   ];
   if ('id' in who) {
-    await openedStorage().execute(
+    await shownStorage().execute(
       `UPDATE contact SET name = ?, relation = ?, phone = ?, changed_at = ?
        WHERE id = ?`,
       [...values, who.id],
     );
   } else {
-    await openedStorage().execute(
+    await shownStorage().execute(
       `INSERT INTO contact
          (name, relation, phone, changed_at, added_at, id, person_id)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -222,12 +234,12 @@ export async function saveNote(
   const at = now();
   const values: Scalar[] = [note.label.trim(), note.value.trim(), at];
   if ('id' in who) {
-    await openedStorage().execute(
+    await shownStorage().execute(
       'UPDATE note SET label = ?, value = ?, changed_at = ? WHERE id = ?',
       [...values, who.id],
     );
   } else {
-    await openedStorage().execute(
+    await shownStorage().execute(
       `INSERT INTO note
          (label, value, changed_at, added_at, id, person_id, section)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -240,7 +252,7 @@ export async function saveNote(
 /** Nothing readable of it stays, only that there was one. */
 export async function removeContact(id: string) {
   const at = now();
-  await openedStorage().execute(
+  await shownStorage().execute(
     `UPDATE contact SET name = '', relation = NULL, phone = '',
        changed_at = ?, removed_at = ? WHERE id = ?`,
     [at, at, id],
@@ -250,7 +262,7 @@ export async function removeContact(id: string) {
 
 export async function removeNote(id: string) {
   const at = now();
-  await openedStorage().execute(
+  await shownStorage().execute(
     `UPDATE note SET label = '', value = '', changed_at = ?, removed_at = ?
      WHERE id = ?`,
     [at, at, id],

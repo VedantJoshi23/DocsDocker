@@ -1,46 +1,15 @@
 /**
- * Runs 1-sync.sql in a small Postgres on this computer and tries what each
+ * Runs the scripts in a small Postgres on this computer and tries what each
  * person may and may not do. Needs no network: node server/check.mjs
  */
-import { PGlite } from '@electric-sql/pglite';
-import { readFileSync } from 'node:fs';
+import { newPostgres } from './postgres.mjs';
 
-const db = new PGlite();
-// The parts of Supabase that the script builds on, as wide open as they can be there.
-await db.exec(`
-  create role anon; create role authenticated;
-  create schema auth; create schema storage;
-  create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable as
-    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint);
-  create table storage.objects (bucket_id text, name text, unique (bucket_id, name));
-  alter table storage.objects enable row level security;
-  create function storage.foldername(name text) returns text[] language sql as
-    $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
-  grant usage on schema public, auth, storage to anon, authenticated;
-  grant all on storage.objects to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated;
-  alter default privileges in schema public grant execute on functions to anon, authenticated;
-`);
-await db.exec(readFileSync(new URL('1-sync.sql', import.meta.url), 'utf8'));
+const { db, as, runScript } = await newPostgres();
+await runScript('1-sync.sql');
 
 const asha = '11111111-1111-4111-8111-111111111111';
 const ravi = '22222222-2222-4222-8222-222222222222';
 await db.query('insert into auth.users values ($1), ($2)', [asha, ravi]);
-
-const as = async (who, sql, params = []) => {
-  await db.exec(
-    who
-      ? `set role authenticated; set request.jwt.claim.sub = '${who}'`
-      : "set role anon; set request.jwt.claim.sub = ''",
-  );
-  try {
-    return (await db.query(sql, params)).rows;
-  } finally {
-    await db.exec('reset role');
-  }
-};
 
 let failed = 0;
 const report = (what, ok, more = '') => {
@@ -58,7 +27,9 @@ const refused = (what, who, sql, params) =>
     e =>
       report(
         what,
-        /permission denied|row-level|violates|check/.test(e.message),
+        /permission denied|row-level|violates|check|Not signed|Not the nominee/.test(
+          e.message,
+        ),
         e.message,
       ),
   );
@@ -198,6 +169,193 @@ await empty(
   'a file is never deleted',
   asha,
   'delete from storage.objects returning name',
+);
+
+// From here on, family sharing.
+await runScript('2-family.sql');
+const meera = '33333333-3333-4333-8333-333333333333';
+await db.query('insert into auth.users values ($1)', [meera]);
+await as(meera, 'insert into account (lock) values ($1)', [text]);
+
+const sig = 'a'.repeat(128);
+const signed =
+  'insert into change (id, body, secret, sig) values ($1, $2, $2, $3)';
+const share =
+  'insert into share (id, relative, nominee, letter) values ($1, $2, $3, $4)';
+const read = who => `select * from changes_of('${who}', 0, 500)`;
+const addFor = 'select add_for($1, $2::jsonb)';
+const entry = (n, more = {}) =>
+  JSON.stringify([{ id: id(n), body: text, secret: text, sig, ...more }]);
+
+await allowed('old phones carry on', ravi, add, [id(20), text]);
+await allowed('a signed change is added', asha, signed, [id(20), text, sig]);
+await refused('after that, unsigned ones are not', asha, add, [id(21), text]);
+await refused('nor strange signatures', asha, signed, [id(21), text, 'x']);
+await refused(
+  'nobody names another author',
+  asha,
+  'insert into change (id, body, sig, author) values ($1, $2, $3, $4)',
+  [id(21), text, sig, ravi],
+);
+await empty('without a share, nothing is read', ravi, read(asha));
+await refused('nor added', ravi, addFor, [asha, entry(30)]);
+await refused(
+  'nobody shares what is not theirs',
+  ravi,
+  'insert into share (owner, id, relative, nominee, letter) values ($1, $2, $3, false, $4)',
+  [asha, id(1), ravi, text],
+);
+await refused('nobody shares with themselves', asha, share, [
+  id(1),
+  asha,
+  false,
+  text,
+]);
+await allowed('a person shares with a relative', asha, share, [
+  id(1),
+  ravi,
+  false,
+  text,
+]);
+await refused('only once', asha, share, [id(2), ravi, false, text]);
+for (const who of [asha, ravi]) {
+  await allowed(
+    'both sides see the share',
+    who,
+    'select letter from share',
+    [],
+    rows => rows.length === 1,
+  );
+}
+await empty('nobody else does', meera, 'select * from share');
+await allowed(
+  'the relative reads the changes, without the second part',
+  ravi,
+  read(asha),
+  [],
+  rows => rows.length === 4 && rows.every(r => r.secret === null && r.body),
+);
+await allowed(
+  'from where they stopped, and not too many',
+  ravi,
+  `select * from changes_of('${asha}', 1, 2)`,
+  [],
+  rows => rows.map(r => r.seq).join() === '2,3',
+);
+await allowed(
+  'the own changes stay the own changes',
+  ravi,
+  'select account from change',
+  [],
+  rows => rows.length === 2 && rows.every(r => r.account === ravi),
+);
+await empty('it does not work the other way round', asha, read(ravi));
+await empty('nor for anybody else', meera, read(asha));
+await refused('nor without a sign-in', null, read(asha));
+await refused('a relative adds nothing', ravi, addFor, [asha, entry(30)]);
+await refused(
+  'not past the function either',
+  ravi,
+  'insert into change (account, id, body, sig) values ($1, $2, $3, $4)',
+  [asha, id(30), text, sig],
+);
+await allowed(
+  'a relative sees the files',
+  ravi,
+  'select name from storage.objects',
+  [],
+  rows => rows.length === 1,
+);
+await empty('others do not', meera, 'select name from storage.objects');
+await refused('a relative adds no file', ravi, put, [`${asha}/${id(30)}`]);
+await refused(
+  'a share is never changed',
+  asha,
+  'update share set nominee = true',
+);
+await refused('nor deleted', asha, 'delete from share');
+await allowed('a relative cannot end it', ravi, 'select end_share($1)', [
+  id(1),
+]);
+await allowed(
+  'so it still holds',
+  asha,
+  'select * from share where ended_at is null',
+  [],
+  rows => rows.length === 1,
+);
+
+await allowed('the owner ends it', asha, 'select end_share($1)', [id(1)]);
+await empty('then nothing is read', ravi, read(asha));
+await empty('and no file seen', ravi, 'select name from storage.objects');
+await refused('an ended share cannot come back', asha, share, [
+  id(1),
+  ravi,
+  false,
+  text,
+]);
+await allowed('but a new one can start, as nominee', asha, share, [
+  id(2),
+  ravi,
+  true,
+  text,
+]);
+await refused('there is one nominee', asha, share, [id(3), meera, true, text]);
+await allowed('and any number of relatives', asha, share, [
+  id(3),
+  meera,
+  false,
+  text,
+]);
+await allowed(
+  'the nominee gets the second part',
+  ravi,
+  read(asha),
+  [],
+  rows => rows.length === 4 && rows[3].secret === text,
+);
+await allowed('the nominee adds a change', ravi, addFor, [asha, entry(30)]);
+await allowed('twice does no harm', ravi, addFor, [asha, entry(30)]);
+await refused('it has to be signed', ravi, addFor, [
+  asha,
+  entry(31, { sig: null }),
+]);
+await refused('and have a proper id', ravi, addFor, [
+  asha,
+  entry(31, { id: 'x' }),
+]);
+await allowed(
+  'everybody sees who it came from',
+  meera,
+  read(asha),
+  [],
+  rows =>
+    rows.length === 5 &&
+    rows[4].author === ravi &&
+    Number(rows[4].seq) === 5 &&
+    rows.slice(0, 4).every(r => r.author === null),
+);
+await allowed('the nominee adds a file', ravi, put, [`${asha}/${id(30)}`]);
+await refused('only in that folder', ravi, put, [`${meera}/${id(30)}`]);
+await refused('and only a proper one', ravi, put, [`${asha}/x`]);
+await empty(
+  'the nominee changes no file',
+  ravi,
+  "update storage.objects set name = 'x' returning name",
+);
+await refused(
+  'the nominee shares nothing on',
+  ravi,
+  'insert into share (owner, id, relative, nominee, letter) values ($1, $2, $3, false, $4)',
+  [asha, id(9), meera, text],
+);
+await allowed('nor ends anything', ravi, 'select end_share($1)', [id(3)]);
+await allowed(
+  'the other share still holds',
+  meera,
+  'select * from share where ended_at is null',
+  [],
+  rows => rows.length === 1,
 );
 
 console.log(failed ? `${failed} FAILED` : 'All rules hold.');

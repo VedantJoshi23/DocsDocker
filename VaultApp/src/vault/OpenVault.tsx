@@ -3,6 +3,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { EmergencyScreen } from '../emergency/EmergencyScreen';
+import { clearFamily, loadFamily, showMine } from '../family/family';
+import { CodeScreen } from '../family/screens/CodeScreen';
+import { FamilyScreen } from '../family/screens/FamilyScreen';
+import { RelativeScreen } from '../family/screens/RelativeScreen';
+import { mayChange, useShown } from '../family/shown';
 import { showEmergency } from '../lock/lockStore';
 import { NumberAccessProvider } from '../number-access';
 import { keepSyncing } from '../sync/sync';
@@ -39,7 +44,11 @@ import { numberAccess } from './voice';
 const Stack = createNativeStackNavigator<VaultRoutes>();
 
 /** A file arrived while the vault is open: it goes first. */
-function takeArrival() {
+async function takeArrival() {
+  // It cannot go into a vault that may only be looked at.
+  if (!mayChange(useShown.getState().vault)) {
+    await showMine();
+  }
   loadArrival();
   openCheck();
 }
@@ -64,6 +73,7 @@ export function OpenVault() {
       loadBackup(),
       loadPeople(),
       loadPlaces(),
+      loadFamily(),
     ]).catch(() => say('Your vault could not be read.'));
     const stop = onArrival(takeArrival);
     const stopReminders = keepReminders();
@@ -79,6 +89,7 @@ export function OpenVault() {
       clearBackup();
       clearPeople();
       clearPlaces();
+      clearFamily();
     };
   }, []);
 
@@ -112,6 +123,9 @@ export function OpenVault() {
               <Stack.Screen name="Details" component={DetailsScreen} />
               <Stack.Screen name="Backup" component={BackupScreen} />
               <Stack.Screen name="Sync" component={SyncScreen} />
+              <Stack.Screen name="Family" component={FamilyScreen} />
+              <Stack.Screen name="Code" component={CodeScreen} />
+              <Stack.Screen name="Relative" component={RelativeScreen} />
               <Stack.Screen name="Info" component={InfoScreen} />
               <Stack.Screen name="Person" component={PersonScreen} />
               <Stack.Screen name="Contact" component={ContactScreen} />
