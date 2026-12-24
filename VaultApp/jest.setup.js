@@ -4,10 +4,6 @@ jest.mock(
   () => require('react-native-safe-area-context/jest/mock').default,
 );
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest'),
-);
-
 /** A phone with a lock set, whose owner is let in. Tests change `phone` to differ. */
 jest.mock('react-native-keychain', () => {
   const enums = jest.requireActual('react-native-keychain/src/enums');

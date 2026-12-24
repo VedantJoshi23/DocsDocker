@@ -2,6 +2,6 @@ module.exports = {
   preset: '@react-native/jest-preset',
   setupFiles: ['./jest.setup.js'],
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community|-async-storage)?|@react-navigation)/|react-native-|@scure/|@noble/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation)/|react-native-|@scure/|@noble/)',
   ],
 };

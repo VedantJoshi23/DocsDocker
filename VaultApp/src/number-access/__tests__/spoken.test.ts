@@ -1,4 +1,4 @@
-import { tabCommands } from '../../navigation/tabs';
+import { tabCommands } from '../../vault/tabs';
 import { numberTargets } from '../core/numbering';
 import { readbackText, resolveSpoken, saysCancel } from '../core/spoken';
 import type { Target } from '../core/types';

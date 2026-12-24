@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAppStore } from '../store/appStore';
 
 const MARGIN = 16;
 
@@ -52,15 +51,4 @@ export function useScrollReveal() {
   };
 
   return { scrollProps, onSectionLayout, reveal };
-}
-
-/** Returns the toast, revealing the section that shows it when it changes. */
-export function useRevealedToast(reveal: (key: string) => void, key: string) {
-  const toast = useAppStore(s => s.toast);
-  useEffect(() => {
-    if (toast !== null) {
-      reveal(key);
-    }
-  }, [toast, reveal, key]);
-  return toast;
 }
