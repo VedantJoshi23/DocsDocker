@@ -1,13 +1,13 @@
 ---
 id: DISC-DOMAIN-DISCOVERY
 title: Vault — Domain Discovery
-version: 0.3.0
+version: 0.4.0
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Discovery
 priority: High
@@ -68,7 +68,7 @@ The likely areas (KC-039), with what each would own:
 | Connected sources | Links to DigiLocker, Drive and Parivahan, and consent | The documents themselves | High |
 | Emergency | What to say, who to call, sending | The facts it reads out | High |
 | Personal details | Identity, insurance, vehicle and financial details | Emergency wording | High |
-| Nearby | Places, map, routes | The person's position | Low |
+| Nearby | Places, saved map, routes and spoken directions (KC-279) | The person's position | Medium |
 | Number access | Numbers, matching, read-back, the "yes" | What any command does | Medium |
 
 - **Accounts and family comes first.** Every other personal area must ask it "may
@@ -123,10 +123,13 @@ The likely areas (KC-039), with what each would own:
 
 Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
-- Relatives see what a person has sent them, and nothing else (KC-237).
+- Relatives see what a person has chosen to share with them, and nothing else (KC-275).
 - With no linked sources (KC-245), "Connected sources" becomes a way of adding
   documents, not an area of its own.
-- A nominee can add documents, and edit details and contacts (KC-247,
+- Two more areas are needed. **Sync** owns the encrypted copy on the server and knows
+  nothing about what is in it (KC-273). **Reminders** reads expiry dates from
+  Documents and sets the notifications (KC-281).
+- A nominee can add documents, and edit details and contacts (KC-282,
   KC-180), but may not unlink sources, share documents out, manage relatives or
   close the account (KC-181).
 

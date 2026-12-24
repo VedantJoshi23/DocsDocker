@@ -1,13 +1,13 @@
 ---
 id: DISC-USER-JOURNEYS
 title: Vault — User Journeys
-version: 0.5.0
+version: 0.6.0
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Discovery
 priority: High
@@ -77,6 +77,15 @@ phone tested, opening things and switching tabs worked (KC-057).
 
 None of these has a screen yet (KC-092).
 
+**New in the owner's plan for the real app** (KC-262)
+
+- **Add a document:** share or pick a file, check the details Vault has read, confirm
+  (KC-280). Reminders follow by themselves (KC-281).
+- **Start on a new phone:** sign in, then use the recovery words or a phone that is already
+  connected (KC-274).
+- **Get to a hospital:** pick a place on the saved map and follow spoken directions, with
+  no network needed (KC-279).
+
 ## Interpretation
 
 - **The everyday journeys are short and consistent.** Most take two or three steps,
@@ -133,9 +142,11 @@ None of these has a screen yet (KC-092).
 
 Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
-- **Sharing in the family:** two phones exchange QR codes once. After that, each person
-  sends their own "family pack" to whom they choose (KC-237). It cannot be taken
-  back (KC-238).
+- **Sharing in the family:** each person chooses which relatives see their documents, and
+  new ones then arrive by themselves (KC-275). What has reached a relative's phone
+  cannot be guaranteed to disappear (KC-277).
+- **Setting up:** sign in, use the phone's own lock, and learn voice and numbers. There is
+  no Aadhaar OTP (KC-278).
 - **A person without a phone:** one signed-in relative, the "keeper", looks after a
   profile for them (KC-175) and adds documents as they do their own
   (KC-246). This is not a sign-in of their own. A stand-in is named at the start,

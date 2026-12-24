@@ -1,13 +1,13 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.6.0
+version: 0.7.0
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Discovery
 priority: High
@@ -73,7 +73,9 @@ splash screen (KC-031). What each feature really does:
 | Show documents from a linked source | Missing: the source interface cannot fetch any | KC-096 |
 | View or share a document | Message only | KC-086 |
 | Save offline | Message only; says that no file was saved, and the mark is lost on closing the app | KC-209, KC-207 |
-| Warn about documents that are about to expire | Missing | KC-089 |
+| Warn about documents that are about to expire | Missing; the owner wants reminders on the phone | KC-089, KC-261 |
+| Add an image or PDF, and read its details automatically | Missing; the owner wants it | KC-222, KC-260 |
+| Same documents on several devices | Missing; the owner wants it | KC-258 |
 
 ### Setup and sources
 
@@ -92,7 +94,7 @@ splash screen (KC-031). What each feature really does:
 | Call a contact or service | Message only; says that nobody was called | KC-034, KC-209 |
 | Send location and details to all contacts | Message only; says that nothing was sent | KC-034, KC-209 |
 | Find nearby places, filter them, see directions | Sample; one travel time, labelled CAB | KC-091, KC-104 |
-| Real offline map | Missing; the nearby and route screens say so | KC-214, KC-216 |
+| Real offline map, with turn-by-turn navigation | Missing; the nearby and route screens say so. The owner wants it | KC-214, KC-216, KC-259 |
 | Start navigation | Message only | KC-086 |
 
 ### Personal information, accounts and family
@@ -118,8 +120,8 @@ splash screen (KC-031). What each feature really does:
 
 ## Hidden Assumptions
 
-- That expiry reminders are wanted. They come from an early design and from the
-  sample data, not from a request.
+- That a free map knows enough emergency places. Near Ahmedabad it lists few police
+  stations, fire stations and pharmacies (KC-269).
 - That the sample shows the right kinds of documents. No real family's papers have
   been looked at.
 
@@ -151,22 +153,30 @@ splash screen (KC-031). What each feature really does:
 - **Improve now, while it is a demo:** say that viewing and sharing a document
   are not real yet (KC-217).
 - **Improve next, in this order:** as set out in `ADR-0002`: a lock and storage, adding
-  documents, backup, emergency, family packs, then profiles and nominees.
+  documents with their details and reminders, sync and backup, emergency, family, then the
+  offline map.
 - **Remove:** nothing.
 
 ## Proposals, not confirmed by the owner
 
 Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-020, EVD-038).
 
-- **Expiry:** a quiet line in the app for documents near expiry (KC-110).
 - **Languages:** test Hindi next (KC-111); Gujarati perhaps later (KC-112).
 - **Finding documents:** categories and search are enough for now (KC-123).
 - **Sharing:** a copy through the phone's share sheet, after consent, with a "yes"
-  when started by voice or keypad (KC-252, KC-135).
+  when started by voice or keypad (KC-283, KC-135).
 - **Sharing a relative's document:** not allowed (KC-172).
-- **Navigating:** opens Google Maps (KC-252).
 - **Paper documents:** photographed, then shared into Vault (KC-242).
 - **Real calls and SOS:** never connected while a sample address is shown (KC-137).
+
+## Approved by the owner on 2026-12-24
+
+Part of the plan in `ADR-0002` (KC-262):
+
+- **Reading details:** on the phone, and confirmed by the person before an expiry date is
+  saved (KC-280).
+- **Reminders:** 30 days, 7 days and 1 day before, and on the day (KC-281).
+- **Map:** saved on the phone, with spoken directions (KC-279).
 
 ## Review
 

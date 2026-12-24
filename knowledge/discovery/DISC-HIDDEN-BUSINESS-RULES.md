@@ -1,13 +1,13 @@
 ---
 id: DISC-HIDDEN-BUSINESS-RULES
 title: Vault — Hidden Business Rules
-version: 0.4.0
+version: 0.5.0
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Discovery
 priority: High
@@ -99,6 +99,10 @@ guess, so they are kept on purpose and not broken by accident.
 22. "No deletion is acceptable" (KC-169): no document has a delete button, but owners
     can close their own account (KC-197).
 23. Nothing changes in Vault when an owner dies (KC-167).
+24. Documents are encrypted before they leave the phone, so the server cannot read them
+    (KC-273).
+25. No expiry date is saved until the person has confirmed it (KC-280).
+26. A reminder on the lock screen never names the document (KC-281).
 
 ## Interpretation
 
@@ -152,12 +156,13 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 - Real calls and SOS are never connected while a sample address is shown
   (KC-137).
 - **Relatives** may not share someone else's document out of Vault (KC-172).
-- **Nominee:** one at first. They add documents on their own phone and send them back
-  in a pack (KC-247), and may edit details and contacts (KC-180). They may
+- **Nominee:** one at first. They add documents on their own phone, and
+  these arrive through sync (KC-282). They may edit details and contacts (KC-180). They may
   not share out, manage relatives, name a nominee or close the account
   (KC-181). The owner can see what they changed (KC-182).
-- **Packs:** a phone accepts changes only from the person, their keeper or their nominee
-  (KC-239). What was sent cannot be taken back (KC-238).
+- **Sync:** a change counts only if it comes from the person, their keeper or their nominee,
+  and nothing in sync deletes a document (KC-276). What has reached a relative's
+  phone cannot be guaranteed to disappear (KC-277).
 - **Replace and archive** stand in for a delete button (KC-244).
 - **Closing an account** removes Vault's copies, never the originals. Only its owner can
   do it (KC-186).

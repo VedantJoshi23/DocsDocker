@@ -1,13 +1,13 @@
 ---
 id: DISC-DATA-MODEL
 title: Vault — Data Model
-version: 0.3.0
+version: 0.4.0
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Discovery
 priority: High
@@ -77,7 +77,7 @@ it can hold several people's real documents.
   edit, manage or send, needs each record to belong to a person.
 - **Repeated facts are a safety risk, not just untidy.** If a blood group is
   corrected in one place and not in the SOS script, responders get the old one.
-- **Text dates block expiry warnings**, and identity numbers are masked
+- **Text dates block the reminders the owner wants** (KC-261), and identity numbers are masked
   inconsistently: the licence number is shown in full (KC-143).
 
 A first shape, for `domain-discovery` and architecture to test:
@@ -86,7 +86,7 @@ A first shape, for `domain-discovery` and architecture to test:
 Person ──owns──> Document ──from──> Connected source
   │  └──has──> Emergency details, Contacts, Personal details
   │
-  ├──member of──> Family group      (view only; each person sends their own: proposal, KC-237)
+  ├──member of──> Family group      (view only; each person chooses who sees theirs: proposal, KC-275)
   ├──looked after by──> Person      (keeper, for someone with no sign-in: proposal, KC-175)
   ├──managed by──> Person           (nominee, owner approves)
   └──signs in with──> Sign-in       (kept separate: proposal, KC-133)
@@ -122,7 +122,6 @@ Person ──owns──> Document ──from──> Connected source
 | --- | --- |
 | Can a document belong to more than one person? | This investigation (owner), when accounts are designed |
 | Which identity numbers does Vault need in full, if any? | `technical-architecture` |
-| Does Vault store copies of documents, or fetch them each time? Offline-first suggests copies. | `technical-architecture` |
 
 ## Recommendations
 
@@ -138,7 +137,9 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 
 - Record a person and a sign-in separately (KC-133). People without a phone need this:
   their profile has no sign-in (KC-175).
-- Store the relatives a person sends their pack to (KC-237).
+- Store the relatives who may see a person's documents (KC-275).
+- Store expiry as a real date, with whether it was read or typed, and that the person
+  confirmed it (KC-280). Reminders are worked out from it (KC-281).
 - Keep every version of a document, who added it and from where (KC-244,
   KC-243).
 

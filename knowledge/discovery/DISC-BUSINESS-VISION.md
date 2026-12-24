@@ -1,13 +1,13 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.5.0
+version: 0.6.0
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Discovery
 priority: High
@@ -47,7 +47,7 @@ must never compromise on.
 - A demo for now. It will hold real documents later (KC-062). The demo is finished.
   Work on the real app, first of all for the owner's own family, starts on 2026-12-24
   (KC-219). It should be free (KC-220) with few legal duties
-  (KC-221).
+  (KC-221). The owner approved the plan for it on 2026-12-24 (KC-262).
 
 **Who it is for**
 
@@ -68,7 +68,11 @@ must never compromise on.
   handoff calls this the core of the product (KC-003). Both now reach every
   screen after setup (KC-203).
 - Documents are gathered from places such as DigiLocker and Drive. Adding an image or
-  PDF by hand is acceptable too (KC-222).
+  PDF by hand is acceptable too (KC-222). Details such as expiry dates are to be
+  read from them automatically (KC-260), with reminders on the phone (KC-261).
+- Documents and accounts can be reached from several devices (KC-258).
+- Emergency places near the user are shown on an offline map with turn-by-turn navigation
+  (KC-259).
 - Vault only gathers documents. The accounts they come from handle what happens after
   a death (KC-167), and "no deletion is acceptable" (KC-169). Owners can
   still close their own account (KC-197).
@@ -122,8 +126,8 @@ oldest, can reach them by voice or by number.*
   (proposal, KC-175).
 - **Relatives are happy to share all their documents.** There is no plan for hiding a
   single one, and in a group more people see them.
-- **The connected services will allow this.** Nothing has been checked about
-  partner access or terms for DigiLocker or Drive.
+- **People will share or pick files themselves.** Vault cannot connect to DigiLocker
+  directly, because that is for registered organisations only (KC-224).
 
 ## Strengths
 
@@ -147,12 +151,12 @@ oldest, can reach them by voice or by number.*
 | --- | --- |
 | How will success be measured? Open; does not block Discovery. | This investigation (owner) |
 | Which languages should voice understand, and which first? | `feature-inventory` |
-| What do Indian privacy law and the DigiLocker and Drive terms require before real documents are stored? | `technical-architecture` |
+| What does Indian privacy law require before outside families use Vault? | `technical-architecture` |
 
 ## Recommendations
 
 - **Keep:** voice and number access as the core; seniors as first-class users;
-  documents only from connected accounts; offline-first.
+  offline-first.
 - **Improve:** design accounts, family links and nominees before adding other
   features; set security and privacy requirements before any real document goes
   in; try the demo with at least one senior.
@@ -182,6 +186,8 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 - **Revision 0.4.0:** the owner's answers on groups, people without a phone, death,
   nominees and deletion.
 - **Revision 0.4.1:** the owner settled what relatives see.
+- **Revision 0.6.0:** the owner's wishes for the real app: several devices, details read
+  automatically, reminders, and offline navigation.
 
 ## Confidence Level
 

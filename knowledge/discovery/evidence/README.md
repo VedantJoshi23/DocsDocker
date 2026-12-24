@@ -906,6 +906,7 @@ claims:
     confidence: 57
     evidence_ids: [EVD-015]
     investigation: feature-inventory
+    superseded_by: KC-281
   - id: KC-111
     statement: "Hindi is the next language to test for voice."
     status: inference
@@ -2020,6 +2021,7 @@ claims:
     confidence: 78
     evidence_ids: [EVD-038, EVD-036, EVD-037]
     investigation: technical-architecture
+    superseded_by: KC-273
   - id: KC-237
     statement: "Family sharing works by an encrypted file, the \"family pack\", sent through WhatsApp or any app and opened in Vault. The sender chooses who gets it, so nobody's documents are seen unless they send them."
     status: inference
@@ -2027,18 +2029,21 @@ claims:
     evidence_ids: [EVD-038, EVD-036]
     investigation: user-journeys
     notes: "Phones first exchange QR codes, face to face or on a video call. Opening a pack from WhatsApp has not been tried."
+    superseded_by: KC-275
   - id: KC-238
     statement: "A relative keeps what they were sent. Vault cannot take it back, and must say so plainly."
     status: inference
     confidence: 80
     evidence_ids: [EVD-038]
     investigation: user-journeys
+    superseded_by: KC-277
   - id: KC-239
     statement: "Each pack is signed. A phone accepts changes to a person's records only from that person, their keeper or their nominee, and no pack can delete anything."
     status: inference
     confidence: 76
     evidence_ids: [EVD-038]
     investigation: hidden-business-rules
+    superseded_by: KC-276
   - id: KC-240
     statement: "If sending packs becomes a nuisance, phones can exchange the same encrypted files through one Google account made for the family."
     status: inference
@@ -2046,6 +2051,7 @@ claims:
     evidence_ids: [EVD-038, EVD-037]
     investigation: technical-architecture
     notes: "Risks: any phone could empty it, and Google might lock an account used on many phones."
+    superseded_by: KC-273
   - id: KC-241
     statement: "Documents are added by sharing them into Vault from DigiLocker, WhatsApp, Gmail or Drive, or by picking an image or PDF. Linking to DigiLocker, Drive and Parivahan is dropped."
     status: inference
@@ -2088,12 +2094,14 @@ claims:
     confidence: 74
     evidence_ids: [EVD-038]
     investigation: hidden-business-rules
+    superseded_by: KC-282
   - id: KC-248
     statement: "Setup asks for a name, uses the phone's own fingerprint or PIN, and teaches voice and numbers. There is no OTP. The phone owner's emergency screen opens without unlocking Vault."
     status: inference
     confidence: 76
     evidence_ids: [EVD-038]
     investigation: user-journeys
+    superseded_by: KC-278
   - id: KC-249
     statement: "No real document goes in until an encrypted backup has been restored on another phone. It opens with recovery words kept on paper."
     status: inference
@@ -2118,6 +2126,7 @@ claims:
     confidence: 68
     evidence_ids: [EVD-038, EVD-037]
     investigation: feature-inventory
+    superseded_by: KC-279
   - id: KC-253
     statement: "Speech is recognised on the phone by default. Where the phone cannot, Vault starts with the keypad and asks once before sound may leave the phone."
     status: inference
@@ -2150,29 +2159,230 @@ claims:
     investigation: technical-architecture
 ```
 
+## EVD-039
+
+```yaml
+id: EVD-039
+type: conversation
+source: "Owner's messages on 2026-12-24 about the plan for the real app"
+received: 2026-12-24
+summary: "Three objections to the first plan, two additions, and the owner's approval of the revised plan."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-258
+    statement: "The owner wants Supabase, so that documents and accounts can be reached from several devices and a copy stays on a server."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-039]
+    investigation: technical-architecture
+  - id: KC-259
+    statement: "The owner wants offline maps from OpenStreetMap or similar, showing emergency services near the user with turn-by-turn navigation, as in their other app, Kairos."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-039]
+    investigation: feature-inventory
+  - id: KC-260
+    statement: "The owner wants details such as expiry dates read automatically from the PDFs and images a user adds."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-039]
+    investigation: feature-inventory
+  - id: KC-261
+    statement: "The owner wants local notifications for reminders."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-039]
+    investigation: feature-inventory
+  - id: KC-262
+    statement: "On 2026-12-24 the owner approved the revised plan with Supabase hosted by Supabase, and asked for the documents to be updated and step 1 started."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-039]
+    investigation: recommendations
+  - id: KC-263
+    statement: "The owner has created a Supabase account, and has a Google Play registration and a paid account."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-039]
+    investigation: technical-architecture
+    notes: "Read as a paid Google Play developer account. No keys or account details are kept here."
+```
+
+## EVD-040
+
+```yaml
+id: EVD-040
+type: other
+source: "Official pages of Supabase, Android, Google Play and ML Kit, project pages of Valhalla Mobile and Notifee, the Kairos repository, and OpenStreetMap, read on 2026-12-24"
+received: 2026-12-24
+summary: "Limits and facts behind the revised plan."
+pipeline: "vision docs / conversation"
+processed: true
+claims:
+  - id: KC-264
+    statement: "Supabase's free plan gives 1 GB of files, 50 MB for one file, 500 MB of database and 5 GB of downloads a month. It has no automatic backups. A project pauses after a week of low activity and can be restored for up to a year."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-040]
+    investigation: technical-architecture
+  - id: KC-265
+    statement: "Running Supabase on one's own server needs at least 4 GB of memory, 2 processor cores and a 40 GB disk, and makes security, updates and backups the operator's job. Kairos's documents say its server has about 2.4 GB of memory free."
+    status: fact
+    confidence: 93
+    evidence_ids: [EVD-040]
+    investigation: technical-architecture
+  - id: KC-266
+    statement: "Google will require apps on certified Android phones to be registered by their developer, worldwide from 2027. A Play Console account can also register apps given out outside Google Play. Unregistered apps can still be installed after a one-time setup with a 24-hour wait."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-040]
+    investigation: technical-architecture
+    notes: "The 24-hour wait comes from press reports. This does not mean an app must be on Google Play."
+  - id: KC-267
+    statement: "Kairos works out its routes online. Offline it keeps following the last route. Its offline map packs are specified but have no code yet. Its own turn-by-turn engine is plain Kotlin under the Apache-2.0 licence."
+    status: fact
+    confidence: 92
+    evidence_ids: [EVD-040]
+    investigation: technical-architecture
+    notes: "Read from a copy of the public repository."
+  - id: KC-268
+    statement: "Valhalla Mobile is a free library that works out routes on the phone, from OpenStreetMap data stored there."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-040]
+    investigation: technical-architecture
+    notes: "From its own project page."
+  - id: KC-269
+    statement: "In OpenStreetMap, an area covering Ahmedabad and Gandhinagar lists 868 hospitals (46 with a phone number), 34 police stations, 7 fire stations, 12 pharmacies (none with opening hours) and no ambulance stations."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-040]
+    investigation: feature-inventory
+    notes: "Counted on 2026-12-24."
+  - id: KC-270
+    statement: "Google's ML Kit reads text in pictures on the phone, free, in Latin and Devanagari script but not Gujarati. It adds about 4 MB to the app for each script and processor type."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-040]
+    investigation: technical-architecture
+  - id: KC-271
+    statement: "Notifee, a well-known notification library for React Native, is no longer maintained. Its page points to expo-notifications and to a community fork, react-native-notify-kit."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-040]
+    investigation: technical-architecture
+  - id: KC-272
+    statement: "Google Play limits the SMS permission, but lists sending SMS alerts in an emergency as a use it may allow after review."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-040]
+    investigation: technical-architecture
+```
+
+## EVD-041
+
+```yaml
+id: EVD-041
+type: other
+source: "The revised plan as shown to the owner on 2026-12-24"
+received: 2026-12-24
+summary: "What was decided. The owner approved the plan as a whole (KC-262); lower confidence marks details that were not put to them one by one."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-273
+    statement: "Documents are encrypted on the phone before they are uploaded to Supabase, which holds only scrambled files. It still sees account emails, file sizes and sync times. Each phone keeps its own copy for offline use."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-041, EVD-039]
+    investigation: technical-architecture
+  - id: KC-274
+    statement: "A new phone needs the sign-in, and either the recovery words or a phone that is already connected. A password reset alone cannot open documents."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-041, EVD-039]
+    investigation: technical-architecture
+  - id: KC-275
+    statement: "Family sharing is automatic through Supabase. Each person chooses which relatives see their documents and emergency details."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-041, EVD-039]
+    investigation: user-journeys
+    notes: "Automatic sharing was approved. Choosing who sees them carries on from the earlier proposal."
+  - id: KC-276
+    statement: "Only the person, their keeper or their nominee can change that person's records. The server's access rules and a signature on each change both enforce it, and nothing in sync deletes a document."
+    status: inference
+    confidence: 76
+    evidence_ids: [EVD-041, EVD-038]
+    investigation: hidden-business-rules
+  - id: KC-277
+    statement: "Removing a relative stops anything new from reaching them. What is already on their phone cannot be guaranteed to disappear, and Vault must say so plainly."
+    status: inference
+    confidence: 80
+    evidence_ids: [EVD-041, EVD-038]
+    investigation: user-journeys
+  - id: KC-278
+    statement: "Setup signs in to a Supabase account, uses the phone's own fingerprint or PIN, and teaches voice and numbers. There is no Aadhaar OTP. The phone owner's emergency screen opens without unlocking Vault."
+    status: inference
+    confidence: 78
+    evidence_ids: [EVD-041, EVD-038]
+    investigation: user-journeys
+    notes: "Whether the sign-in uses a password or an emailed code is not decided."
+  - id: KC-279
+    statement: "The map and route screens stay and become real: a saved map of the family's area, routes worked out on the phone and spoken directions. The family can add missing places, and 100, 108 and 112 stay the main buttons."
+    status: fact
+    confidence: 92
+    evidence_ids: [EVD-041, EVD-039]
+    investigation: feature-inventory
+  - id: KC-280
+    statement: "Details are read on the phone, directly from PDFs with real text and by ML Kit from pictures. The person confirms them, and no expiry date is saved without that. No online AI is used."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-041, EVD-039]
+    investigation: feature-inventory
+  - id: KC-281
+    statement: "The phone sets its own reminders for 30 days, 7 days and 1 day before a document expires, and on the day. The lock screen does not name the document, and Home shows what is expiring as well."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-041, EVD-039]
+    investigation: feature-inventory
+  - id: KC-282
+    statement: "A nominee adds documents to the owner's records from their own phone, and they reach the owner through sync."
+    status: inference
+    confidence: 74
+    evidence_ids: [EVD-041, EVD-038]
+    investigation: hidden-business-rules
+  - id: KC-283
+    statement: "Sharing a document outside the family uses the phone's share sheet, after consent."
+    status: inference
+    confidence: 72
+    evidence_ids: [EVD-041, EVD-038]
+    investigation: feature-inventory
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 33 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 39 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 32 | 68 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 42 | 75 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 53 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 16 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
-| `recommendations` | 4 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
+| `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps
 
 **Held for the owner's read-through**
 
-1. `ADR-0001` and `ADR-0002`, the plan for the real app, and the steps proposed for
-   people without a phone and nominees (KC-175, KC-180).
-2. The rest of Business Vision, the Feature Inventory, expiry warnings
-   (KC-110), the measure of success (KC-127) and the name "vault
+1. The steps proposed for people without a phone and nominees (KC-175, KC-180).
+   The plan itself, `ADR-0001` and `ADR-0002`, was approved on 2026-12-24 (KC-262).
+2. The rest of Business Vision, the Feature Inventory, the measure of success (KC-127) and the name "vault
    manager" (KC-140).
 
 **Before real documents go in**
@@ -2180,7 +2390,8 @@ claims:
 3. The lock, encryption and real position listed in KC-250. A check of the
    law by someone qualified is needed before any outside family uses Vault
    (KC-257).
-4. A working backup and restore, tried on a second phone (KC-249).
+4. A working backup and restore, and a working sync, tried on a second phone
+   (KC-249, KC-273).
 5. Today's app has no lock or encryption (KC-046), and its SOS address is
    fixed (KC-191).
 

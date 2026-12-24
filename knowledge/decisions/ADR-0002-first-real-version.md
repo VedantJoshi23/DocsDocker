@@ -1,13 +1,13 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 0.1.0
-status: Proposal
+version: 1.0.0
+status: Approved
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Decision
 priority: High
@@ -26,15 +26,15 @@ tags:
   - plan
   - android
 risk: Medium
-complexity: Medium
+complexity: High
 ---
 
 # ADR-0002 — First Real Version, Its Scope and Build Order
 
 Claim numbers (`KC-`) refer to the [evidence log](../discovery/evidence/README.md).
 
-Decided by the owner's proxy and mediator, which are AI agents, at the owner's request
-(KC-223). **The owner has not approved it yet.**
+The owner approved this plan on 2026-12-24 (KC-262). Points marked *(detail)* were not
+put to them one by one, and can be changed without a new decision.
 
 ## Context
 
@@ -45,11 +45,10 @@ of those are closed to a private person, and each has a free way round.
 | --- | --- | --- |
 | Linking DigiLocker | Registered organisations only, no keeping of documents, yearly audit (KC-224) | In DigiLocker, press Share and choose Vault (KC-225) |
 | Linking Drive and Parivahan | Google's review; Parivahan comes through DigiLocker | Share or pick the file (KC-241) |
-| Aadhaar OTP | Appointed organisations only (KC-226) | No OTP: the phone's own lock, and QR codes between relatives (KC-248) |
+| Aadhaar OTP | Appointed organisations only (KC-226) | A Supabase sign-in and the phone's own lock (KC-278) |
 | SOS by SMS | Needs a permission switched on once per phone (KC-234) | Vault sends it from the phone's own SIM (KC-251) |
 | Calling 100, 108 or 112 | Android does not let an app place the call (KC-233) | The dialler opens with the number filled in |
-| Offline map and routes | A real map is a project of its own | The family's saved places, then Google Maps (KC-235) |
-| Play Store | Not needed for one family | Install from a file, with Google's free registration (KC-231) |
+| Offline map and routes | No free service does it whole | OpenStreetMap, saved on the phone, with a route planner that runs on it (KC-268) |
 
 ## Options Considered
 
@@ -67,48 +66,71 @@ of those are closed to a private person, and each has a free way round.
 - **Add documents:** share into Vault, or pick an image or PDF (KC-241). A
   "Use this picture?" check comes before saving. Each document says who added it and from
   where, never that it is verified (KC-243).
+- **Read the details automatically** (KC-280), on the phone and offline:
+  1. a PDF with real text is read directly;
+  2. a photo or scan is read by Google's ML Kit, in English and Hindi but **not Gujarati**
+     (KC-270);
+  3. rules for each kind of document find the number, name, issuer and expiry date;
+  4. the person sees them beside the picture, and **no expiry date is saved until they
+     approve it**. Anything unreadable is typed in.
+
+  No online AI service is used, because it would send identity papers to another company.
+- **Reminders** (KC-281), set by the phone itself with no network: 30 days, 7 days and
+  1 day before a document expires, and on the day. The lock screen says only "A document
+  expires in 7 days". Battery savers can delay notifications, so Home shows it too.
 - **No delete button:** "Replace" keeps the old version, and "Archive" hides a document
   (KC-244).
 - **Emergency:** the person's own details, real position and its age, and SMS sent after
   the "yes", with "sent" or "failed" for each contact (KC-251). It opens without
   unlocking Vault.
 - **Family:** one family. Profiles for people without a phone (KC-175), then a nominee.
+- **Map and navigation** (KC-279): a saved map of the family's area, spoken turn-by-turn
+  directions, and routes worked out on the phone. Kairos, the owner's other app, gives the
+  map set-up and the turn-by-turn engine (KC-267).
 - **Speech:** on the phone by default; Vault asks once before sound may leave it
   (KC-253).
 - **Voice and numbers** work on every new screen after setup, as they do today.
+
+**What the map cannot promise.** OpenStreetMap lists many hospitals near Ahmedabad but few
+police stations, fire stations and pharmacies, few phone numbers and no opening hours
+(KC-269). So the family can add missing places, Vault never says "open now", and 100, 108
+and 112 stay the main buttons.
 
 **Build order, with the owner's review after each screen**
 
 | Step | What | Done when |
 | --- | --- | --- |
-| 1 | Quick checks on a phone: sharing from DigiLocker, opening a file from WhatsApp, sending an SMS | Each one works, or has another way |
+| 1 | Quick checks: sharing a file in, sending an SMS, reading a sample document, an offline route | Each one works, or has another way |
 | 2 | New app: name, lock, encrypted storage | It opens only with the phone's lock, and its files are unreadable outside it |
-| 3 | Add, view and search documents | A test document can be added, found by voice and opened |
-| 4 | Backup and restore | A backup opens on a second phone. **Real documents can go in from here** |
+| 3 | Add documents, read their details, set reminders | A test document can be added, found by voice and opened, and its reminder arrives |
+| 4 | Supabase sign-in and sync, and the backup file | A second phone gets the documents, and a backup opens on it. **Real documents can go in from here** |
 | 5 | Personal and emergency details, calls, SOS | A test SOS reaches a relative. Never tested with 100, 108 or 112 |
-| 6 | Family pack | A relative opens the owner's pack on their own phone |
-| 7 | Profiles for people without a phone, then a nominee | A parent's papers can be managed for them |
-| 8 | Expiry reminders, and Nearby | |
+| 6 | Family sharing, profiles for people without a phone, then a nominee | A relative sees the owner's documents, but not their ID numbers |
+| 7 | Offline map and navigation | A route to a hospital works in flight mode |
 
-**Left for later:** the shared Google account, scanning inside Vault, reading text off
-documents, several groups, stand-ins for keepers, a printed emergency card, iPhone.
+**Left for later:** scanning inside Vault, reading QR codes, several groups, stand-ins for
+keepers, a printed emergency card, iPhone.
 
 ## Consequences
 
-- The "Connected sources" section becomes "Add documents", and the map and route screens
-  go (KC-252).
-- Voice stops at the edge of Vault: it cannot work inside the camera, the share menu, the
-  dialler or Google Maps.
-- **Only the owner can do these:** Google's free developer registration, before it becomes
-  required; accepting their phone plan's SMS charges; and keeping the signing key and
-  recovery words safe.
-- Signing keys, family details and real documents never go into the public repository
-  (KC-256).
+- The "Connected sources" section becomes "Add documents". The map and route screens stay,
+  and become real.
+- **Installing:** from a file. The app's name must be registered with Google before
+  that becomes required worldwide in 2027; the owner's Play account can do it
+  (KC-263, KC-266). A Play release stays possible, but SOS texting would need
+  Google's approval as an emergency use (KC-272).
+- Voice stops at the edge of Vault: it cannot work inside the camera, the share menu or the
+  dialler.
+- **Only the owner can do these:** registering the app's name with Google; accepting their
+  phone plan's SMS charges; and keeping the signing key and recovery words safe.
+- Signing keys, family details, Supabase's secret keys and real documents never go into the
+  public repository (KC-256).
 
 ## Revisit Criteria
 
 - A check in step 1 fails.
 - Someone in the family who needs the app uses an iPhone. The owner will be asked which
   phones the family uses before step 6.
+- The offline route data is too large for the family's phones.
 - Customers appear, and an organisation is registered. DigiLocker's official route can
   then be looked at again.

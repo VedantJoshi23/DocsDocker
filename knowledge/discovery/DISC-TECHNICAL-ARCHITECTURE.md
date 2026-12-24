@@ -1,13 +1,13 @@
 ---
 id: DISC-TECHNICAL-ARCHITECTURE
 title: Vault — Technical Architecture
-version: 0.3.0
+version: 0.4.0
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 milestone: M1
 category: Discovery
 priority: High
@@ -76,16 +76,23 @@ which decisions are still open.
 
 - **The app is a well-made front with nothing behind it.** That suits a demo. For
   real use, the missing half is larger than the half that exists.
-- **A server is not needed for one family.** Each phone can keep its own documents and
-  share them as encrypted files (KC-236, KC-237). The price is that sharing
-  is by hand, and access cannot be withdrawn. `ADR-0001` compares the options.
+- **A server can hold a family's documents without being able to read them.** The owner
+  chose hosted Supabase (KC-258, KC-262). Documents are encrypted on the
+  phone first, and each phone keeps its own copy (KC-273). `ADR-0001` compares
+  the options.
+- **Sync is not a backup.** The free plan has none (KC-264), and a mistake on one
+  phone reaches the others, so the separate backup file stays (KC-249).
 - **Offline and withdrawing access pull against each other.** A phone that is offline
-  keeps its copies until it next connects.
+  keeps its copies until it next connects, and what is there cannot be guaranteed to
+  disappear (KC-277).
 - **On Android, passing sound to the recogniser is a repair for one phone's
   behaviour** (KC-060). Other phones may behave differently.
 
 ## Hidden Assumptions
 
+- That a small daily sync is enough to stop the free server from pausing (KC-264).
+  Supabase does not promise it.
+- That offline routes fit on the family's phones (KC-268). It has not been tried.
 - That sharing from DigiLocker and WhatsApp into Vault works well on the family's phones.
   Fetching from DigiLocker directly is for organisations only (KC-224).
 - That a family can manage DigiLocker for someone without a phone. Its code goes to the
@@ -113,7 +120,7 @@ which decisions are still open.
 
 | Question | Belongs to |
 | --- | --- |
-| Does the owner approve `ADR-0001` and `ADR-0002`? | The owner |
+| Does sign-in use a password or an emailed code (KC-278)? | Architecture, with the owner, before step 4 |
 | What does Indian privacy law require once outside families use Vault? | Someone qualified, before the first of them |
 | Should voice stop, or warn, when speech would leave the phone (KC-103)? | Architecture, with the owner |
 
@@ -139,4 +146,5 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 
 ## Confidence Level
 
-**Fact (95%) for how the app is built.** **Inference (78%) that one family can do without a server.**
+**Fact (95%) for how the app is built.** **Fact (95%) for the choice of
+hosted Supabase. Inference (78%) for how keys and sharing will work.**
