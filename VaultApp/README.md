@@ -39,6 +39,23 @@ cd android
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
+### Your own signing key
+
+Android takes an update only if it is signed with the same key as the app on the phone. Until you
+make a key of your own, Vault is signed with one that everybody has, so do not keep real documents
+in it. Make the key once:
+
+```sh
+sh scripts/make-signing-key.sh
+```
+
+It goes into the folder `Vault signing key` in your home folder, and every later build uses it.
+Copy that folder to two safe places. If it is lost, no phone can ever update Vault again.
+
+A phone that has Vault with the old key must remove it first, **which erases the vault on that
+phone**. Before that, save a backup in Vault, and bring it back on another phone to be sure that it
+opens.
+
 ## Check
 
 ```sh

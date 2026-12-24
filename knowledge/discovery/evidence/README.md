@@ -2964,6 +2964,7 @@ claims:
     evidence_ids: [EVD-054]
     investigation: technical-architecture
     notes: "Not tried on a phone yet."
+    superseded_by: KC-349
   - id: KC-347
     statement: "The app has 124 TypeScript source files, 304 automated tests, 28 Android unit tests, 81 checks of the server's rules and 14 checks for a real phone. All passed on 2026-12-24."
     status: fact
@@ -2972,19 +2973,72 @@ claims:
     investigation: repo-structure
 ```
 
+## EVD-055
+
+```yaml
+id: EVD-055
+type: conversation
+source: "The owner's message after trying family sharing on their two phones, 2026-12-24"
+received: 2026-12-24
+summary: "Family sharing works between two accounts on two phones."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-348
+    statement: "Sharing a vault, the nominee, ending the sharing and two people sharing with each other all worked for the owner, on a Nothing and a Motorola phone with two accounts and the real server."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-055]
+    investigation: feature-inventory
+    notes: "The owner's word. They played both people; no relative has tried it yet."
+  - id: KC-349
+    statement: "The QR code is read by Google Play services, so Vault does not ask for the camera. Joining worked on the owner's phones."
+    status: fact
+    confidence: 93
+    evidence_ids: [EVD-054, EVD-055]
+    investigation: technical-architecture
+    notes: "That the code was scanned follows from sharing having worked: there is no other way to join."
+```
+
+## EVD-056
+
+```yaml
+id: EVD-056
+type: code
+source: "VaultApp/android/app/build.gradle and VaultApp/scripts/make-signing-key.sh, tried with a throwaway key, 2026-12-24"
+received: 2026-12-24
+summary: "How Vault gets the owner's own signing key."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-350
+    statement: "Until now every build was signed with React Native's debug key, which is in the public repository. Anybody could make an app that a phone takes as an update of Vault."
+    status: fact
+    confidence: 98
+    evidence_ids: [EVD-056]
+    investigation: technical-debt
+    notes: "Real documents wait until this is replaced on both phones."
+  - id: KC-351
+    statement: "The build uses the owner's own key once it exists, from a folder outside the project. The owner has not made it yet. Changing the key means removing Vault from each phone, which erases its vault, so a backup has to be opened on another phone first."
+    status: fact
+    confidence: 96
+    evidence_ids: [EVD-056]
+    investigation: technical-debt
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 50 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 51 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
 | `technical-architecture` | 67 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
-| `technical-debt` | 20 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
+| `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps

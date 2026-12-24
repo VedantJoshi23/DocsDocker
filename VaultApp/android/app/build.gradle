@@ -16,6 +16,14 @@ if (serverFile.exists() && !storageCheck) {
     }
 }
 
+/** The owner's own key, outside the project. Made once by scripts/make-signing-key.sh. */
+def keyFolder = new File(System.getenv("VAULT_KEY_DIR") ?: System.getProperty("user.home") + "/Vault signing key")
+def ownKey = keyFolder.exists() && !storageCheck
+def signing = new Properties()
+if (ownKey) {
+    new File(keyFolder, "signing.properties").withInputStream { signing.load(it) }
+}
+
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -122,19 +130,30 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (ownKey) {
+            own {
+                storeFile new File(keyFolder, "vault.keystore")
+                storePassword signing.password
+                keyAlias "vault"
+                keyPassword signing.password
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Everybody has the debug key, so what it signs is only for trying out.
+            signingConfig ownKey ? signingConfigs.own : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
+}
+
+if (!ownKey && !storageCheck) {
+    logger.warn("Vault is signed with a key that everybody has. Not for real documents: see README.md")
 }
 
 /** The map is too big for the repository, and Vault without it would find no route. */

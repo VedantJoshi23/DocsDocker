@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.1.6
+version: 1.1.7
 status: Approved
 owner: Architecture
 reviewers:
@@ -131,20 +131,21 @@ and 112 stay the main buttons.
 
 **Steps 3 to 7, state on 2026-12-24** *(detail)*. The owner has
 tried the screens on their phone. They work, except for a missing map (KC-333), which is
-fixed (KC-334). They have not tried family sharing yet.
+fixed (KC-334). Family sharing works between two
+accounts on their two phones (KC-348).
 
 | Step | Built, and what was shown | Still open |
 | --- | --- | --- |
 | 3 | Documents, with details confirmed by the person (KC-306), and reminders (KC-307) | The owner's try-out |
 | 4 | The backup file with 12 words (KC-308); sign-in and sync (KC-325, KC-327). It works between the owner's two phones (KC-338) | A backup opened on a second phone |
 | 5 | Personal and emergency details, calls, SOS (KC-311, KC-312). A crash the owner found is fixed (KC-324). An SOS message reached a relative (KC-337) | Nothing |
-| 6 | Profiles for people without a phone (KC-313), family sharing (KC-340, KC-341) and the nominee (KC-342) | Two people trying it on two phones |
+| 6 | Profiles for people without a phone (KC-313), family sharing (KC-340, KC-341) and the nominee (KC-342). The owner tried all of it (KC-348) | Nothing |
 | 7 | The map (KC-314, KC-315), routes and spoken directions (KC-316) | A drive with it, in flight mode |
 
 - **The checks on a phone are needed before each release.** They found that no backup could
   be brought back, which the other tests could not see (KC-309).
-- **Real documents** still wait: for the owner's own signing key, and for a backup opened on
-  a second phone.
+- **Real documents** still wait: for the owner's own signing key (KC-350, KC-351), and for a
+  backup opened on a second phone.
 
 **Left for later:** scanning inside Vault, reading QR codes, several groups, stand-ins for
 keepers, a printed emergency card, iPhone.
