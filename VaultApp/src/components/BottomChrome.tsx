@@ -1,9 +1,12 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { copy } from '../data/vault';
-import type { Destination, RootStackParamList } from '../navigation/routes';
-import { TABS } from '../navigation/tabs';
 import {
   ConfirmationStrip,
   LevelBars,
@@ -11,40 +14,47 @@ import {
   useNumberAccess,
   useNumberAccessState,
 } from '../number-access';
-import { useAppStore } from '../store/appStore';
 import { colors, mono } from '../theme';
 import { Txt } from './Txt';
 
-type ScreenName = keyof RootStackParamList;
-
-interface Props {
-  screen: ScreenName;
-  onNavigate: (destination: Destination) => void;
+export interface ChromeTab {
+  label: string;
+  /** Lucide icon, drawn in one colour and tinted here. */
+  icon: ImageSourcePropType;
+  active: boolean;
+  onPress: () => void;
 }
 
+interface Props {
+  tabs: ChromeTab[];
+  /** Replaces the heard phrase while an action message is showing. */
+  toast?: string | null;
+}
+
+const HINT = 'SAY A NUMBER OR A NAME · 0 GOES BACK';
+
 /** Confirmation strip, listening panel, then nav + SPEAK. */
-export function BottomChrome({ screen, onNavigate }: Props) {
+export function BottomChrome({ tabs, toast = null }: Props) {
   const { bottom } = useSafeAreaInsets();
   const access = useNumberAccess();
   const listening = useNumberAccessState(s => s.listening);
   const voiceProblem = useNumberAccessState(s => s.voiceProblem);
-  const toast = useAppStore(s => s.toast);
 
   return (
     <View style={[styles.chrome, { paddingBottom: bottom }]}>
       <ConfirmationStrip />
-      {listening && <ListeningPanel hint={copy.listenHint} toast={toast} />}
+      {listening && <ListeningPanel hint={HINT} toast={toast} />}
       <View style={styles.nav}>
-        {TABS.map(tab => {
-          const active = tab.screens.includes(screen);
+        {tabs.map(({ label, icon, active, onPress }) => {
           return (
             <Pressable
-              key={tab.label}
+              key={label}
               accessibilityRole="tab"
+              accessibilityLabel={label}
               accessibilityState={{ selected: active }}
               onPress={() => {
                 access.cancel();
-                onNavigate(tab.to);
+                onPress();
               }}
               style={({ pressed }) => [
                 styles.tab,
@@ -53,11 +63,11 @@ export function BottomChrome({ screen, onNavigate }: Props) {
               ]}
             >
               <Image
-                source={tab.icon}
+                source={icon}
                 style={[styles.icon, active && styles.iconActive]}
               />
               <Txt style={[styles.tabLabel, active && styles.tabLabelActive]}>
-                {tab.label}
+                {label}
               </Txt>
             </Pressable>
           );

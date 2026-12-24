@@ -1,31 +1,34 @@
 import React from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { Button } from '../../components/Button';
-import { setSearch, useAppStore } from '../../store/appStore';
-import { body, colors, space } from '../../theme';
+import { Button } from './Button';
+import { body, colors, space } from '../theme';
 
-export function SearchField() {
-  const search = useAppStore(s => s.search);
+interface Props {
+  value: string;
+  onChange: (text: string) => void;
+}
+
+export function SearchField({ value, onChange }: Props) {
   return (
     <View style={styles.field}>
       <TextInput
         accessibilityLabel="Search your documents"
         autoCorrect={false}
         maxFontSizeMultiplier={1.3}
-        onChangeText={setSearch}
+        onChangeText={onChange}
         placeholder="Search your documents"
         placeholderTextColor={colors.ink50}
         returnKeyType="search"
         style={styles.input}
-        value={search}
+        value={value}
       />
-      {search !== '' && (
+      {value !== '' && (
         <Button
           label="CLEAR"
           accessibilityLabel="Clear search"
           variant="ghost"
           size={12}
-          onPress={() => setSearch('')}
+          onPress={() => onChange('')}
         />
       )}
     </View>

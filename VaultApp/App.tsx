@@ -9,8 +9,8 @@ import {
   watchForLeaving,
 } from './src/lock/lockStore';
 import { LockScreen } from './src/screens/lock/LockScreen';
-import { StartScreen } from './src/screens/start/StartScreen';
 import { colors } from './src/theme';
+import { OpenVault } from './src/vault/OpenVault';
 
 function App() {
   const { status, away } = useLock();
@@ -30,11 +30,7 @@ function App() {
       {ready && (
         <SafeAreaProvider>
           <View style={styles.app}>
-            {status === 'open' ? (
-              <StartScreen />
-            ) : (
-              <LockScreen status={status} />
-            )}
+            {status === 'open' ? <OpenVault /> : <LockScreen status={status} />}
             {status === 'open' && away && (
               <View testID="cover" style={styles.cover} />
             )}

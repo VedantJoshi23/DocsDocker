@@ -1,0 +1,210 @@
+import type { Scalar } from '@op-engineering/op-sqlite';
+import { create } from 'zustand';
+import { openedStorage } from '../lock/lockStore';
+import { randomHex } from '../lock/random';
+import type { Day } from './dates';
+
+/** What the person has confirmed about a document. */
+export interface Details {
+  title: string;
+  category: string;
+  /** What the reader recognised, if anything. */
+  kind: string | null;
+  number: string | null;
+  expiry: Day | null;
+}
+
+export interface VaultDocument extends Details {
+  id: string;
+  addedAt: string;
+  archived: boolean;
+  /** Where the newest file came from, if known. */
+  cameFrom: string | null;
+  /** When the newest file was added. */
+  fileAddedAt: string;
+  versions: number;
+}
+
+export interface NewFile {
+  name: string | null;
+  from: string | null;
+  type: 'pdf' | 'picture';
+  /** Empty unless the PDF is locked. */
+  password: string;
+  data: ArrayBuffer;
+}
+
+interface DocumentsState {
+  /** Newest first, archived ones included; null until they have been read. */
+  documents: VaultDocument[] | null;
+}
+
+export const useDocuments = create<DocumentsState>(() => ({ documents: null }));
+
+export async function loadDocuments() {
+  const { rows } = await openedStorage().execute(
+    `SELECT d.*, f.came_from, f.added_at AS file_added_at,
+       (SELECT count(*) FROM file WHERE document_id = d.id) AS versions
+     FROM document d JOIN file f ON f.id = (
+       SELECT id FROM file WHERE document_id = d.id
+       ORDER BY added_at DESC, rowid DESC LIMIT 1)
+     ORDER BY d.added_at DESC, d.rowid DESC`,
+  );
+  const text = (value: Scalar) => (value == null ? null : String(value));
+  useDocuments.setState({
+    documents: rows.map(row => ({
+      id: String(row.id),
+      title: String(row.title),
+      category: String(row.category),
+      kind: text(row.kind),
+      number: text(row.number),
+      expiry: text(row.expiry),
+      addedAt: String(row.added_at),
+      archived: row.archived_at != null,
+      cameFrom: text(row.came_from),
+      fileAddedAt: String(row.file_added_at),
+      versions: Number(row.versions),
+    })),
+  });
+}
+
+/** Nothing of the vault stays in memory once it is closed. */
+export function clearDocuments() {
+  useDocuments.setState({ documents: null });
+}
+
+const now = () => new Date().toISOString();
+
+function fileRow(documentId: string, file: NewFile, at: string): Scalar[] {
+  return [
+    randomHex(16),
+    documentId,
+    at,
+    file.from,
+    file.name,
+    file.type,
+    file.password,
+    file.data.byteLength,
+    file.data,
+  ];
+}
+
+const INSERT_FILE = 'INSERT INTO file VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+
+const detailValues = (d: Details): Scalar[] => [
+  d.title.trim(),
+  d.category,
+  d.kind,
+  d.number?.trim() || null,
+  d.expiry,
+];
+
+export async function addDocument(details: Details, file: NewFile) {
+  const id = randomHex(16);
+  const at = now();
+  await openedStorage().transaction(async tx => {
+    await tx.execute(
+      `INSERT INTO document
+         (id, title, category, kind, number, expiry, added_at, changed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [id, ...detailValues(details), at, at],
+    );
+    await tx.execute(INSERT_FILE, fileRow(id, file, at));
+  });
+  await loadDocuments();
+  return id;
+}
+
+/** Changes the details and, if there is a new file, adds it as the newest version. */
+export async function changeDocument(
+  id: string,
+  details: Details,
+  file: NewFile | null = null,
+) {
+  const at = now();
+  await openedStorage().transaction(async tx => {
+    await tx.execute(
+      `UPDATE document SET title = ?, category = ?, kind = ?, number = ?,
+         expiry = ?, changed_at = ? WHERE id = ?`,
+      [...detailValues(details), at, id],
+    );
+    if (file) {
+      await tx.execute(INSERT_FILE, fileRow(id, file, at));
+    }
+  });
+  await loadDocuments();
+}
+
+/** Archiving only hides a document from the lists. */
+export async function setArchived(id: string, archived: boolean) {
+  const at = now();
+  await openedStorage().execute(
+    'UPDATE document SET archived_at = ?, changed_at = ? WHERE id = ?',
+    [archived ? at : null, at, id],
+  );
+  await loadDocuments();
+}
+
+export interface StoredFile {
+  name: string | null;
+  password: string;
+  data: ArrayBuffer;
+}
+
+/** The newest version, or an older one: 0 is the newest. */
+export async function readFile(
+  documentId: string,
+  age = 0,
+): Promise<StoredFile> {
+  const { rows } = await openedStorage().execute(
+    `SELECT name, password, data FROM file WHERE document_id = ?
+     ORDER BY added_at DESC, rowid DESC LIMIT 1 OFFSET ?`,
+    [documentId, age],
+  );
+  if (rows.length === 0) {
+    throw new Error('No such file');
+  }
+  const { name, password, data } = rows[0];
+  return {
+    name: name == null ? null : String(name),
+    password: String(password),
+    data: toArrayBuffer(data),
+  };
+}
+
+function toArrayBuffer(value: Scalar): ArrayBuffer {
+  if (value instanceof ArrayBuffer) {
+    return value;
+  }
+  const view = value as Uint8Array<ArrayBuffer>;
+  return view.buffer.slice(view.byteOffset, view.byteOffset + view.byteLength);
+}
+
+/** The document that already holds exactly this file, if any. */
+export async function findSameFile(
+  data: ArrayBuffer,
+): Promise<{ id: string; title: string } | null> {
+  const { rows } = await openedStorage().execute(
+    `SELECT d.id, d.title FROM file f JOIN document d ON d.id = f.document_id
+     WHERE f.size = ? AND f.data = ? LIMIT 1`,
+    [data.byteLength, data],
+  );
+  return rows.length > 0
+    ? { id: String(rows[0].id), title: String(rows[0].title) }
+    : null;
+}
+
+/** Every typed word must start a word of the title, category or number. */
+export function searchDocuments(
+  documents: VaultDocument[],
+  query: string,
+  nameOfCategory: (id: string) => string,
+): VaultDocument[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return documents.filter(doc => {
+    const text = [doc.title, nameOfCategory(doc.category), doc.number ?? '']
+      .join(' ')
+      .toLowerCase();
+    return words.every(word => ` ${text}`.includes(` ${word}`));
+  });
+}

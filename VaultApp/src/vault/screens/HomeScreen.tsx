@@ -1,0 +1,249 @@
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button } from '../../components/Button';
+import { CategoryTile } from '../../components/CategoryTile';
+import { PrimaryAction } from '../../components/PrimaryAction';
+import { Screen } from '../../components/Screen';
+import { SearchField } from '../../components/SearchField';
+import { SectionEyebrow } from '../../components/SectionEyebrow';
+import { Txt } from '../../components/Txt';
+import { closeVault } from '../../lock/lockStore';
+import {
+  useScreenTargets,
+  type Command,
+  type Target,
+} from '../../number-access';
+import { body, colors, cond, mono, space } from '../../theme';
+import { categories, categoryName } from '../categories';
+import { dayInWords, daysUntil, today } from '../dates';
+import { DocumentRow, SOON_DAYS } from '../DocumentRow';
+import {
+  searchDocuments,
+  useDocuments,
+  type VaultDocument,
+} from '../documents';
+import { useMessage } from '../message';
+import { open } from '../navigate';
+
+const RECENT = 3;
+
+const rows = [0, 2, 4].map(i => categories.slice(i, i + 2));
+
+const openDocument = (doc: VaultDocument) =>
+  open({ name: 'Document', params: { id: doc.id } });
+
+const documentTarget = (doc: VaultDocument): Target => ({
+  id: doc.id,
+  label: doc.title,
+  kicker: 'OPENING',
+  run: () => openDocument(doc),
+});
+
+const addTarget: Target = {
+  id: 'add',
+  label: 'Add a document',
+  kicker: 'OPENING',
+  run: () => open({ name: 'Add' }),
+};
+
+const categoryTargets = categories.map(
+  ({ id, name }): Target => ({
+    id: `category:${id}`,
+    label: name,
+    kicker: 'OPENING',
+    run: () => open({ name: 'Documents', params: { category: id } }),
+  }),
+);
+
+export function HomeScreen() {
+  const { top } = useSafeAreaInsets();
+  const all = useDocuments(s => s.documents);
+  const message = useMessage(s => s.message);
+  const [search, setSearch] = useState('');
+  const query = search.trim();
+
+  const { kept, soon, recent } = useMemo(() => {
+    const shown = (all ?? []).filter(doc => !doc.archived);
+    const expiring = shown
+      .filter(doc => doc.expiry && daysUntil(doc.expiry) <= SOON_DAYS)
+      .sort((a, b) => a.expiry!.localeCompare(b.expiry!));
+    return {
+      kept: shown,
+      soon: expiring,
+      recent: shown.filter(doc => !expiring.includes(doc)).slice(0, RECENT),
+    };
+  }, [all]);
+  const results = useMemo(
+    () => (query ? searchDocuments(kept, query, categoryName) : []),
+    [kept, query],
+  );
+
+  const targets = useMemo(
+    () =>
+      query
+        ? results.map(documentTarget)
+        : [
+            ...soon.map(documentTarget),
+            addTarget,
+            ...categoryTargets,
+            ...recent.map(documentTarget),
+          ],
+    [query, results, soon, recent],
+  );
+  // Any document can be opened by saying its name, whether it is shown or not.
+  const commands = useMemo(
+    () =>
+      kept.map((doc): Command => {
+        const same = kept.filter(
+          other => other.title.toLowerCase() === doc.title.toLowerCase(),
+        );
+        return {
+          phrase: doc.title.toLowerCase(),
+          label: same.length > 1 ? `All called ${doc.title}` : doc.title,
+          kicker: 'OPENING',
+          run: () =>
+            same.length > 1 ? setSearch(doc.title) : openDocument(doc),
+        };
+      }),
+    [kept],
+  );
+  const numberOf = useScreenTargets(targets, commands);
+
+  // Android back clears a search before it leaves the app.
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          setSearch('');
+          return search !== '';
+        },
+      );
+      return () => subscription.remove();
+    }, [search]),
+  );
+
+  if (all === null) {
+    return <Screen statusBarColor={colors.accent900}>{null}</Screen>;
+  }
+
+  const count = `${kept.length} ${
+    kept.length === 1 ? 'document' : 'documents'
+  }`;
+  const list = (docs: VaultDocument[]) =>
+    docs.map(doc => (
+      <DocumentRow
+        key={doc.id}
+        doc={doc}
+        n={numberOf(doc.id)}
+        onPress={() => openDocument(doc)}
+      />
+    ));
+
+  return (
+    <Screen statusBarColor={colors.accent900}>
+      <View style={[styles.header, { paddingTop: top + 18 }]}>
+        <Txt style={styles.date}>{dayInWords(today()).toUpperCase()}</Txt>
+        <Txt accessibilityRole="header" style={styles.title}>
+          Your vault
+        </Txt>
+        <Txt accessibilityLiveRegion="polite" style={styles.meta}>
+          {message ?? `${count} · kept on this phone, encrypted`}
+        </Txt>
+      </View>
+
+      {kept.length > 0 && (
+        <View style={styles.block}>
+          <SearchField value={search} onChange={setSearch} />
+        </View>
+      )}
+
+      {query ? (
+        <View style={styles.block}>
+          <SectionEyebrow>
+            {`${results.length} ${results.length === 1 ? 'result' : 'results'}`}
+          </SectionEyebrow>
+          {results.length === 0 && (
+            <Txt style={styles.empty}>{`No documents match “${query}”`}</Txt>
+          )}
+          {list(results)}
+        </View>
+      ) : (
+        <>
+          {soon.length > 0 && (
+            <View style={styles.block}>
+              <SectionEyebrow>Needs renewing</SectionEyebrow>
+              {list(soon)}
+            </View>
+          )}
+          <View style={styles.block}>
+            <PrimaryAction
+              label="ADD A DOCUMENT"
+              n={numberOf(addTarget.id)}
+              size={18}
+              onPress={addTarget.run}
+            />
+          </View>
+          <View style={[styles.block, styles.grid]}>
+            {rows.map(row => (
+              <View key={row[0].id} style={styles.gridRow}>
+                {row.map(category => (
+                  <CategoryTile
+                    key={category.id}
+                    category={category}
+                    count={kept.filter(d => d.category === category.id).length}
+                    n={numberOf(`category:${category.id}`)}
+                    onPress={() =>
+                      open({
+                        name: 'Documents',
+                        params: { category: category.id },
+                      })
+                    }
+                  />
+                ))}
+              </View>
+            ))}
+          </View>
+          {recent.length > 0 && (
+            <View style={styles.block}>
+              <SectionEyebrow>Added last</SectionEyebrow>
+              {list(recent)}
+            </View>
+          )}
+          <View style={[styles.block, styles.close]}>
+            <Button
+              label="CLOSE MY VAULT"
+              variant="secondary"
+              onPress={closeVault}
+            />
+          </View>
+        </>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    paddingHorizontal: space.screenX,
+    paddingBottom: 14,
+    backgroundColor: colors.accent900,
+  },
+  date: {
+    ...mono(10, { color: colors.onDark, tracking: 0.14, height: 1.55 }),
+    opacity: 0.7,
+  },
+  title: { ...cond(30, { color: colors.onDark, height: 1.05 }), marginTop: 6 },
+  meta: {
+    ...body(14, { color: colors.onDark, height: 1.5 }),
+    opacity: 0.85,
+    marginTop: 3,
+  },
+  block: { paddingTop: 16, paddingHorizontal: space.screenX },
+  grid: { gap: space.gridGap },
+  gridRow: { flexDirection: 'row', gap: space.gridGap },
+  empty: { ...body(16, { color: colors.ink60 }), paddingVertical: 12 },
+  close: { paddingTop: 24, paddingBottom: 20 },
+});

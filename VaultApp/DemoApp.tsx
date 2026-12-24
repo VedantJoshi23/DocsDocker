@@ -8,6 +8,7 @@ import { navigationRef, open } from './src/navigation/navigate';
 import { numberAccess } from './src/navigation/numberAccess';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import type { RootStackParamList } from './src/navigation/routes';
+import { TABS } from './src/navigation/tabs';
 import { NumberAccessProvider } from './src/number-access';
 import { useAppStore } from './src/store/appStore';
 import { loadLinkedSources } from './src/store/linkedSources';
@@ -30,6 +31,7 @@ function DemoApp() {
     'loading' | 'covering' | 'ready' | 'done'
   >('loading');
   const screen = current ?? initialScreen;
+  const toast = useAppStore(s => s.toast);
   const alwaysShowNumbers = useAppStore(s => s.prefs.alwaysShowNumbers);
 
   useEffect(() => {
@@ -60,7 +62,15 @@ function DemoApp() {
                 </NavigationContainer>
               </View>
               {screen !== 'Onboarding' && (
-                <BottomChrome screen={screen} onNavigate={open} />
+                <BottomChrome
+                  toast={toast}
+                  tabs={TABS.map(tab => ({
+                    label: tab.label,
+                    icon: tab.icon,
+                    active: tab.screens.includes(screen),
+                    onPress: () => open(tab.to),
+                  }))}
+                />
               )}
             </View>
           </NumberAccessProvider>

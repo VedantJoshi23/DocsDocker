@@ -1,0 +1,105 @@
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { BottomChrome } from '../components/BottomChrome';
+import { NumberAccessProvider } from '../number-access';
+import { colors } from '../theme';
+import { clearArrival, loadArrival, onArrival, useArrival } from './arrival';
+import { clearDocuments, loadDocuments, useDocuments } from './documents';
+import { clearMessage, say, useMessage } from './message';
+import { navigation, openCheck } from './navigate';
+import type { ScreenName, VaultRoutes } from './routes';
+import { AddScreen } from './screens/AddScreen';
+import { CheckScreen } from './screens/CheckScreen';
+import { DetailsScreen } from './screens/DetailsScreen';
+import { DocumentScreen } from './screens/DocumentScreen';
+import { DocumentsScreen } from './screens/DocumentsScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { PagesScreen } from './screens/PagesScreen';
+import { tabs } from './tabs';
+import { numberAccess } from './voice';
+
+const Stack = createNativeStackNavigator<VaultRoutes>();
+
+/** A file arrived while the vault is open: it goes first. */
+function takeArrival() {
+  loadArrival();
+  openCheck();
+}
+
+/** One may also have arrived while the vault was closed. */
+async function takeWaiting() {
+  await loadArrival();
+  if (useArrival.getState().current.stage !== 'none') {
+    openCheck();
+  }
+}
+
+/** Everything behind the lock. It is taken down when the vault closes. */
+export function OpenVault() {
+  const [screen, setScreen] = useState<ScreenName>('Home');
+  const loaded = useDocuments(s => s.documents !== null);
+  const message = useMessage(s => s.message);
+
+  useEffect(() => {
+    loadDocuments().catch(() => say('Your documents could not be read.'));
+    const stop = onArrival(takeArrival);
+    return () => {
+      stop();
+      numberAccess.close();
+      clearMessage();
+      clearArrival();
+      clearDocuments();
+    };
+  }, []);
+
+  return (
+    <NumberAccessProvider access={numberAccess} alwaysShowNumbers={false}>
+      <View style={styles.app}>
+        <View style={styles.screens}>
+          <NavigationContainer
+            ref={navigation}
+            onReady={takeWaiting}
+            onStateChange={() => {
+              numberAccess.screenChanged();
+              setScreen(navigation.getCurrentRoute()?.name ?? 'Home');
+            }}
+          >
+            <Stack.Navigator
+              screenOptions={{ headerShown: false, statusBarStyle: 'dark' }}
+            >
+              <Stack.Screen
+                name="Home"
+                component={HomeScreen}
+                options={{ statusBarStyle: 'light' }}
+              />
+              <Stack.Screen name="Documents" component={DocumentsScreen} />
+              <Stack.Screen name="Document" component={DocumentScreen} />
+              <Stack.Screen name="Pages" component={PagesScreen} />
+              <Stack.Screen name="Add" component={AddScreen} />
+              <Stack.Screen name="Check" component={CheckScreen} />
+              <Stack.Screen name="Details" component={DetailsScreen} />
+            </Stack.Navigator>
+          </NavigationContainer>
+        </View>
+        {loaded && (
+          <BottomChrome
+            toast={message}
+            tabs={tabs.map(({ label, icon, screens, open }) => ({
+              label,
+              icon,
+              active: screens.includes(screen),
+              onPress: open,
+            }))}
+          />
+        )}
+      </View>
+    </NumberAccessProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  app: { flex: 1, backgroundColor: colors.bg },
+  screens: { flex: 1 },
+});

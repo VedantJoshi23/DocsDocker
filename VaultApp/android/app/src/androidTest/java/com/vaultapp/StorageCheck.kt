@@ -1,10 +1,12 @@
 package com.vaultapp
 
 import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
 import android.os.Bundle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.facebook.react.ReactApplication
+import com.vaultapp.files.Arrival
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,6 +46,9 @@ class StorageCheck {
   fun nothingIsReadableWithoutTheKey() {
     // Never run against a real vault.
     assumeTrue(app.packageName.endsWith(".check"))
+    val licence = tests.context.assets.open("licence.jpg").use { it.readBytes() }
+    val shared = File(app.cacheDir, "licence.jpg").apply { writeBytes(licence) }
+    Arrival.put(Arrival.File(Uri.fromFile(shared), "The check"))
     (app as ReactApplication).reactHost!!.start()
     val end = System.currentTimeMillis() + 60_000
     while (readResult() == null && System.currentTimeMillis() < end) Thread.sleep(200)
@@ -55,6 +60,13 @@ class StorageCheck {
     assertFalse(vault.holds("SQLite format 3"))
     assertTrue(plain().holds("SQLite format 3"))
 
+    // The app that shares a document has its own copy. Vault must not make another.
+    shared.delete()
+    val piece = licence.copyOfRange(licence.size / 2, licence.size / 2 + 48).toString(Charsets.ISO_8859_1)
+    assertEquals(
+        emptyList<String>(),
+        files().filter { piece in it.readBytes().toString(Charsets.ISO_8859_1) }.map { it.name },
+    )
     val readable = files().filter { it.holds(marker) || it.holds(key) }.map { it.name }
     assertEquals(listOf("plain.db"), readable)
     val report = "$result; looked through ${files().size} files: ${files().map { it.name }}"

@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { colors, cond, space } from '../theme';
+import { NumberBadge } from './NumberBadge';
 import { Txt } from './Txt';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'onDark';
@@ -43,11 +44,13 @@ export function ButtonFace({
 
 interface ButtonProps extends Omit<FaceProps, 'pressed'> {
   onPress: () => void;
+  n?: number | null;
   accessibilityLabel?: string;
 }
 
 export function Button({
   onPress,
+  n = null,
   accessibilityLabel,
   style,
   ...face
@@ -59,11 +62,14 @@ export function Button({
       onPress={onPress}
     >
       {({ pressed }) => (
-        <ButtonFace
-          {...face}
-          pressed={pressed}
-          style={[styles.target, style]}
-        />
+        <>
+          {n !== null && <NumberBadge n={n} placement="corner" />}
+          <ButtonFace
+            {...face}
+            pressed={pressed}
+            style={[styles.target, style]}
+          />
+        </>
       )}
     </Pressable>
   );

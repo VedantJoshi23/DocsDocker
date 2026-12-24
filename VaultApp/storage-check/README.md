@@ -9,6 +9,9 @@ It writes a text and a 10 MB file, then checks that:
 
 - both come back unchanged after closing and opening;
 - a wrong key is refused, and harms nothing;
+- a made-up driving licence goes from Android into the database and back, is drawn and is read,
+  without leaving an unencrypted copy;
+- each made-up document in `phone-checks/samples` is read correctly (`DocumentCheck.kt`);
 - neither the text nor the key is in any file the app left on the phone. An unencrypted file is
   searched too, to show that the search works.
 

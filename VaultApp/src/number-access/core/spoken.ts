@@ -131,6 +131,7 @@ const SAY: Record<Kicker, [verb: string, replaces?: string]> = {
   SAVING: ['Saving', 'save'],
   STARTING: ['Starting', 'start'],
   SHOWING: ['Showing'],
+  CHOOSING: ['Choosing'],
   LINKING: ['Linking', 'link'],
   UNLINKING: ['Unlinking', 'unlink'],
 };

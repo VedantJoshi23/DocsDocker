@@ -1,13 +1,17 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { NumberBadge } from '../../components/NumberBadge';
-import { Txt } from '../../components/Txt';
-import type { Category } from '../../data/types';
-import { colors, cond, mono } from '../../theme';
-import { categoryIcons } from './categoryIcons';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+} from 'react-native';
+import { NumberBadge } from './NumberBadge';
+import { Txt } from './Txt';
+import { colors, cond, mono } from '../theme';
 
 interface Props {
-  category: Category;
+  category: { name: string; sub: string; icon: ImageSourcePropType };
   count: number;
   n: number | null;
   onPress: () => void;
@@ -23,7 +27,7 @@ export function CategoryTile({ category, count, n, onPress }: Props) {
     >
       <NumberBadge n={n} placement="corner" />
       <View style={styles.top}>
-        <Image source={categoryIcons[category.id]} style={styles.icon} />
+        <Image source={category.icon} style={styles.icon} />
         <Txt style={styles.count}>{count}</Txt>
       </View>
       <Txt style={styles.name}>{category.name}</Txt>

@@ -49,7 +49,8 @@ export interface NumberAccessState {
 
 export interface NumberAccessOptions {
   onBack: () => void;
-  onEmergency: () => void;
+  /** Left out while there is no emergency screen: the word is then unknown. */
+  onEmergency?: () => void;
   /** Commands accepted on every screen, such as tab names. */
   globalCommands?: readonly Command[];
   getReadbackMs: () => number;
@@ -229,6 +230,10 @@ export function createNumberAccess(options: NumberAccessOptions) {
         );
         break;
       case 'emergency':
+        if (!options.onEmergency) {
+          drop(`“${result.heard}” — not on this screen`);
+          break;
+        }
         confirm(
           {
             num: '·',

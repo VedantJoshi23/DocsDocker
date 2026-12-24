@@ -95,6 +95,8 @@ android {
     }
     // The check runs on the build people install, not on a debug one.
     testBuildType "release"
+    // Made-up documents.
+    sourceSets.androidTest.assets.srcDir("../../../phone-checks/samples")
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -120,6 +122,11 @@ android {
 dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+
+    // Reading documents, all of it on the phone.
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    testImplementation("junit:junit:4.13.2")
 
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")

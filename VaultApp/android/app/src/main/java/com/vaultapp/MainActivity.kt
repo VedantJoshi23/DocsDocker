@@ -1,11 +1,13 @@
 package com.vaultapp
 
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.view.WindowManager
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.vaultapp.files.Arrival
 
 class MainActivity : ReactActivity() {
 
@@ -16,6 +18,13 @@ class MainActivity : ReactActivity() {
     if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
       window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
+    // After Android restarts the activity by itself, the share was already received.
+    if (savedInstanceState == null) Arrival.receive(this, intent)
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    Arrival.receive(this, intent)
   }
 
   /**

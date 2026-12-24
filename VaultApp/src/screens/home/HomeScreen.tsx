@@ -19,9 +19,10 @@ import {
 import { useScreenTargets } from '../../number-access';
 import { setSearch, useAppStore } from '../../store/appStore';
 import { body, colors, cond, mono, space } from '../../theme';
-import { CategoryTile } from './CategoryTile';
+import { CategoryTile } from '../../components/CategoryTile';
+import { categoryIcons } from './categoryIcons';
 import { EmergencyBanner } from './EmergencyBanner';
-import { SearchField } from './SearchField';
+import { SearchField } from '../../components/SearchField';
 import { SearchResults } from './SearchResults';
 import {
   categoryTargetId,
@@ -39,7 +40,8 @@ const categoryRows = Array.from(
 export function HomeScreen() {
   const { top } = useSafeAreaInsets();
   const toast = useAppStore(s => s.toast);
-  const query = useAppStore(s => s.search).trim();
+  const search = useAppStore(s => s.search);
+  const query = search.trim();
   const results = useMemo(() => searchDocuments(query), [query]);
   const targets = useMemo(
     () => (query ? searchTargets(results) : homeTargets),
@@ -76,7 +78,7 @@ export function HomeScreen() {
       </View>
 
       <View style={styles.block}>
-        <SearchField />
+        <SearchField value={search} onChange={setSearch} />
       </View>
 
       {query ? (
@@ -96,7 +98,10 @@ export function HomeScreen() {
                   return (
                     <CategoryTile
                       key={category.id}
-                      category={category}
+                      category={{
+                        ...category,
+                        icon: categoryIcons[category.id],
+                      }}
                       count={documentsIn(category.id).length}
                       n={numberOf(id)}
                       onPress={() => runTarget(id)}

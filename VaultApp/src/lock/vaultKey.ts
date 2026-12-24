@@ -8,6 +8,7 @@ import {
   resetGenericPassword,
   setGenericPassword,
 } from 'react-native-keychain';
+import { randomHex } from './random';
 
 /**
  * The key that scrambles everything Vault stores. Android's secure storage
@@ -16,9 +17,6 @@ import {
  */
 const SERVICE = 'vault-key';
 const KEY_BYTES = 32;
-
-/** Put in place by react-native-get-random-values, loaded first in index.js. */
-declare const crypto: { getRandomValues(into: Uint8Array): Uint8Array };
 
 export type Failure =
   /** The person backed out. */
@@ -71,11 +69,6 @@ export async function openKey(): Promise<KeyResult> {
   } catch (error) {
     return { failure: failureOf(error) };
   }
-}
-
-function randomHex(length: number): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** Refuses to replace a key that is already there: that would lose what it opens. */

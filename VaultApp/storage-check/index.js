@@ -5,6 +5,7 @@
 /* global crypto */
 import 'react-native-get-random-values';
 import { open } from '@op-engineering/op-sqlite';
+import files from '../src/native/NativeVaultFiles';
 import { madeAt, openStorage } from '../src/storage/storage';
 
 const hex = length =>
@@ -52,8 +53,35 @@ async function check(marker, vault) {
     back.length === file.length && back.every((b, i) => b === file[i]),
   );
   expect('the date stays', (await madeAt(storage)).getTime() === made);
+  const details = await checkDocument(storage);
   // Left open, so that any side files are looked through as well.
-  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms`;
+  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}`;
+}
+
+/** A made-up licence, from Android into the database, out again and read. */
+async function checkDocument(storage) {
+  await files.fetch();
+  const data = files.fetched();
+  await storage.execute('INSERT INTO sample VALUES (?, ?)', ['licence', data]);
+  const { rows } = await storage.execute(
+    "SELECT file FROM sample WHERE words = 'licence'",
+  );
+  const back = rows[0].file;
+  expect('it is an ArrayBuffer', back instanceof ArrayBuffer);
+  const start = Date.now();
+  const page = await files.page(back, '', 0, 1200);
+  const drawn = Date.now();
+  expect('it is drawn', page.type === 'picture' && page.uri.length > 10_000);
+  const { kind, number, expiry } = await files.details(back, '');
+  expect(
+    `it is read: ${kind} ${number} ${expiry}`,
+    kind === 'LICENCE' &&
+      number === 'GJ01 20110000001' &&
+      expiry === '2027-02-04',
+  );
+  return `picture drawn in ${drawn - start} ms, read in ${
+    Date.now() - drawn
+  } ms`;
 }
 
 async function run() {

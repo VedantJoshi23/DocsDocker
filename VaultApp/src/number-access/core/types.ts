@@ -10,6 +10,7 @@ export type Kicker =
   | 'SAVING'
   | 'STARTING'
   | 'SHOWING'
+  | 'CHOOSING'
   | 'LINKING'
   | 'UNLINKING';
 

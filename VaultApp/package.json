@@ -55,7 +55,7 @@
     "type": "modules",
     "jsSrcsDir": "src/native",
     "android": {
-      "javaPackageName": "com.vaultapp.speech"
+      "javaPackageName": "com.vaultapp.specs"
     },
     "ios": {
       "modulesProvider": {

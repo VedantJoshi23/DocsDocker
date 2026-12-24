@@ -83,3 +83,60 @@ jest.mock('@op-engineering/op-sqlite', () => {
     }),
   };
 });
+
+/** The Android side of documents. Tests put a file in `phone.waiting`. */
+jest.mock('./src/native/NativeVaultFiles', () => {
+  const phone = {
+    waiting: null,
+    details: {},
+    password: '',
+    listeners: new Set(),
+  };
+  const refuse = code =>
+    Promise.reject(Object.assign(new Error(code), { code }));
+  let fetched = null;
+  return {
+    __esModule: true,
+    phone,
+    default: {
+      pick: jest.fn(async () => {}),
+      fetch: jest.fn(async () => {
+        if (!phone.waiting) {
+          return null;
+        }
+        if (phone.waiting.refused) {
+          return refuse(phone.waiting.refused);
+        }
+        fetched = phone.waiting.data;
+        return { name: phone.waiting.name, from: phone.waiting.from };
+      }),
+      fetched: () => fetched,
+      forget: jest.fn(() => {
+        phone.waiting = null;
+      }),
+      page: jest.fn(async (data, password) =>
+        password === phone.password
+          ? {
+              type: 'pdf',
+              count: 2,
+              width: 100,
+              height: 140,
+              uri: `data:${new Uint8Array(data).join()}`,
+            }
+          : refuse('locked'),
+      ),
+      details: jest.fn(async () => ({
+        kind: null,
+        number: null,
+        expiry: null,
+        neverExpires: false,
+        ...phone.details,
+      })),
+      share: jest.fn(async () => {}),
+      onArrived: listener => {
+        phone.listeners.add(listener);
+        return { remove: () => phone.listeners.delete(listener) };
+      },
+    },
+  };
+});

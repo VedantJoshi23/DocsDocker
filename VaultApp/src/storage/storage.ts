@@ -19,6 +19,40 @@ const versions: string[][] = [
      ) STRICT`,
     "INSERT INTO about VALUES (1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))",
   ],
+  [
+    `CREATE TABLE document (
+       id TEXT PRIMARY KEY,
+       title TEXT NOT NULL,
+       category TEXT NOT NULL,
+       kind TEXT,
+       number TEXT,
+       expiry TEXT CHECK (expiry GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+       added_at TEXT NOT NULL,
+       changed_at TEXT NOT NULL,
+       archived_at TEXT
+     ) STRICT`,
+    // Replacing a document adds a file, so every earlier version stays.
+    `CREATE TABLE file (
+       id TEXT PRIMARY KEY,
+       document_id TEXT NOT NULL REFERENCES document (id),
+       added_at TEXT NOT NULL,
+       came_from TEXT,
+       name TEXT,
+       type TEXT NOT NULL CHECK (type IN ('pdf', 'picture')),
+       password TEXT NOT NULL,
+       size INTEGER NOT NULL,
+       data BLOB NOT NULL
+     ) STRICT`,
+    'CREATE INDEX file_by_document ON file (document_id, added_at)',
+    'CREATE INDEX file_by_size ON file (size)',
+    // The owner's rule: nothing is deleted. Not even by a mistake in the code.
+    ...['document', 'file'].map(
+      table => `CREATE TRIGGER ${table}_stays BEFORE DELETE ON ${table}
+       BEGIN SELECT RAISE(ABORT, 'Nothing in the vault is deleted'); END`,
+    ),
+    `CREATE TRIGGER file_is_final BEFORE UPDATE ON file
+     BEGIN SELECT RAISE(ABORT, 'A stored file is never changed'); END`,
+  ],
 ];
 
 async function bringUpToDate(storage: Storage) {
@@ -49,6 +83,7 @@ export async function openStorage({ name, key }: VaultKey): Promise<Storage> {
   // Written as x'..', SQLCipher takes the 32 bytes as they are.
   const storage = open({ name: `${name}.db`, encryptionKey: `x'${key}'` });
   try {
+    await storage.execute('PRAGMA foreign_keys = ON');
     await bringUpToDate(storage);
     return storage;
   } catch (error) {
