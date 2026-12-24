@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.0.1
+version: 1.1.0
 status: Approved
 owner: Architecture
 reviewers:
@@ -46,7 +46,7 @@ of those are closed to a private person, and each has a free way round.
 | Linking DigiLocker | Registered organisations only, no keeping of documents, yearly audit (KC-224) | In DigiLocker, press Share and choose Vault (KC-225) |
 | Linking Drive and Parivahan | Google's review; Parivahan comes through DigiLocker | Share or pick the file (KC-241) |
 | Aadhaar OTP | Appointed organisations only (KC-226) | A Supabase sign-in and the phone's own lock (KC-278) |
-| SOS by SMS | Needs a permission switched on once per phone (KC-284) | Vault sends it from the phone's own SIM (KC-251) |
+| SOS by SMS | Google blocks an app installed from a file if it asks to send SMS (KC-291) | The messaging app opens with the message and contacts filled in (KC-292) |
 | Calling 100, 108 or 112 | Android does not let an app place the call (KC-233) | The dialler opens with the number filled in |
 | Offline map and routes | No free service does it whole | OpenStreetMap, saved on the phone, with a route planner that runs on it (KC-268) |
 
@@ -80,9 +80,10 @@ of those are closed to a private person, and each has a free way round.
   expires in 7 days". Battery savers can delay notifications, so Home shows it too.
 - **No delete button:** "Replace" keeps the old version, and "Archive" hides a document
   (KC-244).
-- **Emergency:** the person's own details, real position and its age, and SMS sent after
-  the "yes", with "sent" or "failed" for each contact (KC-251). It opens without
-  unlocking Vault.
+- **Emergency:** the person's own details, and real position with its age. After the "yes",
+  SOS opens the messaging app with the message written and every contact filled in, and
+  the person presses send (KC-292). Vault cannot see whether it was sent, so it
+  never says so. The emergency screen opens without unlocking Vault.
 - **Family:** one family. Profiles for people without a phone (KC-175), then a nominee.
 - **Map and navigation** (KC-279): a saved map of the family's area, spoken turn-by-turn
   directions, and routes worked out on the phone. Kairos, the owner's other app, gives the
@@ -108,14 +109,14 @@ and 112 stay the main buttons.
 | 6 | Family sharing, profiles for people without a phone, then a nominee | A relative sees the owner's documents, but not their ID numbers |
 | 7 | Offline map and navigation | A route to a hospital works in flight mode |
 
-**Step 1 results, 2026-12-24,** on an emulator with made-up documents:
+**Step 1 results, 2026-12-24,** with made-up documents:
 
 | Check | Result |
 | --- | --- |
-| Share a file in | Works from the Files app (KC-285). DigiLocker and WhatsApp still have to be tried on a real phone |
-| Read the details | Works for PDFs and pictures (KC-286). Locked PDFs need their password (KC-287) |
-| Offline route | Works in flight mode (KC-288). The two cities need 34 MB (KC-289) |
-| Send an SMS | Works after "Allow restricted settings" is switched on (KC-284). A real SIM still has to be tried |
+| Share a file in | Works from the Files app on an emulator (KC-285). DigiLocker and WhatsApp still have to be tried |
+| Read the details | Works for PDFs and pictures, on an emulator and a real phone (KC-286, KC-293). Locked PDFs need their password (KC-287) |
+| Offline route | Works in flight mode on an emulator (KC-288), and on a real phone (KC-293). The two cities need 34 MB (KC-289) |
+| Send an SMS | **Not possible directly:** Play Protect blocked the app on a real phone (KC-291). Opening the messaging app instead works on an emulator |
 
 **Left for later:** scanning inside Vault, reading QR codes, several groups, stand-ins for
 keepers, a printed emergency card, iPhone.
@@ -126,8 +127,10 @@ keepers, a printed emergency card, iPhone.
   and become real.
 - **Installing:** from a file. The app's name must be registered with Google before
   that becomes required worldwide in 2027; the owner's Play account can do it
-  (KC-263, KC-266). A Play release stays possible, but SOS texting would need
-  Google's approval as an emergency use (KC-272).
+  (KC-263, KC-266). Vault must not ask
+  for any permission that Play Protect blocks (KC-291).
+- **Sending SOS by itself** could come back through Google Play's private testing, if
+  Google approves it as an emergency use (KC-272, KC-294).
 - Voice stops at the edge of Vault: it cannot work inside the camera, the share menu or the
   dialler.
 - **Only the owner can do these:** registering the app's name with Google; accepting their

@@ -73,5 +73,5 @@ decisions:
     title: Vault — First Real Version, Its Scope and Build Order
     path: knowledge/decisions/ADR-0002-first-real-version.md
     status: Approved
-    version: 1.0.1
+    version: 1.1.0
     milestone: M1

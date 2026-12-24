@@ -2121,6 +2121,7 @@ claims:
     confidence: 72
     evidence_ids: [EVD-038, EVD-037]
     investigation: hidden-business-rules
+    superseded_by: KC-292
   - id: KC-252
     statement: "Sharing a document outside the family uses the phone's share sheet, after consent. Directions open in Google Maps. The sample map and route screen go, and Nearby shows the family's saved places first."
     status: inference
@@ -2423,6 +2424,47 @@ claims:
     notes: "From Google's ML Kit terms."
 ```
 
+## EVD-043
+
+```yaml
+id: EVD-043
+type: conversation
+source: "The test app on the owner's Android 17 phone, and the owner's answers, 2026-12-24"
+received: 2026-12-24
+summary: "What a real phone in India allows, and the owner's decision on SOS."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-291
+    statement: "On a real phone, Google Play Protect refused to install the test app from a file while it asked for permission to send SMS, and offered no way past. The same app without that permission installed."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-043]
+    investigation: technical-architecture
+    notes: "Google's published list names reading and receiving SMS, notification access and accessibility, but not sending. The app has to install from a file for the family, so this decides the design."
+  - id: KC-292
+    statement: "The owner decided that SOS opens the phone's messaging app with the message written and every contact filled in, and the person presses send. For 100, 108 and 112 the person presses the dialler's call button."
+    status: fact
+    confidence: 100
+    evidence_ids: [EVD-043]
+    investigation: hidden-business-rules
+    notes: "Vault still asks for the \"yes\" first. It cannot tell whether the message was sent, so it must never say that it was."
+  - id: KC-293
+    statement: "On a real Android 17 phone, the test app read all six made-up documents correctly and worked out the offline route in about 0.14 seconds."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-043]
+    investigation: technical-architecture
+    notes: "Run as background tests, without real documents."
+  - id: KC-294
+    statement: "Vault could send SOS messages by itself again if it were given to the family through Google Play's private testing, for up to 100 people, and Google approved the SMS permission. The review can take several weeks and may refuse."
+    status: inference
+    confidence: 78
+    evidence_ids: [EVD-043, EVD-040]
+    investigation: technical-architecture
+    notes: "From Google's help pages. Not tried."
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
@@ -2433,7 +2475,7 @@ claims:
 | `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 46 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 49 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 53 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 16 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |

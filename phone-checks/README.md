@@ -13,7 +13,7 @@ permission.
 | Can the app prepare an SMS? | Type one or two relatives' numbers and press WRITE TEST MESSAGE, then send it from the messaging app. Emergency numbers are refused |
 
 The results are in the [evidence log](../knowledge/discovery/evidence/README.md),
-`EVD-042`.
+`EVD-042` and `EVD-043`.
 
 ## Build
 
