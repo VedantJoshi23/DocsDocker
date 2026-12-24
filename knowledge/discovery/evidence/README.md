@@ -243,6 +243,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-004]
     investigation: technical-debt
+    superseded_by: KC-320
   - id: KC-030
     statement: "The project had no version control until 2026-12-23, and nothing has been committed yet, so there is no history to recover from."
     status: fact
@@ -2248,6 +2249,7 @@ claims:
     evidence_ids: [EVD-040]
     investigation: technical-architecture
     notes: "Read from a copy of the public repository."
+    superseded_by: KC-317
   - id: KC-268
     statement: "Valhalla Mobile is a free library that works out routes on the phone, from OpenStreetMap data stored there."
     status: fact
@@ -2422,6 +2424,7 @@ claims:
     evidence_ids: [EVD-042]
     investigation: technical-architecture
     notes: "From Google's ML Kit terms."
+    superseded_by: KC-310
 ```
 
 ## EVD-043
@@ -2509,6 +2512,7 @@ claims:
     confidence: 95
     evidence_ids: [EVD-045]
     investigation: repo-structure
+    superseded_by: KC-318
   - id: KC-298
     statement: "A random 256-bit key is made on the phone and kept in Android's secure storage, which hands it over only after the phone's fingerprint or PIN. Vault holds it in memory only while it is open."
     status: fact
@@ -2594,19 +2598,136 @@ claims:
     notes: "Follows the rule that nothing is deleted (KC-169)."
 ```
 
+## EVD-048
+
+```yaml
+id: EVD-048
+type: code
+source: "VaultApp at commit c6a595f: its tests, its release build, and the checks in VaultApp/storage-check run on the owner's Android 17 phone, 2026-12-24"
+received: 2026-12-24
+summary: "What was built in steps 3 to 7 without a server, and what was shown to work."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-306
+    statement: "A document can be shared into Vault or picked. The person looks at it, and no detail is saved before they confirm it. Replacing keeps the old file, archiving hides a document, and the database itself refuses to delete either."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-048]
+    investigation: feature-inventory
+    notes: "The screens are covered by automated tests, and reading and storing by checks on a phone. Nobody has tried the finished screens on a phone yet."
+  - id: KC-307
+    statement: "On a real phone, a reminder set by Vault appeared on the right morning, once."
+    status: fact
+    confidence: 93
+    evidence_ids: [EVD-048]
+    investigation: feature-inventory
+    notes: "A check with a made-up date, without the real app's screens."
+  - id: KC-308
+    statement: "A backup is one encrypted file that opens only with 12 words. On a real phone, one with a picture was written in 0.46 seconds and brought back into a second vault in 0.35 seconds; wrong words were refused."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-048]
+    investigation: technical-architecture
+    notes: "Both vaults were on the same phone. Moving a backup to a second phone has not been tried."
+  - id: KC-309
+    statement: "Bringing back a backup failed every time until the check on a real phone found the fault. The automated tests replace that step, so they could not show it."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-048]
+    investigation: technical-debt
+    notes: "Fixed in commit fd350e1. The check on a phone has to be run before each release."
+  - id: KC-310
+    statement: "Vault cuts off ML Kit's usage statistics. After reading a document on a real phone, there were none waiting to be sent."
+    status: fact
+    confidence: 93
+    evidence_ids: [EVD-048]
+    investigation: technical-architecture
+  - id: KC-311
+    statement: "A copy of the emergency details is kept in Android's secure storage without asking for the fingerprint, so that they can be shown while Vault is closed: name, birth date, blood group, allergies, illnesses, medicines, the last 4 digits of the ABHA number, home address and contacts. Documents and full ID numbers are never in it."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-048]
+    investigation: hidden-business-rules
+    notes: "Anyone holding the phone can read these details. That is their purpose."
+  - id: KC-312
+    statement: "Calls open the dialler and SOS opens the messaging app, with everything filled in. Vault never says that a message was sent."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-048]
+    investigation: feature-inventory
+    notes: "The app's own version has not been tried on a phone, and some messaging apps may separate several numbers differently."
+  - id: KC-313
+    statement: "People without a phone have a profile with their own details, contacts and documents. Without contacts of their own, the owner's are used."
+    status: fact
+    confidence: 93
+    evidence_ids: [EVD-048]
+    investigation: feature-inventory
+  - id: KC-314
+    statement: "The map holds 1,134 places for Ahmedabad and Gandhinagar: 866 hospitals, 192 clinics, 32 police stations, 25 blood banks, 13 pharmacies and 6 fire stations. 115 have a phone number. People can add their own places."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-048]
+    investigation: feature-inventory
+  - id: KC-315
+    statement: "The map picture takes 12 MB and the roads 34 MB. With them the app is 102 MB for current phones."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-048]
+    investigation: technical-architecture
+  - id: KC-316
+    statement: "On a real phone, Vault's planner found a 4.9 km route from the road data in the app in 0.5 to 1.1 seconds the first time, and a new one in 0.03 seconds."
+    status: fact
+    confidence: 93
+    evidence_ids: [EVD-048]
+    investigation: technical-architecture
+    notes: "The drawn map and spoken directions have only automated tests so far; nobody has driven with them."
+  - id: KC-317
+    statement: "Kairos works out its routes online, and its engine is made for trip alarms, not for spoken turns. Vault therefore follows the route with code of its own."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-048]
+    investigation: technical-architecture
+  - id: KC-318
+    statement: "The demo's code is removed. It stays available under the git tag demo-v1. The real app's id is io.github.vedantjoshi23.vault."
+    status: fact
+    confidence: 98
+    evidence_ids: [EVD-048]
+    investigation: repo-structure
+  - id: KC-319
+    statement: "The app has 107 TypeScript source files with no circular imports, about 1,800 lines of Kotlin, 274 automated tests, 22 Android unit tests and 13 checks for a real phone. All passed on 2026-12-24."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-048]
+    investigation: repo-structure
+  - id: KC-320
+    statement: "The app has a README of its own. There is still no CI, so checks run only when somebody starts them."
+    status: fact
+    confidence: 98
+    evidence_ids: [EVD-048]
+    investigation: technical-debt
+  - id: KC-321
+    statement: "The ios folder does not build the current app, because the new Android parts have no iPhone version."
+    status: inference
+    confidence: 88
+    evidence_ids: [EVD-048]
+    investigation: repo-structure
+    notes: "Not tried."
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
-| `repo-structure` | 10 | 95 | Approved: `DISC-REPO-STRUCTURE`. |
+| `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 41 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 46 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 55 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 56 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
-| `technical-debt` | 16 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
+| `technical-architecture` | 58 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 57 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `technical-debt` | 17 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps

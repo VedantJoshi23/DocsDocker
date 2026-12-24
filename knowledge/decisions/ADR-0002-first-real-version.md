@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.1.2
+version: 1.1.3
 status: Approved
 owner: Architecture
 reviewers:
@@ -86,8 +86,9 @@ of those are closed to a private person, and each has a free way round.
   never says so. The emergency screen opens without unlocking Vault.
 - **Family:** one family. Profiles for people without a phone (KC-175), then a nominee.
 - **Map and navigation** (KC-279): a saved map of the family's area, spoken turn-by-turn
-  directions, and routes worked out on the phone. Kairos, the owner's other app, gives the
-  map set-up and the turn-by-turn engine (KC-267).
+  directions, and routes worked out on the phone. Kairos, the owner's other app, was
+  meant to give the turn-by-turn engine, but that is made for trip alarms, so Vault has its
+  own (KC-317).
 - **Speech:** on the phone by default; Vault asks once before sound may leave it
   (KC-253).
 - **Voice and numbers** work on every new screen after setup, as they do today.
@@ -128,6 +129,22 @@ and 112 stay the main buttons.
 - **Still to try:** switching the phone's own lock off, which should destroy the key
   (KC-300). Real documents wait for the backup in step 4.
 
+**Steps 3 to 7, state on 2026-12-24** *(detail)*. Everything that needs no server is built.
+Nobody has tried the finished screens on a phone yet.
+
+| Step | Built, and what was shown | Still open |
+| --- | --- | --- |
+| 3 | Documents, with details confirmed by the person (KC-306), and reminders (KC-307) | The owner's try-out |
+| 4 | The backup file with 12 words (KC-308) | Moving it to a second phone; Supabase sign-in and sync |
+| 5 | Personal and emergency details, calls, SOS (KC-311, KC-312) | A test SOS to a relative |
+| 6 | Profiles for people without a phone (KC-313) | Family sharing and the nominee, which need Supabase |
+| 7 | The map (KC-314, KC-315), routes and spoken directions (KC-316) | A drive with it, in flight mode |
+
+- **The checks on a phone are needed before each release.** They found that no backup could
+  be brought back, which the other tests could not see (KC-309).
+- **Real documents** still wait: for the owner's own signing key, and for a backup opened on
+  a second phone.
+
 **Left for later:** scanning inside Vault, reading QR codes, several groups, stand-ins for
 keepers, a printed emergency card, iPhone.
 
@@ -148,7 +165,8 @@ keepers, a printed emergency card, iPhone.
 - Signing keys, family details, Supabase's secret keys and real documents never go into the
   public repository (KC-256).
 
-- ML Kit's usage statistics have to be switched off, or told to the user (KC-290).
+- ML Kit's usage statistics are switched off (KC-310).
+- The emergency details can be read by anyone who holds the phone (KC-311).
 
 ## Revisit Criteria
 

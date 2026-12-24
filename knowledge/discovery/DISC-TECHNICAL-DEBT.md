@@ -1,7 +1,7 @@
 ---
 id: DISC-TECHNICAL-DEBT
 title: Vault — Technical Debt
-version: 0.2.5
+version: 0.2.6
 status: Draft
 owner: Architecture
 reviewers:
@@ -76,7 +76,7 @@ directions are samples (KC-214, KC-216); and the app listens for "cancel" (KC-18
 
 | Item | Evidence |
 | --- | --- |
-| No automatic checks, and a template README | KC-029 |
+| No automatic checks | KC-320 |
 | The native speech code has no automated tests | KC-072 |
 | Voice tried on one Android phone and no real iPhone | KC-061 |
 | Settings exist with no screen to change them | KC-047 |

@@ -1,7 +1,7 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.3.6
+version: 0.4.0
 status: Approved
 owner: Architecture
 reviewers:
@@ -50,68 +50,47 @@ people's real documents.
 
 - Version control began on 2026-12-23, and the project is on GitHub in a public
   repository (KC-196).
-- There is no CI, and the app's README is still the template text (KC-029).
+- There is no CI (KC-320).
+- The demo is no longer in the code. It stays under the git tag `demo-v1` (KC-318).
 
 **Inside `VaultApp/src`**
 
-- Code is split by role: screens, components, navigation, number-access,
-  services, store, data, native and theme. Each screen folder except onboarding
-  keeps its spoken targets in one `targets.ts` file (KC-026).
+- Code is split by subject: `lock`, `storage`, `vault` (the open vault and its screens),
+  `emergency`, `map`, `number-access` and `native`, with shared `components` and `theme`.
 - Number access is its own module. Its core imports nothing from the rest of the
   app; its ui folder uses the shared components and theme (KC-027).
-- There are 80 source files, no circular imports, and no screen imports another
-  screen (KC-070).
-- Two pairs of folders depend on each other: `components` with
-  `number-access/ui`, and `navigation` with `screens` (KC-074).
-- Screens import the sample data directly as fixed values (KC-073).
-- Calls, SMS, the Aadhaar OTP and source linking sit behind small interfaces, all
-  stubs today (KC-034). Viewing, sharing and navigating have none, and the source
-  interface cannot fetch a document (KC-096).
-
-- The real app starts from `App.tsx`, with its lock in `src/lock`, its encrypted storage in
-  `src/storage` (KC-302) and its screens in
-  `src/screens/lock` and `src/screens/start`. The demo starts from `DemoApp.tsx`, which only
-  the tests use, until its screens move into the real app (KC-297).
-
-- `storage-check/` builds a separate app that shows on a real phone that the stored files
-  cannot be read (KC-304).
+- There are 107 source files and no circular imports (KC-319).
+- The Android side is in `VaultApp/android/app/src/main/java/com/vaultapp`.
+- The `ios` folder is left from the demo and does not build the current app (KC-321).
+- `VaultApp/scripts/map` builds the map files, which are not in the repository.
 
 **Tests**
 
-- All 176 pass (KC-028). 139 cover number access, 28 cover whole-app flows and 9
-  cover the back rule and search (KC-071).
-- The native speech code, about 890 lines, has none (KC-072).
+- 274 automated tests, 22 Android unit tests and 13 checks for a real phone, all passing
+  (KC-319). The checks are in `VaultApp/storage-check` and use made-up data (KC-304).
+- The native speech code has none (KC-072).
 
 ## Interpretation
 
-- The structure is sound for the demo. The most important part, number access, is
-  also the best separated and the best tested.
-- The service interfaces give calls, messages and linking a clear place to go.
-  Documents do not have one: every screen assumes one person's data is already there.
-  Accounts, family access and loading from DigiLocker or Drive will all need a
-  layer between screens and data.
-- The two folder pairs are normal for this kind of app. They matter only if
-  number access is ever to be reused in another app, because its ui folder could
-  not be lifted out alone.
+- The most important part, number access, is also the best separated and the best tested.
+- Screens no longer hold sample data. They read from the encrypted storage through small
+  stores, so data from a server can be added behind those.
+- The checks on a phone find faults that the other tests cannot (KC-309).
 
 ## Hidden Assumptions
 
 - That one app repository is enough. Accounts and family access probably need a
   server (KC-067), and nothing here says where its code would live.
-- That files grouped by role will still be easy to follow as features grow.
-  Eight screens are too few to tell.
 
 ## Strengths
 
 - Clear, consistent folders, with no circular imports.
 - A number-access core that can be tested without a phone.
-- Calls, SMS, OTP and linking stubs that can be replaced one at a time without
-  touching the screens.
+- Encryption, backup and routes that are checked on a real phone.
 
 ## Weaknesses
 
 - Tests run only when someone remembers to run them.
-- Screens are tied to one person's sample data.
 - The native speech code can break without any test noticing.
 - The 14 MB source picture for the icon is kept out of git on purpose, so it has
   no history or backup here.
@@ -120,16 +99,13 @@ people's real documents.
 
 | Question | Belongs to |
 | --- | --- |
-| How should screens get data that loads, can fail, and belongs to different people? | `technical-architecture` |
-| Is a server needed, and where would its code live? | `technical-architecture` |
+| Where will the rules and tables for Supabase live? | `technical-architecture` |
 | How can the native speech code be tested, given how much phones differ? | `technical-debt` |
 
 ## Recommendations
 
-- **Keep:** the folder layout, the separate number-access module, and services
-  behind interfaces.
-- **Improve:** run the checks automatically; replace the template README; put a data layer between screens
-  and sample data before accounts are built.
+- **Keep:** the folder layout and the separate number-access module.
+- **Improve:** run the checks automatically.
 - **Remove:** nothing.
 
 ## Review
@@ -142,10 +118,11 @@ people's real documents.
   code on 2026-12-23. Its corrections are in 0.3.0: which services have an
   interface, and what can be replaced without touching screens.
 - **Revision 0.3.1:** the owner has pushed the project to GitHub.
+- **Revision 0.4.0:** describes the real app instead of the demo.
 - The owner saw 0.1.0. Not Frozen; that is the owner's step.
 
 ## Confidence Level
 
-**Fact (100%) for what is observed**; every fact above rests on claims scored 100.
+**Fact (95%) for what is observed**, except the note on the `ios` folder, which was not tried.
 **Inference (80%) for what the structure will need next**, because that rests on
 KC-067.
