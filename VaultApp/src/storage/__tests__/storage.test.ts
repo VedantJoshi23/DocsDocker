@@ -79,6 +79,7 @@ test('a vault from the first version keeps its day and gains the new tables', as
     'DROP TABLE contact',
     'DROP TABLE note',
     'DROP TABLE person',
+    'DROP TABLE place',
     'DROP TABLE setting',
     'PRAGMA user_version = 1',
   ]) {

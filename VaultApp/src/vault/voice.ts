@@ -24,3 +24,32 @@ AppState.addEventListener('change', state => {
     numberAccess.setPaused(state === 'background');
   }
 });
+
+/** Longer than any direction takes to say. */
+const SAID_LIMIT_MS = 15_000;
+
+/**
+ * Says something that is not an answer, such as "turn left". Vault stops
+ * listening meanwhile, so that it does not hear itself. Returns false if a
+ * question is open: that must not be talked over.
+ */
+export function sayAloud(text: string): boolean {
+  const { pending, paused } = numberAccess.store.getState();
+  if (pending || paused) {
+    return false;
+  }
+  numberAccess.setPaused(true);
+  const listenAgain = () => {
+    if (AppState.currentState !== 'background') {
+      numberAccess.setPaused(false);
+    }
+  };
+  const limit = new Promise<void>(resolve => {
+    setTimeout(() => resolve(), SAID_LIMIT_MS);
+  });
+  Promise.race([speechEngine.speak(text), limit]).then(
+    listenAgain,
+    listenAgain,
+  );
+  return true;
+}

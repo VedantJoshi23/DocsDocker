@@ -93,6 +93,8 @@ android {
         versionCode 1
         versionName "1.0"
     }
+    // The map is read in place, so it must not be squeezed.
+    androidResources { noCompress += "pmtiles" }
     // The check runs on the build people install, not on a debug one.
     testBuildType "release"
     // Made-up documents.
@@ -119,6 +121,17 @@ android {
     }
 }
 
+/** The map is too big for the repository, and Vault without it would find no route. */
+tasks.named("preBuild") {
+    doFirst {
+        ["map.pmtiles", "routes.tar", "routes.json"].each {
+            if (!file("src/main/assets/map/$it").exists()) {
+                throw new GradleException("$it is missing. Make the map first: see scripts/map/README.md")
+            }
+        }
+    }
+}
+
 dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
@@ -127,6 +140,9 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     testImplementation("junit:junit:4.13.2")
+
+    // Routes worked out on the phone.
+    implementation("io.github.rallista:valhalla-mobile:0.6.6")
 
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")

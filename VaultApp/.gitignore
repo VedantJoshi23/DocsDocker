@@ -73,3 +73,8 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# The saved map, made by scripts/map/make-map.sh
+/android/app/src/main/assets/map/map.pmtiles
+/android/app/src/main/assets/map/routes.tar
+/android/app/src/main/assets/map/routes.json

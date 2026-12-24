@@ -13,6 +13,8 @@ import { Txt } from '../components/Txt';
 import { useScrollReveal } from '../components/useScrollReveal';
 import { showEmergency, useLock } from '../lock/lockStore';
 import { useScreenTargets, type Command, type Target } from '../number-access';
+import { inArea } from '../map/area';
+import { nearestHospital } from '../map/places';
 import { body, colors, cond, mono, space } from '../theme';
 import { useMessage } from '../vault/message';
 import { goBack, open } from '../vault/navigate';
@@ -113,6 +115,10 @@ export function EmergencyScreen() {
   const labelOf = (id: string) =>
     targets.find(t => t.id === id)?.label.toUpperCase() ?? '';
   const lines = linesToRead(card, fix, clock);
+  const hospital = useMemo(
+    () => (fix && inArea(fix) ? nearestHospital(fix) : null),
+    [fix],
+  );
   const old = fix !== null && clock - fix.time > OLD_FIX_MS;
 
   return (
@@ -136,8 +142,15 @@ export function EmergencyScreen() {
               <SpecRow
                 label="Measured"
                 value={timeAgo(clock - fix.time)}
-                last
+                last={hospital === null}
               />
+              {hospital && (
+                <SpecRow
+                  label="Nearest hospital"
+                  value={`${hospital.name} · ${distance(hospital.away!)}`}
+                  last
+                />
+              )}
             </>
           ) : (
             <Txt accessibilityLiveRegion="polite" style={styles.unknown}>

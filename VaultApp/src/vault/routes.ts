@@ -17,6 +17,14 @@ export type VaultRoutes = {
   Person: { id?: string; family?: boolean };
   Contact: { id: string } | { personId: string };
   Note: { id: string } | { personId: string; section: string };
+  /** Hospitals and other places around the phone. */
+  Nearby: undefined;
+  /** The way to a place, step by step. */
+  Route: { place: string };
+  /** Spoken directions while driving there. */
+  Go: { place: string };
+  /** Adding a place to the map, or changing one that was added. */
+  Place: { id?: string };
   /** `id` is the document being changed; `file` says that a new file comes with it. */
   Details: { id?: string; file: boolean };
 };

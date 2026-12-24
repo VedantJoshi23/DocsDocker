@@ -102,6 +102,22 @@ const versions: string[][] = [
     // Whose document it is. Empty means the owner's.
     'ALTER TABLE document ADD COLUMN person_id TEXT REFERENCES person (id)',
   ],
+  [
+    // Places the family adds to the map.
+    `CREATE TABLE place (
+       id TEXT PRIMARY KEY,
+       name TEXT NOT NULL,
+       kind TEXT NOT NULL,
+       phone TEXT,
+       latitude REAL NOT NULL,
+       longitude REAL NOT NULL,
+       added_at TEXT NOT NULL,
+       changed_at TEXT NOT NULL,
+       removed_at TEXT
+     ) STRICT`,
+    `CREATE TRIGGER place_stays BEFORE DELETE ON place
+     BEGIN SELECT RAISE(ABORT, 'Nothing in the vault is deleted'); END`,
+  ],
 ];
 
 export async function bringUpToDate(storage: Storage) {

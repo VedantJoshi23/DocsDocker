@@ -29,6 +29,7 @@ import {
 import { useMessage } from '../message';
 import { open } from '../navigate';
 import { nameOf, usePeople } from '../people';
+import { usePlaces } from '../places';
 
 const RECENT = 3;
 
@@ -144,9 +145,14 @@ export function HomeScreen() {
   const numberOf = useScreenTargets(targets, commands);
 
   const backupAt = useBackup(s => s.at);
-  const newSince = [...kept, ...(people ?? []), ...contacts, ...notes].filter(
-    item => backupAt === null || item.changedAt > backupAt,
-  ).length;
+  const places = usePlaces(s => s.places);
+  const newSince = [
+    ...kept,
+    ...(people ?? []),
+    ...contacts,
+    ...notes,
+    ...places,
+  ].filter(item => backupAt === null || item.changedAt > backupAt).length;
   const backupLine =
     backupAt === null
       ? 'None yet. Without one, a lost phone means lost documents.'

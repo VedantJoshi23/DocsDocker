@@ -63,6 +63,13 @@ export const tabs: Tab[] = [
     phrases: ['sos'],
     open: openEmergency,
   },
+  {
+    label: 'Nearby',
+    icon: require('../../assets/images/tab-nearby.png'),
+    screens: ['Nearby', 'Route', 'Go', 'Place'],
+    phrases: ['nearby', 'near by', 'nearby services', 'map'],
+    open: () => go({ name: 'Nearby' }),
+  },
 ];
 
 export const tabCommands: Command[] = tabs.flatMap(({ label, phrases, open }) =>

@@ -182,3 +182,38 @@ jest.mock('./src/native/NativeVaultHelp', () => {
     },
   };
 });
+
+/** The planner on the phone. Tests put its answer in `phone.answer`. */
+jest.mock('./src/native/NativeVaultRoutes', () => {
+  const phone = { answer: null, error: null };
+  return {
+    __esModule: true,
+    phone,
+    default: {
+      route: jest.fn(async () => {
+        if (phone.error) {
+          throw Object.assign(new Error(phone.error), { code: phone.error });
+        }
+        return phone.answer;
+      }),
+      keepAwake: jest.fn(),
+    },
+  };
+});
+
+/** Nothing is drawn in tests, but what goes on the map can be looked at. */
+jest.mock('@maplibre/maplibre-react-native', () => {
+  const { createElement } = require('react');
+  const { View } = require('react-native');
+  const part = name => {
+    const Part = ({ children, ...props }) =>
+      createElement(View, { ...props, testID: name }, children);
+    return Part;
+  };
+  return Object.fromEntries(
+    ['Map', 'Camera', 'Marker', 'GeoJSONSource', 'Layer'].map(name => [
+      name,
+      part(name),
+    ]),
+  );
+});

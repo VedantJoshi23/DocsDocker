@@ -12,6 +12,7 @@ import { clearDocuments, loadDocuments, useDocuments } from './documents';
 import { clearMessage, say, useMessage } from './message';
 import { navigation, openCheck } from './navigate';
 import { clearPeople, loadPeople } from './people';
+import { clearPlaces, loadPlaces } from './places';
 import { keepReminders } from './reminders';
 import type { ScreenName, VaultRoutes } from './routes';
 import { AddScreen } from './screens/AddScreen';
@@ -22,10 +23,14 @@ import { DetailsScreen } from './screens/DetailsScreen';
 import { DocumentScreen } from './screens/DocumentScreen';
 import { DocumentsScreen } from './screens/DocumentsScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { GoScreen } from './screens/GoScreen';
 import { InfoScreen } from './screens/InfoScreen';
+import { NearbyScreen } from './screens/NearbyScreen';
 import { NoteScreen } from './screens/NoteScreen';
 import { PagesScreen } from './screens/PagesScreen';
 import { PersonScreen } from './screens/PersonScreen';
+import { PlaceScreen } from './screens/PlaceScreen';
+import { RouteScreen } from './screens/RouteScreen';
 import { VaultChrome } from './VaultChrome';
 import { numberAccess } from './voice';
 
@@ -52,9 +57,12 @@ export function OpenVault() {
   const message = useMessage(s => s.message);
 
   useEffect(() => {
-    Promise.all([loadDocuments(), loadBackup(), loadPeople()]).catch(() =>
-      say('Your vault could not be read.'),
-    );
+    Promise.all([
+      loadDocuments(),
+      loadBackup(),
+      loadPeople(),
+      loadPlaces(),
+    ]).catch(() => say('Your vault could not be read.'));
     const stop = onArrival(takeArrival);
     const stopReminders = keepReminders();
     return () => {
@@ -66,6 +74,7 @@ export function OpenVault() {
       clearDocuments();
       clearBackup();
       clearPeople();
+      clearPlaces();
     };
   }, []);
 
@@ -102,6 +111,14 @@ export function OpenVault() {
               <Stack.Screen name="Person" component={PersonScreen} />
               <Stack.Screen name="Contact" component={ContactScreen} />
               <Stack.Screen name="Note" component={NoteScreen} />
+              <Stack.Screen name="Nearby" component={NearbyScreen} />
+              <Stack.Screen name="Route" component={RouteScreen} />
+              <Stack.Screen
+                name="Go"
+                component={GoScreen}
+                options={{ statusBarStyle: 'light' }}
+              />
+              <Stack.Screen name="Place" component={PlaceScreen} />
               <Stack.Screen
                 name="Emergency"
                 component={EmergencyScreen}

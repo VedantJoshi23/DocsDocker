@@ -20,7 +20,7 @@ export const serviceTargetId = (number: string) => `service:${number}`;
 export const SEND_TARGET_ID = 'send';
 
 /** Android lets the person place the call, so Vault never says it called. */
-async function call(number: string, name: string) {
+export async function call(number: string, name: string) {
   try {
     await help!.dial(number);
     say(`Press the call button to call ${name}`);

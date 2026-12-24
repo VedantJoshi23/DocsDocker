@@ -8,9 +8,11 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 import com.vaultapp.files.VaultFilesModule
 import com.vaultapp.help.VaultHelpModule
 import com.vaultapp.reminders.VaultRemindersModule
+import com.vaultapp.routes.VaultRoutesModule
 import com.vaultapp.specs.NativeVaultFilesSpec
 import com.vaultapp.specs.NativeVaultHelpSpec
 import com.vaultapp.specs.NativeVaultRemindersSpec
+import com.vaultapp.specs.NativeVaultRoutesSpec
 import com.vaultapp.specs.NativeVaultSpeechSpec
 import com.vaultapp.speech.VaultSpeechModule
 
@@ -23,6 +25,7 @@ class VaultPackage : BaseReactPackage() {
         NativeVaultFilesSpec.NAME -> VaultFilesModule(reactContext)
         NativeVaultHelpSpec.NAME -> VaultHelpModule(reactContext)
         NativeVaultRemindersSpec.NAME -> VaultRemindersModule(reactContext)
+        NativeVaultRoutesSpec.NAME -> VaultRoutesModule(reactContext)
         else -> null
       }
 
@@ -32,6 +35,7 @@ class VaultPackage : BaseReactPackage() {
         NativeVaultFilesSpec.NAME,
         NativeVaultHelpSpec.NAME,
         NativeVaultRemindersSpec.NAME,
+        NativeVaultRoutesSpec.NAME,
     ).associateWith {
       ReactModuleInfo(
           name = it,
