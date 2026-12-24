@@ -54,6 +54,54 @@ const versions: string[][] = [
      BEGIN SELECT RAISE(ABORT, 'A stored file is never changed'); END`,
   ],
   ['CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT'],
+  [
+    // The owner of the vault, and those in the family who have no phone.
+    `CREATE TABLE person (
+       id TEXT PRIMARY KEY,
+       is_owner INTEGER NOT NULL CHECK (is_owner IN (0, 1)),
+       name TEXT NOT NULL,
+       born TEXT CHECK (born GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+       blood TEXT,
+       allergies TEXT,
+       illnesses TEXT,
+       medicines TEXT,
+       abha TEXT,
+       home TEXT,
+       way_there TEXT,
+       added_at TEXT NOT NULL,
+       changed_at TEXT NOT NULL,
+       archived_at TEXT
+     ) STRICT`,
+    'CREATE UNIQUE INDEX one_owner ON person (is_owner) WHERE is_owner = 1',
+    // Taking out a contact or a note empties the row, but the row itself stays,
+    // so that other phones can learn of it.
+    `CREATE TABLE contact (
+       id TEXT PRIMARY KEY,
+       person_id TEXT NOT NULL REFERENCES person (id),
+       name TEXT NOT NULL,
+       relation TEXT,
+       phone TEXT NOT NULL,
+       added_at TEXT NOT NULL,
+       changed_at TEXT NOT NULL,
+       removed_at TEXT
+     ) STRICT`,
+    `CREATE TABLE note (
+       id TEXT PRIMARY KEY,
+       person_id TEXT NOT NULL REFERENCES person (id),
+       section TEXT NOT NULL,
+       label TEXT NOT NULL,
+       value TEXT NOT NULL,
+       added_at TEXT NOT NULL,
+       changed_at TEXT NOT NULL,
+       removed_at TEXT
+     ) STRICT`,
+    ...['person', 'contact', 'note'].map(
+      table => `CREATE TRIGGER ${table}_stays BEFORE DELETE ON ${table}
+       BEGIN SELECT RAISE(ABORT, 'Nothing in the vault is deleted'); END`,
+    ),
+    // Whose document it is. Empty means the owner's.
+    'ALTER TABLE document ADD COLUMN person_id TEXT REFERENCES person (id)',
+  ],
 ];
 
 export async function bringUpToDate(storage: Storage) {

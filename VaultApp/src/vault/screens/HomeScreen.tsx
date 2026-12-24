@@ -28,6 +28,7 @@ import {
 } from '../documents';
 import { useMessage } from '../message';
 import { open } from '../navigate';
+import { usePeople } from '../people';
 
 const RECENT = 3;
 
@@ -57,6 +58,13 @@ const backupTarget: Target = {
   run: () => open({ name: 'Backup' }),
 };
 
+const personTarget: Target = {
+  id: 'person',
+  label: 'Fill in my emergency details',
+  kicker: 'OPENING',
+  run: () => open({ name: 'Person', params: {} }),
+};
+
 const categoryTargets = categories.map(
   ({ id, name }): Target => ({
     id: `category:${id}`,
@@ -70,6 +78,9 @@ export function HomeScreen() {
   const { top } = useSafeAreaInsets();
   const all = useDocuments(s => s.documents);
   const message = useMessage(s => s.message);
+  const { people, contacts, notes } = usePeople();
+  const owner = people?.find(p => p.owner);
+  const detailsMissing = people !== null && !owner;
   const [search, setSearch] = useState('');
   const query = search.trim();
 
@@ -96,11 +107,12 @@ export function HomeScreen() {
         : [
             ...soon.map(documentTarget),
             addTarget,
+            ...(detailsMissing ? [personTarget] : []),
             ...categoryTargets,
             ...recent.map(documentTarget),
             backupTarget,
           ],
-    [query, results, soon, recent],
+    [query, results, soon, recent, detailsMissing],
   );
   // Any document can be opened by saying its name, whether it is shown or not.
   const commands = useMemo(
@@ -122,8 +134,8 @@ export function HomeScreen() {
   const numberOf = useScreenTargets(targets, commands);
 
   const backupAt = useBackup(s => s.at);
-  const newSince = kept.filter(
-    doc => backupAt === null || doc.changedAt > backupAt,
+  const newSince = [...kept, ...(people ?? []), ...contacts, ...notes].filter(
+    item => backupAt === null || item.changedAt > backupAt,
   ).length;
   const backupLine =
     backupAt === null
@@ -168,7 +180,7 @@ export function HomeScreen() {
       <View style={[styles.header, { paddingTop: top + 18 }]}>
         <Txt style={styles.date}>{dayInWords(today()).toUpperCase()}</Txt>
         <Txt accessibilityRole="header" style={styles.title}>
-          Your vault
+          {owner ? `Namaste, ${owner.name.split(' ')[0]}` : 'Your vault'}
         </Txt>
         <Txt accessibilityLiveRegion="polite" style={styles.meta}>
           {message ?? `${count} · kept on this phone, encrypted`}
@@ -207,6 +219,18 @@ export function HomeScreen() {
               onPress={addTarget.run}
             />
           </View>
+          {detailsMissing && (
+            <View style={styles.block}>
+              <ListRowTile
+                n={numberOf(personTarget.id)}
+                title="Fill in your emergency details"
+                titleSize={17}
+                meta="Blood group, allergies and whom to call"
+                centered
+                onPress={personTarget.run}
+              />
+            </View>
+          )}
           <View style={[styles.block, styles.grid]}>
             {rows.map(row => (
               <View key={row[0].id} style={styles.gridRow}>

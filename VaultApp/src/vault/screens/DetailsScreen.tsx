@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, type TextInputInstance } from 'react-native';
 import { Choice } from '../../components/Choice';
 import { PrimaryAction } from '../../components/PrimaryAction';
@@ -26,6 +26,7 @@ import { goBack, openFromHome } from '../navigate';
 import { PageImage } from '../PageImage';
 import { askForReminders } from '../reminders';
 import type { VaultRoutes } from '../routes';
+import { useFormTargets } from '../useFormTargets';
 
 type Props = NativeStackScreenProps<VaultRoutes, 'Details'>;
 
@@ -218,7 +219,6 @@ function Form({ old, found, arrival }: FormProps) {
     }
   };
 
-  // Rebuilt on every change, so that "save" always saves what is on the screen.
   const targets: Target[] = [
     {
       id: 'name',
@@ -250,19 +250,7 @@ function Form({ old, found, arrival }: FormProps) {
     ),
     { id: 'save', label: 'Save', kicker: 'SAVING', run: save },
   ];
-  const latest = useRef(targets);
-  latest.current = targets;
-  const ids = targets.map(t => `${t.id}=${t.label}`).join('|');
-  const stable = useMemo(
-    () =>
-      latest.current.map((target, i) => ({
-        ...target,
-        run: () => latest.current[i].run(),
-      })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ids],
-  );
-  const numberOf = useScreenTargets(stable);
+  const numberOf = useFormTargets(targets);
 
   const intro = !arrival
     ? null

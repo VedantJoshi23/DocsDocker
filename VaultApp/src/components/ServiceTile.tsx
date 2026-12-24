@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { NumberBadge } from '../../components/NumberBadge';
-import { Txt } from '../../components/Txt';
-import { colors, cond, mono } from '../../theme';
+import { NumberBadge } from './NumberBadge';
+import { Txt } from './Txt';
+import { colors, cond, mono } from '../theme';
 
 interface Props {
   number: string;

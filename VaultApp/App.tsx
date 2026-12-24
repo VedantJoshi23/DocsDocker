@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Splash } from './src/components/Splash';
+import { loadCards } from './src/emergency/card';
+import { ClosedEmergency } from './src/emergency/ClosedEmergency';
 import {
   checkLock,
   openVault,
@@ -13,13 +15,14 @@ import { colors } from './src/theme';
 import { OpenVault } from './src/vault/OpenVault';
 
 function App() {
-  const { status, away } = useLock();
+  const { status, away, emergency } = useLock();
   const [splash, setSplash] = useState<'loading' | 'covering' | 'done'>(
     'loading',
   );
 
   useEffect(() => {
     checkLock();
+    loadCards();
     return watchForLeaving();
   }, []);
 
@@ -30,7 +33,13 @@ function App() {
       {ready && (
         <SafeAreaProvider>
           <View style={styles.app}>
-            {status === 'open' ? <OpenVault /> : <LockScreen status={status} />}
+            {status === 'open' ? (
+              <OpenVault />
+            ) : emergency ? (
+              <ClosedEmergency />
+            ) : (
+              <LockScreen status={status} />
+            )}
             {status === 'open' && away && (
               <View testID="cover" style={styles.cover} />
             )}

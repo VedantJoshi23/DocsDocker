@@ -6,8 +6,10 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
 import com.vaultapp.files.VaultFilesModule
+import com.vaultapp.help.VaultHelpModule
 import com.vaultapp.reminders.VaultRemindersModule
 import com.vaultapp.specs.NativeVaultFilesSpec
+import com.vaultapp.specs.NativeVaultHelpSpec
 import com.vaultapp.specs.NativeVaultRemindersSpec
 import com.vaultapp.specs.NativeVaultSpeechSpec
 import com.vaultapp.speech.VaultSpeechModule
@@ -19,12 +21,18 @@ class VaultPackage : BaseReactPackage() {
       when (name) {
         NativeVaultSpeechSpec.NAME -> VaultSpeechModule(reactContext)
         NativeVaultFilesSpec.NAME -> VaultFilesModule(reactContext)
+        NativeVaultHelpSpec.NAME -> VaultHelpModule(reactContext)
         NativeVaultRemindersSpec.NAME -> VaultRemindersModule(reactContext)
         else -> null
       }
 
   override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
-    listOf(NativeVaultSpeechSpec.NAME, NativeVaultFilesSpec.NAME, NativeVaultRemindersSpec.NAME).associateWith {
+    listOf(
+        NativeVaultSpeechSpec.NAME,
+        NativeVaultFilesSpec.NAME,
+        NativeVaultHelpSpec.NAME,
+        NativeVaultRemindersSpec.NAME,
+    ).associateWith {
       ReactModuleInfo(
           name = it,
           className = it,

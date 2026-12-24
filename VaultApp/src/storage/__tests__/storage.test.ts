@@ -53,7 +53,7 @@ test('the database itself refuses to delete or change what is stored', async () 
   const storage = await openStorage(vault);
   await storage.execute(
     `INSERT INTO document VALUES
-       ('d', 'Passport', 'identity', NULL, NULL, '2027-02-04', 'x', 'x', NULL)`,
+       ('d', 'Passport', 'identity', NULL, NULL, '2027-02-04', 'x', 'x', NULL, NULL)`,
   );
   await storage.execute(
     `INSERT INTO file VALUES ('f', 'd', 'x', NULL, NULL, 'pdf', '', 1, x'00')`,
@@ -76,6 +76,9 @@ test('a vault from the first version keeps its day and gains the new tables', as
   for (const sql of [
     'DROP TABLE file',
     'DROP TABLE document',
+    'DROP TABLE contact',
+    'DROP TABLE note',
+    'DROP TABLE person',
     'DROP TABLE setting',
     'PRAGMA user_version = 1',
   ]) {

@@ -2,7 +2,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BottomChrome } from '../components/BottomChrome';
+import { EmergencyScreen } from '../emergency/EmergencyScreen';
+import { showEmergency } from '../lock/lockStore';
 import { NumberAccessProvider } from '../number-access';
 import { colors } from '../theme';
 import { clearArrival, loadArrival, onArrival, useArrival } from './arrival';
@@ -10,17 +11,22 @@ import { clearBackup, loadBackup } from './backup';
 import { clearDocuments, loadDocuments, useDocuments } from './documents';
 import { clearMessage, say, useMessage } from './message';
 import { navigation, openCheck } from './navigate';
+import { clearPeople, loadPeople } from './people';
 import { keepReminders } from './reminders';
 import type { ScreenName, VaultRoutes } from './routes';
 import { AddScreen } from './screens/AddScreen';
 import { BackupScreen } from './screens/BackupScreen';
 import { CheckScreen } from './screens/CheckScreen';
+import { ContactScreen } from './screens/ContactScreen';
 import { DetailsScreen } from './screens/DetailsScreen';
 import { DocumentScreen } from './screens/DocumentScreen';
 import { DocumentsScreen } from './screens/DocumentsScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { InfoScreen } from './screens/InfoScreen';
+import { NoteScreen } from './screens/NoteScreen';
 import { PagesScreen } from './screens/PagesScreen';
-import { tabs } from './tabs';
+import { PersonScreen } from './screens/PersonScreen';
+import { VaultChrome } from './VaultChrome';
 import { numberAccess } from './voice';
 
 const Stack = createNativeStackNavigator<VaultRoutes>();
@@ -46,8 +52,8 @@ export function OpenVault() {
   const message = useMessage(s => s.message);
 
   useEffect(() => {
-    Promise.all([loadDocuments(), loadBackup()]).catch(() =>
-      say('Your documents could not be read.'),
+    Promise.all([loadDocuments(), loadBackup(), loadPeople()]).catch(() =>
+      say('Your vault could not be read.'),
     );
     const stop = onArrival(takeArrival);
     const stopReminders = keepReminders();
@@ -59,6 +65,7 @@ export function OpenVault() {
       clearArrival();
       clearDocuments();
       clearBackup();
+      clearPeople();
     };
   }, []);
 
@@ -71,7 +78,9 @@ export function OpenVault() {
             onReady={takeWaiting}
             onStateChange={() => {
               numberAccess.screenChanged();
-              setScreen(navigation.getCurrentRoute()?.name ?? 'Home');
+              const name = navigation.getCurrentRoute()?.name ?? 'Home';
+              setScreen(name);
+              showEmergency(name === 'Emergency');
             }}
           >
             <Stack.Navigator
@@ -89,20 +98,19 @@ export function OpenVault() {
               <Stack.Screen name="Check" component={CheckScreen} />
               <Stack.Screen name="Details" component={DetailsScreen} />
               <Stack.Screen name="Backup" component={BackupScreen} />
+              <Stack.Screen name="Info" component={InfoScreen} />
+              <Stack.Screen name="Person" component={PersonScreen} />
+              <Stack.Screen name="Contact" component={ContactScreen} />
+              <Stack.Screen name="Note" component={NoteScreen} />
+              <Stack.Screen
+                name="Emergency"
+                component={EmergencyScreen}
+                options={{ statusBarStyle: 'light' }}
+              />
             </Stack.Navigator>
           </NavigationContainer>
         </View>
-        {loaded && (
-          <BottomChrome
-            toast={message}
-            tabs={tabs.map(({ label, icon, screens, open }) => ({
-              label,
-              icon,
-              active: screens.includes(screen),
-              onPress: open,
-            }))}
-          />
-        )}
+        {loaded && <VaultChrome screen={screen} toast={message} />}
       </View>
     </NumberAccessProvider>
   );

@@ -23,13 +23,19 @@ interface LockState {
   message: string | null;
   /** The app is out of sight: nothing in the vault may show. */
   away: boolean;
+  /** The emergency screen is in front. It works while the vault is closed too. */
+  emergency: boolean;
 }
 
 export const useLock = create<LockState>(() => ({
   status: 'checking',
   message: null,
   away: false,
+  emergency: false,
 }));
+
+export const showEmergency = (emergency: boolean) =>
+  useLock.setState({ emergency });
 
 /** There only while the vault is open. The key itself is not kept. */
 let storage: Storage | null = null;
@@ -65,7 +71,7 @@ async function run(request: () => Promise<KeyResult | { problem: string }>) {
     if ('key' in result) {
       try {
         storage = await openStorage(result);
-        useLock.setState({ status: 'open' });
+        useLock.setState({ status: 'open', emergency: false });
       } catch {
         // The key exists by now, so the next try opens instead of setting up.
         useLock.setState({ status: 'closed', message: unreadable });
@@ -158,7 +164,8 @@ function comeBack() {
     closeVault();
   }
   useLock.setState({ away: false });
-  if (closeNow) {
+  // Back from a call for help, nobody should be asked for a fingerprint.
+  if (closeNow && !useLock.getState().emergency) {
     openVault();
   }
   // The person may have just set a phone lock in the settings.

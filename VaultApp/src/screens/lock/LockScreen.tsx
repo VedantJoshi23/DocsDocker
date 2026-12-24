@@ -1,12 +1,14 @@
 import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button } from '../../components/Button';
 import { PrimaryAction } from '../../components/PrimaryAction';
 import { Screen } from '../../components/Screen';
 import { Txt } from '../../components/Txt';
 import {
   openVault,
   setUpVault,
+  showEmergency,
   startAgain,
   useLock,
   type LockStatus,
@@ -70,6 +72,13 @@ export function LockScreen({ status }: { status: Shown }) {
         <Txt accessibilityLiveRegion="polite" style={styles.message}>
           {message ?? ''}
         </Txt>
+        <Button
+          label="EMERGENCY"
+          accessibilityLabel="Emergency, without opening the vault"
+          variant="secondary"
+          size={18}
+          onPress={() => showEmergency(true)}
+        />
         {(status === 'new' || status === 'keyLost') && <RestorePart />}
       </View>
     </Screen>
@@ -93,5 +102,5 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   content: { padding: space.onboardX },
-  message: { ...body(16), marginTop: 14 },
+  message: { ...body(16), marginVertical: 14 },
 });

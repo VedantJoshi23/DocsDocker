@@ -39,6 +39,9 @@ async function contents(storage: Storage) {
   const { rows } = await storage.execute(
     `SELECT (SELECT count(*) FROM document) AS documents,
        (SELECT count(*) FROM file) AS files,
+       (SELECT count(*) FROM person) AS people,
+       (SELECT count(*) FROM contact) AS contacts,
+       (SELECT count(*) FROM note) AS notes,
        (SELECT total(size) FROM file) AS bytes,
        (SELECT total(length(data)) FROM file) AS stored`,
   );

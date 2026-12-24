@@ -37,6 +37,12 @@ let changeState: (state: string) => void;
 
 const KEY = 'ab'.repeat(32);
 
+/** How often the fingerprint or PIN was asked for to open the vault. */
+const timesAsked = () =>
+  (keychain.getGenericPassword as jest.Mock).mock.calls.filter(
+    ([options]) => options.service === 'vault-key',
+  ).length;
+
 async function launch() {
   await act(async () => {
     app = ReactTestRenderer.create(<App />);
@@ -105,7 +111,7 @@ test('later starts ask by themselves, once', async () => {
   await launch();
   expect(shows('Your vault"')).toBe(true);
   expect(openedStorage).not.toThrow();
-  expect(keychain.getGenericPassword).toHaveBeenCalledTimes(1);
+  expect(timesAsked()).toBe(1);
 });
 
 test('backing out keeps it closed until the button is pressed', async () => {
@@ -115,7 +121,7 @@ test('backing out keeps it closed until the button is pressed', async () => {
   expect(shows('Your vault is closed')).toBe(true);
   expect(shows('Not opened.')).toBe(true);
   expect(openedStorage).toThrow();
-  expect(keychain.getGenericPassword).toHaveBeenCalledTimes(1);
+  expect(timesAsked()).toBe(1);
   phone.error = null;
   await press();
   expect(shows('Your vault"')).toBe(true);
@@ -202,7 +208,7 @@ describe('leaving the app', () => {
     expect(shows('Your vault is closed')).toBe(true);
     expect(openedStorage).toThrow();
     // Asked once at the start and once on coming back.
-    expect(keychain.getGenericPassword).toHaveBeenCalledTimes(2);
+    expect(timesAsked()).toBe(2);
   });
 
   test('so does a clock that was set back', async () => {
@@ -216,6 +222,6 @@ describe('leaving the app', () => {
     );
     expect(shows('Your vault is closed')).toBe(true);
     expect(openedStorage).toThrow();
-    expect(keychain.getGenericPassword).toHaveBeenCalledTimes(1);
+    expect(timesAsked()).toBe(1);
   });
 });

@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 import type { Command } from '../number-access';
+import { openVault, showEmergency, useLock } from '../lock/lockStore';
 import { openFromHome } from './navigate';
 import type { ScreenName } from './routes';
 
@@ -12,13 +13,33 @@ interface Tab {
   open: () => void;
 }
 
+/** While the vault is closed, that screen is already in front. */
+export function openEmergency() {
+  if (useLock.getState().status === 'open') {
+    openFromHome({ name: 'Emergency' });
+  }
+}
+
+/** On the emergency screen of a closed vault, the tabs open the vault first. */
+function go(...steps: Parameters<typeof openFromHome>) {
+  const { status } = useLock.getState();
+  if (status === 'open') {
+    openFromHome(...steps);
+  } else if (status === 'closed') {
+    openVault();
+  } else {
+    // Not set up yet, or lost: the lock screen explains.
+    showEmergency(false);
+  }
+}
+
 export const tabs: Tab[] = [
   {
     label: 'Home',
     icon: require('../../assets/images/tab-home.png'),
     screens: ['Home', 'Add', 'Check', 'Details', 'Backup'],
     phrases: ['home', 'go home'],
-    open: () => openFromHome(),
+    open: () => go(),
   },
   {
     label: 'Vault',
@@ -26,7 +47,21 @@ export const tabs: Tab[] = [
     screens: ['Documents', 'Document', 'Pages'],
     // "Volt" is what recognisers often write for "vault".
     phrases: ['vault', 'volt', 'documents', 'my documents'],
-    open: () => openFromHome({ name: 'Documents' }),
+    open: () => go({ name: 'Documents' }),
+  },
+  {
+    label: 'Info',
+    icon: require('../../assets/images/tab-info.png'),
+    screens: ['Info', 'Person', 'Contact', 'Note'],
+    phrases: ['info', 'information', 'my information'],
+    open: () => go({ name: 'Info' }),
+  },
+  {
+    label: 'SOS',
+    icon: require('../../assets/images/tab-sos.png'),
+    screens: ['Emergency'],
+    phrases: ['sos'],
+    open: openEmergency,
   },
 ];
 

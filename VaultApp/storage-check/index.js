@@ -96,7 +96,7 @@ async function checkDocument(storage) {
 async function checkBackup(storage) {
   await storage.execute(
     `INSERT INTO document VALUES
-       ('d', 'Licence', 'vehicle', NULL, NULL, '2027-02-04', 'x', 'x', NULL)`,
+       ('d', 'Licence', 'vehicle', NULL, NULL, '2027-02-04', 'x', 'x', NULL, NULL)`,
   );
   await storage.execute(
     `INSERT INTO file SELECT 'f', 'd', 'x', NULL, NULL, 'picture', '',

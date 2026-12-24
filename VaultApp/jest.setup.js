@@ -11,7 +11,8 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 /** A phone with a lock set, whose owner is let in. Tests change `phone` to differ. */
 jest.mock('react-native-keychain', () => {
   const enums = jest.requireActual('react-native-keychain/src/enums');
-  const phone = { hasLock: true, saved: null, error: null };
+  const phone = { hasLock: true, saved: null, error: null, others: {} };
+  const isKey = options => options?.service === 'vault-key';
   const ask = () => {
     if (phone.error) {
       throw Object.assign(new Error('refused'), { code: phone.error });
@@ -22,16 +23,27 @@ jest.mock('react-native-keychain', () => {
     phone,
     isPasscodeAuthAvailable: jest.fn(async () => phone.hasLock),
     hasGenericPassword: jest.fn(async () => phone.saved !== null),
-    setGenericPassword: jest.fn(async (username, password) => {
+    setGenericPassword: jest.fn(async (username, password, options) => {
+      if (!isKey(options)) {
+        phone.others[options.service] = { username, password };
+        return {};
+      }
       ask();
       phone.saved = { username, password };
       return {};
     }),
-    getGenericPassword: jest.fn(async () => {
+    getGenericPassword: jest.fn(async options => {
+      if (!isKey(options)) {
+        return phone.others[options.service] ?? false;
+      }
       ask();
       return phone.saved ?? false;
     }),
-    resetGenericPassword: jest.fn(async () => {
+    resetGenericPassword: jest.fn(async options => {
+      if (!isKey(options)) {
+        delete phone.others[options.service];
+        return true;
+      }
       phone.saved = null;
       return true;
     }),
@@ -149,3 +161,24 @@ jest.mock('./src/native/NativeVaultReminders', () => ({
   __esModule: true,
   default: { set: jest.fn(), allowed: jest.fn(() => true) },
 }));
+
+/** The Android side of calls and position. Tests change `phone` to differ. */
+jest.mock('./src/native/NativeVaultHelp', () => {
+  const phone = { state: 'allowed', listeners: new Set(), contact: null };
+  return {
+    __esModule: true,
+    phone,
+    default: {
+      dial: jest.fn(async () => {}),
+      message: jest.fn(async () => {}),
+      pickContact: jest.fn(async () => phone.contact),
+      positionState: () => phone.state,
+      startPosition: jest.fn(),
+      stopPosition: jest.fn(),
+      onPosition: listener => {
+        phone.listeners.add(listener);
+        return { remove: () => phone.listeners.delete(listener) };
+      },
+    },
+  };
+});

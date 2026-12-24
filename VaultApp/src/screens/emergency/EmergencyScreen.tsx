@@ -23,7 +23,7 @@ import {
 import { useScreenTargets } from '../../number-access';
 import { body, colors, cond, mono, space } from '../../theme';
 import { EmergencyHeader } from './EmergencyHeader';
-import { ServiceTile } from './ServiceTile';
+import { ServiceTile } from '../../components/ServiceTile';
 import {
   contactTargetId,
   emergencyTargets,
