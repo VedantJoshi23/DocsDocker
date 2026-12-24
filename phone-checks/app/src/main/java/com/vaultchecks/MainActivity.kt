@@ -1,9 +1,8 @@
 package com.vaultchecks
 
-import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
@@ -42,8 +41,8 @@ class MainActivity : Activity() {
         button("FIND A ROUTE") { findRoute() }
         route = text("Sabarmati to Civil Hospital, Ahmedabad.")
         text("4. Send a text message", 22f)
-        number = field("A relative's mobile number", InputType.TYPE_CLASS_PHONE)
-        button("SEND TEST MESSAGE") { sendSms() }
+        number = field("One or two mobile numbers, with a comma between", InputType.TYPE_CLASS_TEXT)
+        button("WRITE TEST MESSAGE") { sendSms() }
         sms = text("Your phone plan may charge for one message.")
 
         setContentView(ScrollView(this).apply {
@@ -104,15 +103,12 @@ class MainActivity : Activity() {
     private fun sendSms() {
         val check = SmsCheck(this)
         if (!check.allowed(number.text.toString())) return run { sms.text = "Type a full mobile number. Short and emergency numbers are refused." }
-        if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-            return requestPermissions(arrayOf(Manifest.permission.SEND_SMS), 1)
+        sms.text = try {
+            check.open(number.text.toString())
+            "PASS if your messaging app opened with the message written. Press send there."
+        } catch (e: ActivityNotFoundException) {
+            "FAIL: this phone has no messaging app."
         }
-        sms.text = "Sending…"
-        check.send(number.text.toString()) { sms.text = it }
-    }
-
-    override fun onRequestPermissionsResult(code: Int, names: Array<out String>, results: IntArray) {
-        if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) sendSms() else sms.text = "The phone did not allow it. This is the setting the plan warned about."
     }
 
     /** Runs [job] off the main thread and shows its answer, or what went wrong. */

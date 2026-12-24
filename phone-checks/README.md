@@ -10,7 +10,7 @@ permission.
 | Can a file be shared in? | In another app, share a PDF or picture and choose Vault Checks |
 | Can its details be read on the phone? | The answer shows the kind, number and expiry date |
 | Can a route be found offline? | Turn on flight mode, then press FIND A ROUTE |
-| Can the app send an SMS? | Type a relative's number and press SEND TEST MESSAGE. Emergency numbers are refused |
+| Can the app prepare an SMS? | Type one or two relatives' numbers and press WRITE TEST MESSAGE, then send it from the messaging app. Emergency numbers are refused |
 
 The results are in the [evidence log](../knowledge/discovery/evidence/README.md),
 `EVD-042`.
