@@ -3,8 +3,10 @@ export type VaultRoutes = {
   /** All documents, those of one category, or the archived ones. */
   Documents: { category?: string; archived?: boolean } | undefined;
   Document: { id: string };
-  /** The document itself, page by page. */
-  Pages: { id: string };
+  /** Every file the document has had. */
+  Versions: { id: string };
+  /** The document itself, page by page: the newest version, or the older `file`. */
+  Pages: { id: string; file?: string };
   Add: undefined;
   /** "Use this picture?" */
   Check: undefined;

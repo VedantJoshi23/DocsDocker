@@ -26,7 +26,7 @@ const BASE_WIDTH = 1080;
 
 /** One page at a time, with buttons instead of pinching so that voice can do it too. */
 export function PagesScreen({ route }: Props) {
-  const { id } = route.params;
+  const { id, file: version } = route.params;
   const { width } = useWindowDimensions();
   const title = useDocuments(s => s.documents?.find(d => d.id === id)?.title);
   const [file, setFile] = useState<StoredFile | null>(null);
@@ -36,8 +36,8 @@ export function PagesScreen({ route }: Props) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    readFile(id).then(setFile, () => setFailed(true));
-  }, [id]);
+    readFile(id, version).then(setFile, () => setFailed(true));
+  }, [id, version]);
 
   useEffect(() => {
     let stale = false;
@@ -111,7 +111,9 @@ export function PagesScreen({ route }: Props) {
     <Screen>
       <ScreenHeader
         title={title ?? ''}
-        meta={`PAGE ${index + 1} OF ${count}`}
+        meta={`${version ? 'OLDER VERSION · ' : ''}PAGE ${
+          index + 1
+        } OF ${count}`}
         onBack={goBack}
       />
       <View style={styles.actions}>

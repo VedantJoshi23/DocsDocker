@@ -180,15 +180,16 @@ export interface StoredFile {
   data: ArrayBuffer;
 }
 
-/** The newest version, or an older one: 0 is the newest. */
+/** The newest version, or the one with this file. */
 export async function readFile(
   documentId: string,
-  age = 0,
+  file: string | null = null,
 ): Promise<StoredFile> {
   const { rows } = await shownStorage().execute(
-    `SELECT name, password, data FROM file WHERE document_id = ?
-     ORDER BY added_at DESC, rowid DESC LIMIT 1 OFFSET ?`,
-    [documentId, age],
+    `SELECT name, password, data FROM file
+     WHERE document_id = ?1 AND id = coalesce(?2, id)
+     ORDER BY added_at DESC, rowid DESC LIMIT 1`,
+    [documentId, file],
   );
   if (rows.length === 0) {
     throw new Error('No such file');
@@ -199,6 +200,32 @@ export async function readFile(
     password: String(password),
     data: toArrayBuffer(data),
   };
+}
+
+export interface Version {
+  /** The id of its file. */
+  id: string;
+  cameFrom: string | null;
+  addedAt: string;
+  /** As in VaultDocument. */
+  helper: string | null;
+}
+
+/** Every file the document has had, the newest first. */
+export async function readVersions(documentId: string): Promise<Version[]> {
+  const { rows } = await shownStorage().execute(
+    `SELECT f.id, f.came_from, f.added_at,
+       (SELECT account FROM helped WHERE tbl = 'file' AND id = f.id) AS helper
+     FROM file f WHERE f.document_id = ?
+     ORDER BY f.added_at DESC, f.rowid DESC`,
+    [documentId],
+  );
+  return rows.map(row => ({
+    id: String(row.id),
+    cameFrom: row.came_from == null ? null : String(row.came_from),
+    addedAt: String(row.added_at),
+    helper: row.helper == null ? null : String(row.helper),
+  }));
 }
 
 function toArrayBuffer(value: Scalar): ArrayBuffer {

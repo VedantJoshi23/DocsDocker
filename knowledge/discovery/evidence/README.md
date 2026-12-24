@@ -2971,6 +2971,7 @@ claims:
     confidence: 95
     evidence_ids: [EVD-054]
     investigation: repo-structure
+    superseded_by: KC-356
 ```
 
 ## EVD-055
@@ -3067,13 +3068,59 @@ claims:
     notes: "Whether the owner has copied the key to two safe places is not known."
 ```
 
+## EVD-059
+
+```yaml
+id: EVD-059
+type: conversation
+source: "The owner's message after restoring the Nothing phone, 2026-12-24"
+received: 2026-12-24
+summary: "A gap in Replace, and a question about deleting."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-354
+    statement: "The owner found that Vault offers no way to see past versions of a document, and asked whether it will have a way to delete one."
+    status: fact
+    confidence: 98
+    evidence_ids: [EVD-059]
+    investigation: feature-inventory
+    notes: "A question. The rule that no document has a delete button (KC-197) still stands."
+```
+
+## EVD-060
+
+```yaml
+id: EVD-060
+type: code
+source: "VaultApp with the page of older versions, 2026-12-24"
+received: 2026-12-24
+summary: "Older versions can be opened."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-355
+    statement: "A document that was replaced has a page with all its versions, and each can be opened. An old one is marked as older while it is on the screen."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-060]
+    investigation: feature-inventory
+    notes: "Whoever may see the document may see its older versions too."
+  - id: KC-356
+    statement: "The app has 126 TypeScript source files, 304 automated tests, 28 Android unit tests, 81 checks of the server's rules and 14 checks for a real phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-060]
+    investigation: repo-structure
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 51 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 53 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |

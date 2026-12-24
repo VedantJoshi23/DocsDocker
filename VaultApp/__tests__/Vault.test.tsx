@@ -17,6 +17,7 @@ import reminders from '../src/native/NativeVaultReminders';
 import { speechEngine } from '../src/native/speechEngine';
 import { useArrival } from '../src/vault/arrival';
 import { useDocuments } from '../src/vault/documents';
+import { goBack, navigation } from '../src/vault/navigate';
 import { numberAccess } from '../src/vault/voice';
 
 const { act } = ReactTestRenderer;
@@ -301,6 +302,20 @@ test('replacing keeps the old version and asks for the new date', async () => {
   expect(documents()[0]).toMatchObject({ expiry: '2037-02-04', versions: 2 });
   expect(shows('data:4,5')).toBe(true);
   expect(shows('Older versions kept')).toBe(true);
+
+  await press('Older versions');
+  expect(navigation.getCurrentRoute()?.name).toBe('Versions');
+  expect(shows('The newest version')).toBe(true);
+  expect(shows('By you, from DigiLocker, 24 December 2026')).toBe(true);
+  const page = files!.page as jest.Mock;
+  await say('version 1');
+  expect(shows('OLDER VERSION · PAGE 1')).toBe(true);
+  expect([...new Uint8Array(page.mock.lastCall[0])]).toEqual([1, 2, 3]);
+  await act(async () => goBack());
+  await settle();
+  await say('the newest version');
+  expect(shows('OLDER VERSION')).toBe(false);
+  expect([...new Uint8Array(page.mock.lastCall[0])]).toEqual([4, 5]);
 });
 
 test('giving up on replacing does not affect the next new file', async () => {

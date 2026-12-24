@@ -34,6 +34,7 @@ import { InfoScreen } from './screens/InfoScreen';
 import { NearbyScreen } from './screens/NearbyScreen';
 import { NoteScreen } from './screens/NoteScreen';
 import { PagesScreen } from './screens/PagesScreen';
+import { VersionsScreen } from './screens/VersionsScreen';
 import { PersonScreen } from './screens/PersonScreen';
 import { PlaceScreen } from './screens/PlaceScreen';
 import { RouteScreen } from './screens/RouteScreen';
@@ -117,6 +118,7 @@ export function OpenVault() {
               />
               <Stack.Screen name="Documents" component={DocumentsScreen} />
               <Stack.Screen name="Document" component={DocumentScreen} />
+              <Stack.Screen name="Versions" component={VersionsScreen} />
               <Stack.Screen name="Pages" component={PagesScreen} />
               <Stack.Screen name="Add" component={AddScreen} />
               <Stack.Screen name="Check" component={CheckScreen} />

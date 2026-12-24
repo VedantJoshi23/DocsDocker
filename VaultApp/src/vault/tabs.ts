@@ -56,7 +56,7 @@ export const tabs: Tab[] = [
   {
     label: 'Vault',
     icon: require('../../assets/images/tab-vault.png'),
-    screens: ['Documents', 'Document', 'Pages'],
+    screens: ['Documents', 'Document', 'Versions', 'Pages'],
     // "Volt" is what recognisers often write for "vault".
     phrases: ['vault', 'volt', 'documents', 'my documents'],
     open: () => go({ name: 'Documents' }),

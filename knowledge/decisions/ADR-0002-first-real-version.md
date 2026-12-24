@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.1.8
+version: 1.1.9
 status: Approved
 owner: Architecture
 reviewers:
@@ -136,7 +136,7 @@ accounts on their two phones (KC-348).
 
 | Step | Built, and what was shown | Still open |
 | --- | --- | --- |
-| 3 | Documents, with details confirmed by the person (KC-306), and reminders (KC-307) | The owner's try-out |
+| 3 | Documents, with details confirmed by the person (KC-306), and reminders (KC-307). Older versions can be opened (KC-355) | The owner's try-out |
 | 4 | The backup file with 12 words (KC-308); sign-in and sync (KC-325, KC-327). It works between the owner's two phones (KC-338). A backup opened on the second phone (KC-352) | Nothing |
 | 5 | Personal and emergency details, calls, SOS (KC-311, KC-312). A crash the owner found is fixed (KC-324). An SOS message reached a relative (KC-337) | Nothing |
 | 6 | Profiles for people without a phone (KC-313), family sharing (KC-340, KC-341) and the nominee (KC-342). The owner tried all of it (KC-348) | Nothing |

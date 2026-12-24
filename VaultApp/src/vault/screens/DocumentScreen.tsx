@@ -10,20 +10,13 @@ import { SectionEyebrow } from '../../components/SectionEyebrow';
 import { SpecRow } from '../../components/SpecRow';
 import { Txt } from '../../components/Txt';
 import files, { type Page } from '../../native/NativeVaultFiles';
-import { useFamily } from '../../family/family';
-import type { Relative } from '../../family/relatives';
-import {
-  firstName,
-  mayChange,
-  useShown,
-  type FamilyVault,
-} from '../../family/shown';
-import { useSync } from '../../sync/sync';
+import { mayChange, useShown } from '../../family/shown';
 import { useScreenTargets, type Target } from '../../number-access';
 import { body, colors, space } from '../../theme';
+import { useAdded } from '../added';
 import { setReplaces } from '../arrival';
 import { categoryName } from '../categories';
-import { daysUntil, expiryInWords, momentInWords } from '../dates';
+import { daysUntil, expiryInWords } from '../dates';
 import {
   readFile,
   setArchived,
@@ -57,33 +50,15 @@ async function share(doc: VaultDocument) {
 
 type Action = Target & { tile: string };
 
-/** Who added the newest file, seen from the person holding the phone. */
-function addedBy(
-  helper: string | null,
-  vault: FamilyVault | null,
-  me: string | null,
-  relatives: Relative[],
-) {
-  if (helper === null) {
-    return vault ? `By ${firstName(vault.name)}` : 'By you';
-  }
-  if (helper === me) {
-    return 'By you';
-  }
-  const name = relatives.find(r => r.account === helper)?.name;
-  return !vault && name ? `By ${firstName(name)}` : 'By a nominee';
-}
-
 function Shown({ doc }: { doc: VaultDocument }) {
   const message = useMessage(s => s.message);
   const name = usePeople(s => nameOf(s.people, doc.personId));
   const vault = useShown(s => s.vault);
-  const relatives = useFamily(s => s.relatives);
-  const me = useSync(s => s.account);
+  const added = useAdded();
   const [page, setPage] = useState<Page | null>(null);
   const [failed, setFailed] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const { id, fileAddedAt, archived } = doc;
+  const { id, fileAddedAt, archived, versions } = doc;
 
   // Looked at again when the person comes back from the question or the settings.
   const [allowed, setAllowed] = useState(remindersAllowed);
@@ -152,15 +127,27 @@ function Shown({ doc }: { doc: VaultDocument }) {
             () => say('That did not work. Nothing was changed.'),
           ),
       },
+      ...(versions > 1
+        ? [
+            {
+              id: 'versions',
+              tile: 'VERSIONS',
+              label: 'Older versions',
+              kicker: 'OPENING' as const,
+              run: () => open({ name: 'Versions', params: { id } }),
+            },
+          ]
+        : []),
     ];
     // Somebody else's documents stay in the family, and only a nominee may
     // change them.
     return all.filter(
       action =>
         action.id === 'view' ||
+        action.id === 'versions' ||
         (action.id === 'share' ? vault === null : mayChange(vault)),
     );
-  }, [id, archived, vault]);
+  }, [id, archived, versions, vault]);
   const answers = useMemo(
     (): Target[] => [
       {
@@ -183,13 +170,6 @@ function Shown({ doc }: { doc: VaultDocument }) {
   );
   const numberOf = useScreenTargets(sharing ? answers : actions);
 
-  const added = [
-    addedBy(doc.helper, vault, me, relatives),
-    doc.cameFrom && `from ${doc.cameFrom}`,
-    momentInWords(fileAddedAt),
-  ]
-    .filter(Boolean)
-    .join(', ');
   const rows: [string, string][] = [
     ...(name ? [['Belongs to', name] as [string, string]] : []),
     ['Kept under', categoryName(doc.category)],
@@ -205,7 +185,7 @@ function Shown({ doc }: { doc: VaultDocument }) {
           ] as [string, string],
         ]
       : []),
-    ['Added', added],
+    ['Added', added({ ...doc, addedAt: fileAddedAt })],
     ...(doc.versions > 1
       ? [['Older versions kept', `${doc.versions - 1}`] as [string, string]]
       : []),
