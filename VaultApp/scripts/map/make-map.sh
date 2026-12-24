@@ -17,7 +17,7 @@ mkdir -p $WORK/tiles $ASSETS
 
 # Takes about three minutes, so an earlier cut is used again.
 [[ -f $WORK/area.osm.pbf ]] || $PYTHON -I $HERE/cut.py $OSM $WORK/area.osm.pbf $BOX
-$PYTHON -I $HERE/places.py $WORK/area.osm.pbf $APP/src/map/places.json $BOX
+$PYTHON -I $HERE/places.py $WORK/area.osm.pbf $APP/src/map/savedPlaces.json $BOX
 
 rm -rf $WORK/tiles && mkdir $WORK/tiles
 $PYTHON -m valhalla.valhalla_build_config --mjolnir-tile-dir $WORK/tiles --mjolnir-tile-extract $WORK/routes.tar > $WORK/config.json

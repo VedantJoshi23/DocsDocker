@@ -4,6 +4,8 @@
  */
 /* global crypto */
 import 'react-native-get-random-values';
+import { createElement } from 'react';
+import { AppRegistry, Text } from 'react-native';
 import { open } from '@op-engineering/op-sqlite';
 import {
   openBackup,
@@ -12,8 +14,19 @@ import {
   WrongWords,
 } from '../src/storage/backup';
 import { newWords } from '../src/storage/words';
+import { AREA } from '../src/map/area';
+import { nearest, nearestHospital, savedPlaces } from '../src/map/places';
 import files from '../src/native/NativeVaultFiles';
 import { madeAt, openStorage } from '../src/storage/storage';
+
+// The check needs no screen. This is for somebody who opens it by mistake.
+const Notice = () =>
+  createElement(
+    Text,
+    { style: { padding: 48, fontSize: 20 } },
+    'This is a test of Vault and removes itself. Please open Vault instead.',
+  );
+AppRegistry.registerComponent('VaultApp', () => Notice);
 
 const hex = length =>
   Array.from(crypto.getRandomValues(new Uint8Array(length)), b =>
@@ -61,9 +74,10 @@ async function check(marker, vault) {
   );
   expect('the date stays', (await madeAt(storage)).getTime() === made);
   const details = await checkDocument(storage);
+  const places = checkPlaces();
   const backup = await checkBackup(storage);
   // Left open, so that any side files are looked through as well.
-  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}; ${backup}`;
+  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}; ${places}; ${backup}`;
 }
 
 /** A made-up licence, from Android into the database, out again and read. */
@@ -89,6 +103,24 @@ async function checkDocument(storage) {
   );
   return `picture drawn in ${drawn - start} ms, read in ${
     Date.now() - drawn
+  } ms`;
+}
+
+/** The emergency and Nearby screens use these as soon as a position arrives. */
+function checkPlaces() {
+  const middle = {
+    latitude: (AREA.north + AREA.south) / 2,
+    longitude: (AREA.east + AREA.west) / 2,
+  };
+  const start = Date.now();
+  const hospital = nearestHospital(middle);
+  const found = Date.now();
+  const byName = nearest(savedPlaces, null, null);
+  const sorted = Date.now();
+  expect('a hospital is near', hospital.away < 5000);
+  expect('all places are listed', byName.length > 1000);
+  return `hospital found in ${found - start} ms, places sorted by name in ${
+    sorted - found
   } ms`;
 }
 

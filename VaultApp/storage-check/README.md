@@ -12,6 +12,7 @@ It writes a text and a 10 MB file, then checks that:
 - a made-up driving licence goes from Android into the database and back, is drawn and is read,
   without leaving an unencrypted copy;
 - a backup opens only with its 12 words, and brings the same document back into a second vault;
+- the nearest hospital is found in the list of places;
 - a reminder appears on the right morning, once (`ReminderCheck.kt`);
 - the phone's position arrives once it is allowed; it is not shown or kept (`HelpCheck.kt`);
 - a route between two public places is worked out from the road data in the app (`RouteCheck.kt`);

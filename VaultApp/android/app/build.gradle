@@ -92,6 +92,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        manifestPlaceholders["appLabel"] = storageCheck ? "Vault test, do not open" : "@string/app_name"
     }
     // The map is read in place, so it must not be squeezed.
     androidResources { noCompress += "pmtiles" }

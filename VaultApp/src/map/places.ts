@@ -1,6 +1,6 @@
 import type { Fix } from '../native/NativeVaultHelp';
 import { metresBetween, type Point } from './geo';
-import saved from './places.json';
+import saved from './savedPlaces.json';
 
 export type Kind =
   | 'HOSPITAL'

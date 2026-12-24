@@ -3,12 +3,12 @@
 Vault shows a map and works out routes without a network. This folder makes the data for that,
 for Ahmedabad and Gandhinagar (72.35 to 72.85 east, 22.85 to 23.35 north).
 
-| File | What it is | Size |
-| --- | --- | --- |
-| `android/app/src/main/assets/map/map.pmtiles` | The map picture, down to single streets | 12 MB |
-| `android/app/src/main/assets/map/routes.tar` | The roads for the route planner | 34 MB, 12 MB in the app |
-| `android/app/src/main/assets/map/routes.json` | The planner's settings | 8 KB |
-| `src/map/places.json` | Hospitals, pharmacies, police, fire and blood banks | 0.1 MB |
+| File                                          | What it is                                          | Size                    |
+| --------------------------------------------- | --------------------------------------------------- | ----------------------- |
+| `android/app/src/main/assets/map/map.pmtiles` | The map picture, down to single streets             | 12 MB                   |
+| `android/app/src/main/assets/map/routes.tar`  | The roads for the route planner                     | 34 MB, 12 MB in the app |
+| `android/app/src/main/assets/map/routes.json` | The planner's settings                              | 8 KB                    |
+| `src/map/savedPlaces.json`                    | Hospitals, pharmacies, police, fire and blood banks | 0.1 MB                  |
 
 Only the last one is in the repository. The app does not build without the others.
 
