@@ -1,4 +1,4 @@
- {
+{
   "name": "VaultApp",
   "version": "0.0.1",
   "private": true,
@@ -16,6 +16,8 @@
     "@react-navigation/native-stack": "^7.22.0",
     "react": "19.3.0",
     "react-native": "0.89.1",
+    "react-native-get-random-values": "^2.1.0",
+    "react-native-keychain": "^11.0.0",
     "react-native-safe-area-context": "^5.11.1",
     "react-native-screens": "^4.31.0",
     "zustand": "^5.1.1"

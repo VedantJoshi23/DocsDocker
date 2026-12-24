@@ -1,72 +1,57 @@
-import { NavigationContainer } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { BottomChrome } from './src/components/BottomChrome';
 import { Splash } from './src/components/Splash';
-import { navigationRef, open } from './src/navigation/navigate';
-import { numberAccess } from './src/navigation/numberAccess';
-import { RootNavigator } from './src/navigation/RootNavigator';
-import type { RootStackParamList } from './src/navigation/routes';
-import { NumberAccessProvider } from './src/number-access';
-import { useAppStore } from './src/store/appStore';
-import { loadLinkedSources } from './src/store/linkedSources';
-import { isSetupFinished } from './src/store/setup';
+import {
+  checkLock,
+  openVault,
+  useLock,
+  watchForLeaving,
+} from './src/lock/lockStore';
+import { LockScreen } from './src/screens/lock/LockScreen';
+import { StartScreen } from './src/screens/start/StartScreen';
 import { colors } from './src/theme';
 
-type ScreenName = keyof RootStackParamList;
-
 function App() {
-  // null until we know whether setup has already been done on this phone.
-  const [initialScreen, setInitialScreen] = useState<
-    'Onboarding' | 'Home' | null
-  >(null);
-  const [current, setCurrent] = useState<ScreenName | null>(null);
-  const [splash, setSplash] = useState<
-    'loading' | 'covering' | 'ready' | 'done'
-  >('loading');
-  const screen = current ?? initialScreen;
-  const alwaysShowNumbers = useAppStore(s => s.prefs.alwaysShowNumbers);
+  const { status, away } = useLock();
+  const [splash, setSplash] = useState<'loading' | 'covering' | 'done'>(
+    'loading',
+  );
 
   useEffect(() => {
-    Promise.all([isSetupFinished(), loadLinkedSources()]).then(([done]) =>
-      setInitialScreen(done ? 'Home' : 'Onboarding'),
-    );
+    checkLock();
+    return watchForLeaving();
   }, []);
 
+  const ready = splash !== 'loading' && status !== 'checking';
   return (
     <View style={styles.root}>
-      {splash !== 'loading' && initialScreen !== null && screen !== null && (
+      <StatusBar barStyle="light-content" />
+      {ready && (
         <SafeAreaProvider>
-          <NumberAccessProvider
-            access={numberAccess}
-            alwaysShowNumbers={alwaysShowNumbers}
-          >
-            <View style={styles.app}>
-              <View style={styles.screens}>
-                <NavigationContainer
-                  ref={navigationRef}
-                  onReady={() => setSplash('ready')}
-                  onStateChange={() => {
-                    numberAccess.screenChanged();
-                    setCurrent(navigationRef.getCurrentRoute()?.name ?? null);
-                  }}
-                >
-                  <RootNavigator initialScreen={initialScreen} />
-                </NavigationContainer>
-              </View>
-              {screen !== 'Onboarding' && (
-                <BottomChrome screen={screen} onNavigate={open} />
-              )}
-            </View>
-          </NumberAccessProvider>
+          <View style={styles.app}>
+            {status === 'open' ? (
+              <StartScreen />
+            ) : (
+              <LockScreen status={status} />
+            )}
+            {status === 'open' && away && (
+              <View testID="cover" style={styles.cover} />
+            )}
+          </View>
         </SafeAreaProvider>
       )}
       {splash !== 'done' && (
         <Splash
           onCovered={() => setSplash('covering')}
-          ready={splash === 'ready'}
-          onDone={() => setSplash('done')}
+          ready={ready}
+          onDone={() => {
+            setSplash('done');
+            // Asks once by itself; after backing out, the button asks again.
+            if (status === 'closed') {
+              openVault();
+            }
+          }}
         />
       )}
     </View>
@@ -77,7 +62,7 @@ const styles = StyleSheet.create({
   // See-through: the system launch screen is behind until the splash covers it.
   root: { flex: 1 },
   app: { flex: 1, backgroundColor: colors.bg },
-  screens: { flex: 1 },
+  cover: { ...StyleSheet.absoluteFill, backgroundColor: colors.accent900 },
 });
 
 export default App;

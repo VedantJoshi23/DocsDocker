@@ -2465,18 +2465,85 @@ claims:
     notes: "From Google's help pages. Not tried."
 ```
 
+## EVD-044
+
+```yaml
+id: EVD-044
+type: conversation
+source: "The test app on the owner's Android 17 phone and the owner's message, 2026-12-24"
+received: 2026-12-24
+summary: "The last open checks of step 1, on a real phone."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-295
+    statement: "On a real phone, a document shared from DigiLocker into the test app was received and read. The owner reported a pass with one identity card."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-044]
+    investigation: technical-architecture
+    notes: "The phone's log names DigiLocker as the sender. The document itself was not looked at or kept here."
+  - id: KC-296
+    statement: "On a real phone, the test app opened the messaging app for an SOS message."
+    status: fact
+    confidence: 92
+    evidence_ids: [EVD-044]
+    investigation: technical-architecture
+    notes: "Seen in the phone's log. Nothing was sent."
+```
+
+## EVD-045
+
+```yaml
+id: EVD-045
+type: code
+source: "VaultApp/src/lock, VaultApp/App.tsx and VaultApp/android, 2026-12-24"
+received: 2026-12-24
+summary: "How the lock of the real app is built. Details chosen while building, not put to the owner one by one."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-297
+    statement: "The real app has its own app id, io.github.vedantjoshi23.vault, so it installs beside the demo. The demo's start file is kept as DemoApp.tsx, and only its tests use it."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-045]
+    investigation: repo-structure
+  - id: KC-298
+    statement: "A random 256-bit key is made on the phone and kept in Android's secure storage, which hands it over only after the phone's fingerprint or PIN. Vault holds it in memory only while it is open."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-045]
+    investigation: technical-architecture
+    notes: "Nothing is stored with it yet. Encrypted storage is the second half of step 2."
+  - id: KC-299
+    statement: "Vault closes after more than 60 seconds out of sight, or if the clock was set back meanwhile. Its content is covered as soon as it leaves the screen, and release builds block screenshots."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-045]
+    investigation: hidden-business-rules
+    notes: "The 60 seconds are a first guess, long enough to pick a file."
+  - id: KC-300
+    statement: "If the phone's own lock is switched off, Android destroys the key, and what Vault kept on that phone can no longer be read."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-045]
+    investigation: hidden-business-rules
+    notes: "From Android's documented behaviour. Not tried yet. The backup in step 4 is the way back."
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
-| `repo-structure` | 9 | 100 | Approved: `DISC-REPO-STRUCTURE`. |
+| `repo-structure` | 10 | 95 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
 | `feature-inventory` | 41 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 49 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 53 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `technical-architecture` | 52 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 55 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 16 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 

@@ -79,7 +79,7 @@ android {
 
     namespace "com.vaultapp"
     defaultConfig {
-        applicationId "com.vaultapp"
+        applicationId "io.github.vedantjoshi23.vault"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

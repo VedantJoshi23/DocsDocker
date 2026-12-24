@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.1.0
+version: 1.1.1
 status: Approved
 owner: Architecture
 reviewers:
@@ -113,10 +113,15 @@ and 112 stay the main buttons.
 
 | Check | Result |
 | --- | --- |
-| Share a file in | Works from the Files app on an emulator (KC-285). DigiLocker and WhatsApp still have to be tried |
+| Share a file in | Works from the Files app on an emulator (KC-285), and from DigiLocker on a real phone (KC-295). WhatsApp still has to be tried |
 | Read the details | Works for PDFs and pictures, on an emulator and a real phone (KC-286, KC-293). Locked PDFs need their password (KC-287) |
 | Offline route | Works in flight mode on an emulator (KC-288), and on a real phone (KC-293). The two cities need 34 MB (KC-289) |
-| Send an SMS | **Not possible directly:** Play Protect blocked the app on a real phone (KC-291). Opening the messaging app instead works on an emulator |
+| Send an SMS | **Not possible directly:** Play Protect blocked the app on a real phone (KC-291). Opening the messaging app instead works on an emulator and a real phone (KC-296) |
+
+**Step 2, the lock** *(detail)*: the key to everything Vault stores is made on the phone, and
+Android hands it over only after the fingerprint or PIN (KC-298). Vault closes after 60
+seconds out of sight (KC-299). If the phone's own lock is switched off, the key is
+destroyed (KC-300), so real documents wait for the backup in step 4.
 
 **Left for later:** scanning inside Vault, reading QR codes, several groups, stand-ins for
 keepers, a printed emergency card, iPhone.
