@@ -3024,6 +3024,47 @@ claims:
     confidence: 96
     evidence_ids: [EVD-056]
     investigation: technical-debt
+    superseded_by: KC-353
+```
+
+## EVD-057
+
+```yaml
+id: EVD-057
+type: conversation
+source: "The owner's messages about the backup and the new build, 2026-12-24"
+received: 2026-12-24
+summary: "A backup opened on a second phone."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-352
+    statement: "The owner opened a backup file from one phone on their other phone with the 12 words, and says that it worked as expected. They also restored it on the Motorola with the build signed by their own key."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-057]
+    investigation: technical-architecture
+    notes: "The owner's word. It was done with test documents."
+```
+
+## EVD-058
+
+```yaml
+id: EVD-058
+type: code
+source: "The build signed with the owner's key, and its installation on the owner's two phones, 2026-12-24"
+received: 2026-12-24
+summary: "The debug key is no longer on the owner's phones."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-353
+    statement: "The owner has made their own signing key, and both of their phones have a build signed with it. The key is outside the project. Vault on each phone was removed first, because Android does not let the key change."
+    status: fact
+    confidence: 98
+    evidence_ids: [EVD-058]
+    investigation: technical-debt
+    notes: "Whether the owner has copied the key to two safe places is not known."
 ```
 
 ## Investigation coverage
@@ -3036,7 +3077,7 @@ claims:
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 67 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 68 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
