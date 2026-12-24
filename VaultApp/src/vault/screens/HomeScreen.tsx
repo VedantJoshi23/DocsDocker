@@ -4,6 +4,7 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../components/Button';
 import { CategoryTile } from '../../components/CategoryTile';
+import { ListRowTile } from '../../components/ListRowTile';
 import { PrimaryAction } from '../../components/PrimaryAction';
 import { Screen } from '../../components/Screen';
 import { SearchField } from '../../components/SearchField';
@@ -16,8 +17,9 @@ import {
   type Target,
 } from '../../number-access';
 import { body, colors, cond, mono, space } from '../../theme';
+import { useBackup } from '../backup';
 import { categories, categoryName } from '../categories';
-import { dayInWords, daysUntil, today } from '../dates';
+import { dayInWords, daysUntil, momentInWords, today } from '../dates';
 import { DocumentRow, SOON_DAYS } from '../DocumentRow';
 import {
   searchDocuments,
@@ -46,6 +48,13 @@ const addTarget: Target = {
   label: 'Add a document',
   kicker: 'OPENING',
   run: () => open({ name: 'Add' }),
+};
+
+const backupTarget: Target = {
+  id: 'backup',
+  label: 'Backup',
+  kicker: 'OPENING',
+  run: () => open({ name: 'Backup' }),
 };
 
 const categoryTargets = categories.map(
@@ -89,6 +98,7 @@ export function HomeScreen() {
             addTarget,
             ...categoryTargets,
             ...recent.map(documentTarget),
+            backupTarget,
           ],
     [query, results, soon, recent],
   );
@@ -110,6 +120,17 @@ export function HomeScreen() {
     [kept],
   );
   const numberOf = useScreenTargets(targets, commands);
+
+  const backupAt = useBackup(s => s.at);
+  const newSince = kept.filter(
+    doc => backupAt === null || doc.changedAt > backupAt,
+  ).length;
+  const backupLine =
+    backupAt === null
+      ? 'None yet. Without one, a lost phone means lost documents.'
+      : `Saved on ${momentInWords(backupAt)}${
+          newSince > 0 ? ` · ${newSince} added or changed since` : ''
+        }`;
 
   // Android back clears a search before it leaves the app.
   useFocusEffect(
@@ -212,6 +233,16 @@ export function HomeScreen() {
               {list(recent)}
             </View>
           )}
+          <View style={styles.block}>
+            <ListRowTile
+              n={numberOf(backupTarget.id)}
+              title="Backup"
+              titleSize={17}
+              meta={backupLine}
+              centered
+              onPress={backupTarget.run}
+            />
+          </View>
           <View style={[styles.block, styles.close]}>
             <Button
               label="CLOSE MY VAULT"

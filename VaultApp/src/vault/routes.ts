@@ -9,6 +9,8 @@ export type VaultRoutes = {
   /** "Use this picture?" */
   Check: undefined;
   /** `id` is the document being changed; `file` says that a new file comes with it. */
+  /** The backup file and the recovery words. */
+  Backup: undefined;
   Details: { id?: string; file: boolean };
 };
 

@@ -76,6 +76,7 @@ test('a vault from the first version keeps its day and gains the new tables', as
   for (const sql of [
     'DROP TABLE file',
     'DROP TABLE document',
+    'DROP TABLE setting',
     'PRAGMA user_version = 1',
   ]) {
     await first.execute(sql);

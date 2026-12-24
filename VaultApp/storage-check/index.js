@@ -5,6 +5,13 @@
 /* global crypto */
 import 'react-native-get-random-values';
 import { open } from '@op-engineering/op-sqlite';
+import {
+  openBackup,
+  restoreInto,
+  writeBackup,
+  WrongWords,
+} from '../src/storage/backup';
+import { newWords } from '../src/storage/words';
 import files from '../src/native/NativeVaultFiles';
 import { madeAt, openStorage } from '../src/storage/storage';
 
@@ -54,8 +61,9 @@ async function check(marker, vault) {
   );
   expect('the date stays', (await madeAt(storage)).getTime() === made);
   const details = await checkDocument(storage);
+  const backup = await checkBackup(storage);
   // Left open, so that any side files are looked through as well.
-  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}`;
+  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}; ${backup}`;
 }
 
 /** A made-up licence, from Android into the database, out again and read. */
@@ -82,6 +90,62 @@ async function checkDocument(storage) {
   return `picture drawn in ${drawn - start} ms, read in ${
     Date.now() - drawn
   } ms`;
+}
+
+/** Makes a backup, refuses wrong words, and restores into a second vault. */
+async function checkBackup(storage) {
+  await storage.execute(
+    `INSERT INTO document VALUES
+       ('d', 'Licence', 'vehicle', NULL, NULL, '2027-02-04', 'x', 'x', NULL)`,
+  );
+  await storage.execute(
+    `INSERT INTO file SELECT 'f', 'd', 'x', NULL, NULL, 'picture', '',
+       length(file), file FROM sample WHERE words = 'licence'`,
+  );
+  const words = newWords();
+  const start = Date.now();
+  await writeBackup(storage, words);
+  const wrote = Date.now() - start;
+  // In the app, Android copies the file out and in again under this name.
+  await copyBackup();
+  const wrong = await openBackup(newWords()).then(
+    () => 'opened',
+    e => (e instanceof WrongWords ? 'refused' : e.message),
+  );
+  expect(`wrong words are refused: ${wrong}`, wrong === 'refused');
+  const second = { name: `vault-${hex(8)}`, key: hex(32) };
+  const from = Date.now();
+  const backup = await openBackup(words);
+  await restoreInto(backup, second);
+  backup.close();
+  const restored = await openStorage(second);
+  const took = Date.now() - from;
+  const same = 'SELECT hex(data) AS data, expiry FROM file, document';
+  const [a, b] = await Promise.all(
+    [storage, restored].map(async s => (await s.execute(same)).rows),
+  );
+  expect('one document is back', b.length === 1);
+  expect('it is the same', JSON.stringify(a) === JSON.stringify(b));
+  const deleted = await restored.execute('DELETE FROM file').then(
+    () => true,
+    () => false,
+  );
+  expect('the restored vault refuses to delete, too', !deleted);
+  restored.close();
+  return `backup written in ${wrote} ms, restored in ${took} ms`;
+}
+
+/** Kotlin renames backup.tmp when it sees this file, and removes it when done. */
+async function copyBackup() {
+  open({ name: 'copy-please.db' }).executeSync('CREATE TABLE t (t)');
+  for (;;) {
+    try {
+      open({ name: 'restore.tmp', failOnCreate: true }).close();
+      return;
+    } catch {
+      await new Promise(done => setTimeout(done, 100));
+    }
+  }
 }
 
 async function run() {

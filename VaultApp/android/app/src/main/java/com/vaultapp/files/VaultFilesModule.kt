@@ -17,7 +17,11 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.vaultapp.specs.NativeVaultFilesSpec
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 /** Brings documents in and out of Vault, and draws and reads them. All of it in memory. */
@@ -28,6 +32,8 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
 
   private val worker = Executors.newSingleThreadExecutor()
   @Volatile private var fetched: ByteArray? = null
+  /** Waits for the person to choose where a backup goes or comes from. */
+  private var choosing: Promise? = null
 
   init {
     context.addActivityEventListener(this)
@@ -65,8 +71,19 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
   }
 
   override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
-    if (resultCode != Activity.RESULT_OK) return
-    val uri = data?.data ?: data?.clipData?.getItemAt(0)?.uri
+    val uri =
+        (data?.data ?: data?.clipData?.getItemAt(0)?.uri).takeIf { resultCode == Activity.RESULT_OK }
+    if (requestCode == SAVE_BACKUP || requestCode == CHOOSE_BACKUP) {
+      val promise = choosing ?: return
+      choosing = null
+      if (uri == null) return promise.resolve(false)
+      return work(promise) {
+        if (requestCode == SAVE_BACKUP) putAway(working(BACKUP), uri)
+        else copy({ context.contentResolver.openInputStream(uri) }, { working(RESTORE).outputStream() })
+        true
+      }
+    }
+    if (uri == null) return
     when (requestCode) {
       PICK_PHOTO -> Arrival.offer(activity, uri, "photos on this phone")
       PICK_FILE -> {
@@ -77,6 +94,65 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
   }
 
   override fun onNewIntent(intent: Intent) = Unit // MainActivity passes shares on.
+
+  override fun saveBackup(name: String, promise: Promise) =
+      choose(
+          Intent(Intent.ACTION_CREATE_DOCUMENT)
+              .addCategory(Intent.CATEGORY_OPENABLE)
+              .setType("application/octet-stream")
+              .putExtra(Intent.EXTRA_TITLE, name),
+          SAVE_BACKUP,
+          promise,
+      )
+
+  override fun chooseBackup(promise: Promise) =
+      choose(
+          Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),
+          CHOOSE_BACKUP,
+          promise,
+      )
+
+  private fun choose(intent: Intent, code: Int, promise: Promise) {
+    choosing?.resolve(false)
+    choosing = promise
+    try {
+      val activity = context.currentActivity ?: throw ActivityNotFoundException()
+      activity.startActivityForResult(intent, code)
+    } catch (e: ActivityNotFoundException) {
+      choosing = null
+      promise.reject("nothing_to_pick_with", e)
+    }
+  }
+
+  override fun dropBackups() {
+    for (name in listOf(BACKUP, RESTORE)) {
+      for (end in listOf("", "-journal", "-wal", "-shm")) working(name + end).delete()
+    }
+  }
+
+  /** The working copies are next to the vault, where src/storage/backup.ts writes them. */
+  private fun working(name: String): File = context.getDatabasePath(name)
+
+  private fun putAway(from: File, to: Uri) {
+    val files = context.contentResolver
+    copy({ from.inputStream() }, { files.openOutputStream(to, "wt") })
+    if (seal { from.inputStream() } != seal { files.openInputStream(to) }) throw IOException()
+  }
+
+  private fun copy(from: () -> InputStream?, to: () -> OutputStream?) {
+    val input = from() ?: throw IOException()
+    input.use { i -> (to() ?: throw IOException()).use { i.copyTo(it) } }
+  }
+
+  private fun seal(open: () -> InputStream?): String {
+    val hash = MessageDigest.getInstance("SHA-256")
+    val out = object : OutputStream() {
+      override fun write(b: Int) = hash.update(b.toByte())
+      override fun write(b: ByteArray, off: Int, len: Int) = hash.update(b, off, len)
+    }
+    copy(open, { out })
+    return Base64.encodeToString(hash.digest(), Base64.NO_WRAP)
+  }
 
   override fun fetch(promise: Promise) =
       work(promise) {
@@ -195,6 +271,10 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
   private companion object {
     const val PICK_PHOTO = 7101
     const val PICK_FILE = 7102
+    const val SAVE_BACKUP = 7103
+    const val CHOOSE_BACKUP = 7104
+    const val BACKUP = "backup.tmp"
+    const val RESTORE = "restore.tmp"
     const val MAX_BYTES = 20 * 1024 * 1024
   }
 }

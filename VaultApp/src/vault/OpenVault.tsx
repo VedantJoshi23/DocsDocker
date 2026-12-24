@@ -6,12 +6,14 @@ import { BottomChrome } from '../components/BottomChrome';
 import { NumberAccessProvider } from '../number-access';
 import { colors } from '../theme';
 import { clearArrival, loadArrival, onArrival, useArrival } from './arrival';
+import { clearBackup, loadBackup } from './backup';
 import { clearDocuments, loadDocuments, useDocuments } from './documents';
 import { clearMessage, say, useMessage } from './message';
 import { navigation, openCheck } from './navigate';
 import { keepReminders } from './reminders';
 import type { ScreenName, VaultRoutes } from './routes';
 import { AddScreen } from './screens/AddScreen';
+import { BackupScreen } from './screens/BackupScreen';
 import { CheckScreen } from './screens/CheckScreen';
 import { DetailsScreen } from './screens/DetailsScreen';
 import { DocumentScreen } from './screens/DocumentScreen';
@@ -44,7 +46,9 @@ export function OpenVault() {
   const message = useMessage(s => s.message);
 
   useEffect(() => {
-    loadDocuments().catch(() => say('Your documents could not be read.'));
+    Promise.all([loadDocuments(), loadBackup()]).catch(() =>
+      say('Your documents could not be read.'),
+    );
     const stop = onArrival(takeArrival);
     const stopReminders = keepReminders();
     return () => {
@@ -54,6 +58,7 @@ export function OpenVault() {
       clearMessage();
       clearArrival();
       clearDocuments();
+      clearBackup();
     };
   }, []);
 
@@ -83,6 +88,7 @@ export function OpenVault() {
               <Stack.Screen name="Add" component={AddScreen} />
               <Stack.Screen name="Check" component={CheckScreen} />
               <Stack.Screen name="Details" component={DetailsScreen} />
+              <Stack.Screen name="Backup" component={BackupScreen} />
             </Stack.Navigator>
           </NavigationContainer>
         </View>

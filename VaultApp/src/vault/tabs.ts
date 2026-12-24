@@ -16,7 +16,7 @@ export const tabs: Tab[] = [
   {
     label: 'Home',
     icon: require('../../assets/images/tab-home.png'),
-    screens: ['Home', 'Add', 'Check', 'Details'],
+    screens: ['Home', 'Add', 'Check', 'Details', 'Backup'],
     phrases: ['home', 'go home'],
     open: () => openFromHome(),
   },

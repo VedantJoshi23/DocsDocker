@@ -1,5 +1,6 @@
 import { AppState } from 'react-native';
 import { create } from 'zustand';
+import { openBackup, restoreInto, WrongWords } from '../storage/backup';
 import { openStorage, type Storage } from '../storage/storage';
 import {
   createKey,
@@ -53,7 +54,7 @@ export async function checkLock() {
 }
 
 /** Runs one request at a time, or two presses would show two prompts. */
-async function run(request: () => Promise<KeyResult>) {
+async function run(request: () => Promise<KeyResult | { problem: string }>) {
   if (busy) {
     return;
   }
@@ -69,6 +70,8 @@ async function run(request: () => Promise<KeyResult>) {
         // The key exists by now, so the next try opens instead of setting up.
         useLock.setState({ status: 'closed', message: unreadable });
       }
+    } else if ('problem' in result) {
+      useLock.setState({ message: result.problem });
     } else if (result.failure === 'keyLost') {
       useLock.setState({ status: 'keyLost' });
     } else {
@@ -88,6 +91,43 @@ export const startAgain = () =>
   run(async () => {
     await forgetLostKey();
     return createKey();
+  });
+
+/**
+ * Makes a new vault from the chosen backup. The words are tried first, so that
+ * nothing has changed if they are wrong.
+ */
+export const restoreVault = (words: string) =>
+  run(async () => {
+    let backup: Storage;
+    try {
+      backup = await openBackup(words);
+    } catch (error) {
+      return {
+        problem:
+          error instanceof WrongWords
+            ? 'These words do not open this file. Is it the right backup?'
+            : 'This backup is damaged, or was made by a newer version of Vault.',
+      };
+    }
+    try {
+      if (useLock.getState().status === 'keyLost') {
+        await forgetLostKey();
+      }
+      const made = await createKey();
+      if ('key' in made) {
+        try {
+          await restoreInto(backup, made);
+        } catch {
+          // An empty vault must not pass for the restored one.
+          await forgetLostKey();
+          return { problem: 'The backup could not be restored. Try again.' };
+        }
+      }
+      return made;
+    } finally {
+      backup.close();
+    }
   });
 
 export function closeVault() {

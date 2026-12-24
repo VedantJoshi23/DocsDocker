@@ -52,6 +52,13 @@ export interface Spec extends TurboModule {
   /** Opens the phone's share menu. */
   share(file: ArrayBuffer, name: string): Promise<void>;
 
+  /** Copies backup.tmp to a place the person chooses, and reads it back to compare. */
+  saveBackup(name: string): Promise<boolean>;
+  /** Lets the person choose a backup, and copies it to restore.tmp. */
+  chooseBackup(): Promise<boolean>;
+  /** Removes both working copies. */
+  dropBackups(): void;
+
   /** A file was shared or picked, and is waiting. */
   readonly onArrived: CodegenTypes.EventEmitter<void>;
 }

@@ -53,9 +53,10 @@ const versions: string[][] = [
     `CREATE TRIGGER file_is_final BEFORE UPDATE ON file
      BEGIN SELECT RAISE(ABORT, 'A stored file is never changed'); END`,
   ],
+  ['CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT'],
 ];
 
-async function bringUpToDate(storage: Storage) {
+export async function bringUpToDate(storage: Storage) {
   const { rows } = await storage.execute('PRAGMA user_version');
   const version = Number(rows[0].user_version);
   if (version > versions.length) {
@@ -71,17 +72,21 @@ async function bringUpToDate(storage: Storage) {
   }
 }
 
+/** Written as x'..', SQLCipher takes the 32 bytes as they are. */
+export function rawKey(key: string): string {
+  if (!/^[0-9a-f]{64}$/.test(key)) {
+    throw new Error('Not a key');
+  }
+  return `x'${key}'`;
+}
+
 /** Fails with a wrong key or a damaged file, and then changes nothing. */
 export async function openStorage({ name, key }: VaultKey): Promise<Storage> {
   // Without SQLCipher the library ignores the key and writes readable files.
   if (!isSQLCipher()) {
     throw new Error('This build cannot encrypt');
   }
-  if (!/^[0-9a-f]{64}$/.test(key)) {
-    throw new Error('Not a key');
-  }
-  // Written as x'..', SQLCipher takes the 32 bytes as they are.
-  const storage = open({ name: `${name}.db`, encryptionKey: `x'${key}'` });
+  const storage = open({ name: `${name}.db`, encryptionKey: rawKey(key) });
   try {
     await storage.execute('PRAGMA foreign_keys = ON');
     await bringUpToDate(storage);

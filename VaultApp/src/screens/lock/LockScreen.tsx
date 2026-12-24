@@ -12,6 +12,7 @@ import {
   type LockStatus,
 } from '../../lock/lockStore';
 import { body, colors, cond, mono, space } from '../../theme';
+import { RestorePart } from './RestorePart';
 
 type Shown = Exclude<LockStatus, 'checking' | 'open'>;
 
@@ -44,7 +45,7 @@ const pages: Record<
   },
   keyLost: {
     title: 'This vault cannot be opened any more',
-    text: "Your phone's lock was switched off since you last used Vault, and Android then destroys the key for safety. Anything Vault kept on this phone can no longer be read. You can set up a new, empty vault.",
+    text: "Your phone's lock was switched off since you last used Vault, and Android then destroys the key for safety. Anything Vault kept on this phone can no longer be read. With a backup you can bring everything back. Otherwise you can set up a new, empty vault.",
     action: 'SET UP A NEW VAULT',
     run: startAgain,
   },
@@ -69,6 +70,7 @@ export function LockScreen({ status }: { status: Shown }) {
         <Txt accessibilityLiveRegion="polite" style={styles.message}>
           {message ?? ''}
         </Txt>
+        {(status === 'new' || status === 'keyLost') && <RestorePart />}
       </View>
     </Screen>
   );

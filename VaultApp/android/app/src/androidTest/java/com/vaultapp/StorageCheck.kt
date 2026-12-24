@@ -51,7 +51,15 @@ class StorageCheck {
     Arrival.put(Arrival.File(Uri.fromFile(shared), "The check"))
     (app as ReactApplication).reactHost!!.start()
     val end = System.currentTimeMillis() + 60_000
-    while (readResult() == null && System.currentTimeMillis() < end) Thread.sleep(200)
+    while (readResult() == null && System.currentTimeMillis() < end) {
+      Thread.sleep(200)
+      // What the person does in the app: save the backup somewhere, then choose it again.
+      val please = app.getDatabasePath("copy-please.db")
+      if (please.delete()) {
+        Thread.sleep(300)
+        app.getDatabasePath("backup.tmp").renameTo(app.getDatabasePath("restore.tmp"))
+      }
+    }
     val (result, marker, name, key) = checkNotNull(readResult()) { "The check did not finish" }
     assertTrue(result, result.startsWith("ok"))
 

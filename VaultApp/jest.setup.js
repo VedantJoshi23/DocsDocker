@@ -66,6 +66,7 @@ jest.mock('@op-engineering/op-sqlite', () => {
       };
       return {
         execute,
+        getDbPath: () => `/databases/${name}`,
         transaction: async work => {
           await execute('BEGIN');
           try {
@@ -133,6 +134,9 @@ jest.mock('./src/native/NativeVaultFiles', () => {
         ...phone.details,
       })),
       share: jest.fn(async () => {}),
+      saveBackup: jest.fn(async () => true),
+      chooseBackup: jest.fn(async () => true),
+      dropBackups: jest.fn(),
       onArrived: listener => {
         phone.listeners.add(listener);
         return { remove: () => phone.listeners.delete(listener) };

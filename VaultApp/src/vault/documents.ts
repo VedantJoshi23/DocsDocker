@@ -17,6 +17,7 @@ export interface Details {
 export interface VaultDocument extends Details {
   id: string;
   addedAt: string;
+  changedAt: string;
   archived: boolean;
   /** Where the newest file came from, if known. */
   cameFrom: string | null;
@@ -60,6 +61,7 @@ export async function loadDocuments() {
       number: text(row.number),
       expiry: text(row.expiry),
       addedAt: String(row.added_at),
+      changedAt: String(row.changed_at),
       archived: row.archived_at != null,
       cameFrom: text(row.came_from),
       fileAddedAt: String(row.file_added_at),
