@@ -10,12 +10,11 @@ import {
 } from 'react-native-keychain';
 
 /**
- * The key that will scramble everything Vault stores. Android's secure storage
+ * The key that scrambles everything Vault stores. Android's secure storage
  * holds it and hands it over only after the phone's fingerprint or PIN, so the
  * lock is more than a screen in the way.
  */
 const SERVICE = 'vault-key';
-const NAME = 'vault';
 const KEY_BYTES = 32;
 
 /** Put in place by react-native-get-random-values, loaded first in index.js. */
@@ -30,7 +29,9 @@ export type Failure =
   | 'keyLost'
   | 'other';
 
-export type KeyResult = { key: string } | { failure: Failure };
+/** `name` is the vault's file, so a new key can never meet an older vault. */
+export type VaultKey = { name: string; key: string };
+export type KeyResult = VaultKey | { failure: Failure };
 
 export type Start = 'noPhoneLock' | 'new' | 'closed';
 
@@ -64,14 +65,16 @@ export async function openKey(): Promise<KeyResult> {
       service: SERVICE,
       authenticationPrompt: prompt('Open your vault'),
     });
-    return saved ? { key: saved.password } : { failure: 'keyLost' };
+    return saved
+      ? { name: saved.username, key: saved.password }
+      : { failure: 'keyLost' };
   } catch (error) {
     return { failure: failureOf(error) };
   }
 }
 
-function newKey(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(KEY_BYTES));
+function randomHex(length: number): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
   return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -81,14 +84,15 @@ export async function createKey(): Promise<KeyResult> {
     if (await hasGenericPassword({ service: SERVICE })) {
       return { failure: 'other' };
     }
-    const key = newKey();
-    await setGenericPassword(NAME, key, {
+    const name = `vault-${randomHex(8)}`;
+    const key = randomHex(KEY_BYTES);
+    await setGenericPassword(name, key, {
       service: SERVICE,
       accessControl: ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE,
       storage: STORAGE_TYPE.AES_GCM,
       authenticationPrompt: prompt('Set up your vault'),
     });
-    return { key };
+    return { name, key };
   } catch (error) {
     return { failure: failureOf(error) };
   }

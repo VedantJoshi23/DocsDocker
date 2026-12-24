@@ -6,7 +6,7 @@ documents:
     title: Vault — Repository Structure
     path: knowledge/discovery/DISC-REPO-STRUCTURE.md
     status: Approved
-    version: 0.3.5
+    version: 0.3.6
     milestone: M1
   - id: DISC-BUSINESS-VISION
     title: Vault — Business Vision
@@ -73,5 +73,5 @@ decisions:
     title: Vault — First Real Version, Its Scope and Build Order
     path: knowledge/decisions/ADR-0002-first-real-version.md
     status: Approved
-    version: 1.1.1
+    version: 1.1.2
     milestone: M1

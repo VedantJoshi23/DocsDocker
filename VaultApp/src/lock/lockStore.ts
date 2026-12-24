@@ -1,5 +1,6 @@
 import { AppState } from 'react-native';
 import { create } from 'zustand';
+import { openStorage, type Storage } from '../storage/storage';
 import {
   createKey,
   findStart,
@@ -29,8 +30,8 @@ export const useLock = create<LockState>(() => ({
   away: false,
 }));
 
-/** Held in memory only while the vault is open, and never in the store. */
-let key: string | null = null;
+/** There only while the vault is open. The key itself is not kept. */
+let storage: Storage | null = null;
 let busy = false;
 let leftAt: number | null = null;
 
@@ -39,6 +40,8 @@ const messages: Record<Exclude<Failure, 'keyLost'>, string> = {
   tooManyTries: "Too many tries. Wait a little, then use your phone's PIN.",
   other: 'That did not work. Please try again.',
 };
+const unreadable =
+  'Vault could not read its storage. Nothing was changed. Please try again.';
 
 export async function checkLock() {
   try {
@@ -59,8 +62,13 @@ async function run(request: () => Promise<KeyResult>) {
   try {
     const result = await request();
     if ('key' in result) {
-      key = result.key;
-      useLock.setState({ status: 'open' });
+      try {
+        storage = await openStorage(result);
+        useLock.setState({ status: 'open' });
+      } catch {
+        // The key exists by now, so the next try opens instead of setting up.
+        useLock.setState({ status: 'closed', message: unreadable });
+      }
     } else if (result.failure === 'keyLost') {
       useLock.setState({ status: 'keyLost' });
     } else {
@@ -83,15 +91,16 @@ export const startAgain = () =>
   });
 
 export function closeVault() {
-  key = null;
+  storage?.close();
+  storage = null;
   useLock.setState({ status: 'closed', message: null });
 }
 
-export function vaultKey(): string {
-  if (key === null) {
+export function openedStorage(): Storage {
+  if (storage === null) {
     throw new Error('The vault is closed');
   }
-  return key;
+  return storage;
 }
 
 function leave() {

@@ -2516,6 +2516,7 @@ claims:
     evidence_ids: [EVD-045]
     investigation: technical-architecture
     notes: "Nothing is stored with it yet. Encrypted storage is the second half of step 2."
+    superseded_by: KC-303
   - id: KC-299
     statement: "Vault closes after more than 60 seconds out of sight, or if the clock was set back meanwhile. Its content is covered as soon as it leaves the screen, and release builds block screenshots."
     status: fact
@@ -2532,6 +2533,67 @@ claims:
     notes: "From Android's documented behaviour. Not tried yet. The backup in step 4 is the way back."
 ```
 
+## EVD-046
+
+```yaml
+id: EVD-046
+type: conversation
+source: "The owner's message after trying the lock on their phone, 2026-12-24"
+received: 2026-12-24
+summary: "The lock is accepted, and encrypted storage was asked for."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-301
+    statement: "The owner tried the lock on their own phone and confirmed that it works."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-046]
+    investigation: technical-architecture
+    notes: "The case where the phone's own lock is removed was not part of it (KC-300)."
+```
+
+## EVD-047
+
+```yaml
+id: EVD-047
+type: code
+source: "VaultApp/src/storage, VaultApp/src/lock and VaultApp/storage-check, with the check's run on the owner's Android 17 phone, 2026-12-24"
+received: 2026-12-24
+summary: "How Vault stores things, and the proof that the files are unreadable without the key."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-302
+    statement: "Vault keeps everything, records and files alike, in one database on the phone, encrypted by SQLCipher through the library op-sqlite. A build without encryption refuses to open a vault."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-047]
+    investigation: technical-architecture
+    notes: "One file is one thing to lock and to back up. Neither documents nor their records are stored yet; that is step 3."
+  - id: KC-303
+    statement: "The random 256-bit key is made on the phone and kept in Android's secure storage, which hands it over only after the fingerprint or PIN. Vault passes it to the database and does not keep it itself."
+    status: fact
+    confidence: 93
+    evidence_ids: [EVD-047]
+    investigation: technical-architecture
+    notes: "The database holds the key in memory while the vault is open."
+  - id: KC-304
+    statement: "On a real phone, neither a sample text nor the key could be found in any file the app had written. A wrong key was refused and harmed nothing. A 10 MB file took 0.12 seconds to save and 0.07 to read."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-047]
+    investigation: technical-architecture
+    notes: "Run as a separate app with made-up data. A file without encryption was searched too, to show that the search works."
+  - id: KC-305
+    statement: "Each new key gets a storage file of its own. If a key is lost, the old file is left where it is, unreadable, and never overwritten."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-047]
+    investigation: hidden-business-rules
+    notes: "Follows the rule that nothing is deleted (KC-169)."
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
@@ -2542,8 +2604,8 @@ claims:
 | `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 52 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 55 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `technical-architecture` | 55 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 56 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 16 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 

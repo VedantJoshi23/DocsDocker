@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { AppState, Image } from 'react-native';
+import * as sqlite from '@op-engineering/op-sqlite';
 import * as keychain from 'react-native-keychain';
 import ReactTestRenderer, {
   type ReactTestRenderer as Renderer,
@@ -14,8 +15,8 @@ import { Splash } from '../src/components/Splash';
 import {
   AWAY_LIMIT_MS,
   closeVault,
+  openedStorage,
   useLock,
-  vaultKey,
 } from '../src/lock/lockStore';
 
 const { act } = ReactTestRenderer;
@@ -26,6 +27,11 @@ const { phone } = keychain as unknown as {
     error: string | null;
   };
 };
+const disk = (
+  sqlite as unknown as {
+    phone: { encrypts: boolean; files: Map<string, unknown> };
+  }
+).phone;
 let app: Renderer;
 let changeState: (state: string) => void;
 
@@ -57,6 +63,8 @@ beforeEach(() => {
   });
   jest.clearAllMocks();
   Object.assign(phone, { hasLock: true, saved: null, error: null });
+  disk.encrypts = true;
+  disk.files.clear();
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
     changeState = listener as typeof changeState;
     return { remove: jest.fn() };
@@ -78,9 +86,13 @@ test('the first start sets up a random key behind the phone lock', async () => {
   await press();
   expect(shows('Your vault is open')).toBe(true);
   expect(phone.saved?.password).toMatch(/^[0-9a-f]{64}$/);
-  expect(vaultKey()).toBe(phone.saved?.password);
+  expect(sqlite.open).toHaveBeenCalledWith({
+    name: `${phone.saved?.username}.db`,
+    encryptionKey: `x'${phone.saved?.password}'`,
+  });
+  expect(shows('Made on ')).toBe(true);
   expect(keychain.setGenericPassword).toHaveBeenCalledWith(
-    'vault',
+    expect.stringMatching(/^vault-[0-9a-f]{16}$/),
     expect.any(String),
     expect.objectContaining({
       accessControl: keychain.ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE,
@@ -93,7 +105,7 @@ test('later starts ask by themselves, once', async () => {
   phone.saved = { username: 'vault', password: KEY };
   await launch();
   expect(shows('Your vault is open')).toBe(true);
-  expect(vaultKey()).toBe(KEY);
+  expect(openedStorage).not.toThrow();
   expect(keychain.getGenericPassword).toHaveBeenCalledTimes(1);
 });
 
@@ -103,7 +115,7 @@ test('backing out keeps it closed until the button is pressed', async () => {
   await launch();
   expect(shows('Your vault is closed')).toBe(true);
   expect(shows('Not opened.')).toBe(true);
-  expect(vaultKey).toThrow();
+  expect(openedStorage).toThrow();
   expect(keychain.getGenericPassword).toHaveBeenCalledTimes(1);
   phone.error = null;
   await press();
@@ -129,6 +141,7 @@ test('an unknown error never replaces the key', async () => {
 
 test('a destroyed key is explained, and replaced only when asked', async () => {
   phone.saved = { username: 'vault', password: KEY };
+  disk.files.set('vault.db', 'old');
   phone.error = keychain.ERROR_CODE.AUTH_INVALIDATED;
   await launch();
   expect(shows('cannot be opened any more')).toBe(true);
@@ -137,6 +150,22 @@ test('a destroyed key is explained, and replaced only when asked', async () => {
   await press();
   expect(shows('Your vault is open')).toBe(true);
   expect(phone.saved.password).not.toBe(KEY);
+  // The old file is left alone, and the new vault has its own.
+  expect(disk.files.get('vault.db')).toBe('old');
+  expect(disk.files.size).toBe(2);
+});
+
+test('storage that does not open is explained, and nothing is replaced', async () => {
+  phone.saved = { username: 'vault', password: KEY };
+  disk.encrypts = false;
+  await launch();
+  expect(shows('could not read its storage')).toBe(true);
+  expect(action()).toBe('OPEN MY VAULT');
+  expect(openedStorage).toThrow();
+  expect(phone.saved.password).toBe(KEY);
+  disk.encrypts = true;
+  await press();
+  expect(shows('Your vault is open')).toBe(true);
 });
 
 test('a phone without a lock is asked for one, and checked on return', async () => {
@@ -172,7 +201,7 @@ describe('leaving the app', () => {
   test('a long one closes it and forgets the key', async () => {
     await away(AWAY_LIMIT_MS + 1000);
     expect(shows('Your vault is closed')).toBe(true);
-    expect(vaultKey).toThrow();
+    expect(openedStorage).toThrow();
     // Asked once at the start and once on coming back.
     expect(keychain.getGenericPassword).toHaveBeenCalledTimes(2);
   });
@@ -185,7 +214,7 @@ describe('leaving the app', () => {
   test('closing it by hand does not ask again until the button is pressed', async () => {
     await press();
     expect(shows('Your vault is closed')).toBe(true);
-    expect(vaultKey).toThrow();
+    expect(openedStorage).toThrow();
     expect(keychain.getGenericPassword).toHaveBeenCalledTimes(1);
   });
 });

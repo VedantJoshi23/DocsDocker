@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.1.1
+version: 1.1.2
 status: Approved
 owner: Architecture
 reviewers:
@@ -118,10 +118,15 @@ and 112 stay the main buttons.
 | Offline route | Works in flight mode on an emulator (KC-288), and on a real phone (KC-293). The two cities need 34 MB (KC-289) |
 | Send an SMS | **Not possible directly:** Play Protect blocked the app on a real phone (KC-291). Opening the messaging app instead works on an emulator and a real phone (KC-296) |
 
-**Step 2, the lock** *(detail)*: the key to everything Vault stores is made on the phone, and
-Android hands it over only after the fingerprint or PIN (KC-298). Vault closes after 60
-seconds out of sight (KC-299). If the phone's own lock is switched off, the key is
-destroyed (KC-300), so real documents wait for the backup in step 4.
+**Step 2 results, 2026-12-24** *(detail)*:
+
+- **Lock:** the key is made on the phone, and Android hands it over only after the
+  fingerprint or PIN (KC-303). Vault closes after 60 seconds out of sight (KC-299). The
+  owner tried it on their phone (KC-301).
+- **Storage:** records and files go into one encrypted database (KC-302). On a real phone,
+  nothing in it could be read without the key (KC-304).
+- **Still to try:** switching the phone's own lock off, which should destroy the key
+  (KC-300). Real documents wait for the backup in step 4.
 
 **Left for later:** scanning inside Vault, reading QR codes, several groups, stand-ins for
 keepers, a printed emergency card, iPhone.

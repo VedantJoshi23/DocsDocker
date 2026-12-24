@@ -37,3 +37,49 @@ jest.mock('react-native-keychain', () => {
     }),
   };
 });
+
+/** Real SQLite in memory, one per file name, that opens only with its first key. */
+jest.mock('@op-engineering/op-sqlite', () => {
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+  const files = new Map();
+  const phone = { encrypts: true, files };
+  return {
+    phone,
+    isSQLCipher: () => phone.encrypts,
+    open: jest.fn(({ name, encryptionKey }) => {
+      if (!files.has(name)) {
+        files.set(name, {
+          key: encryptionKey,
+          db: new DatabaseSync(':memory:'),
+        });
+      }
+      const file = files.get(name);
+      let closed = false;
+      const execute = async (sql, params = []) => {
+        if (closed) {
+          throw new Error('database is closed');
+        }
+        if (file.key !== encryptionKey) {
+          throw new Error('file is not a database');
+        }
+        return { rows: file.db.prepare(sql).all(...params) };
+      };
+      return {
+        execute,
+        transaction: async work => {
+          await execute('BEGIN');
+          try {
+            await work({ execute });
+            await execute('COMMIT');
+          } catch (error) {
+            await execute('ROLLBACK');
+            throw error;
+          }
+        },
+        close: () => {
+          closed = true;
+        },
+      };
+    }),
+  };
+});

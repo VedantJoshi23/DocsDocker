@@ -1,7 +1,7 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.3.5
+version: 0.3.6
 status: Approved
 owner: Architecture
 reviewers:
@@ -68,9 +68,13 @@ people's real documents.
   stubs today (KC-034). Viewing, sharing and navigating have none, and the source
   interface cannot fetch a document (KC-096).
 
-- The real app starts from `App.tsx`, with its lock in `src/lock` and its screens in
+- The real app starts from `App.tsx`, with its lock in `src/lock`, its encrypted storage in
+  `src/storage` (KC-302) and its screens in
   `src/screens/lock` and `src/screens/start`. The demo starts from `DemoApp.tsx`, which only
   the tests use, until its screens move into the real app (KC-297).
+
+- `storage-check/` builds a separate app that shows on a real phone that the stored files
+  cannot be read (KC-304).
 
 **Tests**
 

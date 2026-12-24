@@ -1,0 +1,27 @@
+# Storage check
+
+Shows on a real phone that Vault's storage cannot be read without its key. It uses Vault's own
+storage code and release build, but installs as a separate app
+(`io.github.vedantjoshi23.vault.check`) with made-up data, so a real vault is not touched.
+No screen opens.
+
+It writes a text and a 10 MB file, then checks that:
+
+- both come back unchanged after closing and opening;
+- a wrong key is refused, and harms nothing;
+- neither the text nor the key is in any file the app left on the phone. An unencrypted file is
+  searched too, to show that the search works.
+
+It does not cover the fingerprint or PIN, which need a person.
+
+```sh
+cd android
+./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest -PstorageCheck -PreactNativeArchitectures=arm64-v8a
+adb install app/build/outputs/apk/release/app-release.apk
+adb install app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+adb shell am instrument -w io.github.vedantjoshi23.vault.check.test/androidx.test.runner.AndroidJUnitRunner
+adb uninstall io.github.vedantjoshi23.vault.check.test
+adb uninstall io.github.vedantjoshi23.vault.check
+```
+
+Build again without `-PstorageCheck` before installing Vault itself: both builds use the same file name.
