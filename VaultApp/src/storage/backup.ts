@@ -98,5 +98,10 @@ export async function openBackup(words: string): Promise<Storage> {
 }
 
 /** Fills the file of a new vault from an open backup. */
-export const restoreInto = (backup: Storage, { name, key }: VaultKey) =>
-  copyInto(backup, beside(backup, `${name}.db`), rawKey(key));
+export async function restoreInto(backup: Storage, { name, key }: VaultKey) {
+  // The backup was opened so that it creates no files, which also holds for a
+  // file attached to it. So the empty vault has to be there first.
+  const file = `${name}.db`;
+  open({ name: file, encryptionKey: rawKey(key) }).close();
+  await copyInto(backup, beside(backup, file), rawKey(key));
+}

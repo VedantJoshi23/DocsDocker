@@ -14,6 +14,7 @@ It writes a text and a 10 MB file, then checks that:
 - a backup opens only with its 12 words, and brings the same document back into a second vault;
 - a reminder appears on the right morning, once (`ReminderCheck.kt`);
 - the phone's position arrives once it is allowed; it is not shown or kept (`HelpCheck.kt`);
+- a route between two public places is worked out from the road data in the app (`RouteCheck.kt`);
 - each made-up document in `phone-checks/samples` is read correctly (`DocumentCheck.kt`);
 - neither the text nor the key is in any file the app left on the phone. An unencrypted file is
   searched too, to show that the search works.

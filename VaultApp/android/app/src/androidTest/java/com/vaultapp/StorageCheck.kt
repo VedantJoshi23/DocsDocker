@@ -55,12 +55,15 @@ class StorageCheck {
       Thread.sleep(200)
       // What the person does in the app: save the backup somewhere, then choose it again.
       val please = app.getDatabasePath("copy-please.db")
-      if (please.delete()) {
+      if (please.exists()) {
         Thread.sleep(300)
         app.getDatabasePath("backup.tmp").renameTo(app.getDatabasePath("restore.tmp"))
+        please.delete()
       }
     }
-    val (result, marker, name, key) = checkNotNull(readResult()) { "The check did not finish" }
+    val (result, marker, name, key) = checkNotNull(readResult()) {
+          "The check did not finish. Files: ${files().map { it.name }}"
+        }
     assertTrue(result, result.startsWith("ok"))
 
     val vault = files().single { it.name == "$name.db" }

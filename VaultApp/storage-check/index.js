@@ -95,8 +95,8 @@ async function checkDocument(storage) {
 /** Makes a backup, refuses wrong words, and restores into a second vault. */
 async function checkBackup(storage) {
   await storage.execute(
-    `INSERT INTO document VALUES
-       ('d', 'Licence', 'vehicle', NULL, NULL, '2027-02-04', 'x', 'x', NULL, NULL)`,
+    `INSERT INTO document (id, title, category, expiry, added_at, changed_at)
+     VALUES ('d', 'Licence', 'vehicle', '2027-02-04', 'x', 'x')`,
   );
   await storage.execute(
     `INSERT INTO file SELECT 'f', 'd', 'x', NULL, NULL, 'picture', '',
@@ -107,7 +107,7 @@ async function checkBackup(storage) {
   await writeBackup(storage, words);
   const wrote = Date.now() - start;
   // In the app, Android copies the file out and in again under this name.
-  await copyBackup();
+  await copyBackup(storage);
   const wrong = await openBackup(newWords()).then(
     () => 'opened',
     e => (e instanceof WrongWords ? 'refused' : e.message),
@@ -135,15 +135,22 @@ async function checkBackup(storage) {
   return `backup written in ${wrote} ms, restored in ${took} ms`;
 }
 
-/** Kotlin renames backup.tmp when it sees this file, and removes it when done. */
-async function copyBackup() {
-  open({ name: 'copy-please.db' }).executeSync('CREATE TABLE t (t)');
+/** Kotlin renames backup.tmp when it sees this file, and then removes the file. */
+async function copyBackup(storage) {
+  const name = 'copy-please.db';
+  const please = open({ name });
+  please.executeSync('CREATE TABLE t (t)');
+  please.close();
   for (;;) {
+    // Not a timer: those stand still while no screen is open. This takes a moment.
+    await storage.execute(
+      `WITH RECURSIVE n (i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n LIMIT 100000)
+       SELECT count(*) FROM n`,
+    );
     try {
-      open({ name: 'restore.tmp', failOnCreate: true }).close();
-      return;
+      open({ name, failOnCreate: true }).close();
     } catch {
-      await new Promise(done => setTimeout(done, 100));
+      return;
     }
   }
 }
