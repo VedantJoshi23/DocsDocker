@@ -40,7 +40,9 @@ const TICK_MS = 5000;
 export function EmergencyScreen() {
   const cards = useCards(s => s.cards) ?? [];
   const [chosen, setChosen] = useState<string | null>(null);
-  const card = cards.find(c => c.id === chosen) ?? cards[0] ?? null;
+  // Someone else only after they were chosen: SOS is for the owner first.
+  const card =
+    cards.find(c => c.id === chosen) ?? cards.find(c => c.owner) ?? null;
   const vaultIsOpen = useLock(s => s.status === 'open');
   const { state, fix } = usePosition();
   const message = useMessage(s => s.message);
@@ -81,7 +83,11 @@ export function EmergencyScreen() {
         label: card ? 'Change these details' : 'Fill in my details',
         kicker: 'OPENING',
         run: () =>
-          open(card ? { name: 'Info' } : { name: 'Person', params: {} }),
+          open(
+            card
+              ? { name: 'Info', params: card.owner ? {} : { person: card.id } }
+              : { name: 'Person', params: {} },
+          ),
       });
     }
     return list;

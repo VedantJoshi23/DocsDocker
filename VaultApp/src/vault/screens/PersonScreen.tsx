@@ -62,7 +62,7 @@ function typedAbha(text: string) {
 type Props = NativeStackScreenProps<VaultRoutes, 'Person'>;
 
 export function PersonScreen({ route }: Props) {
-  const { id } = route.params;
+  const { id, family = false } = route.params;
   const old = usePeople(s => s.people?.find(p => p.id === id));
   const [name, setName] = useState(old?.name ?? '');
   const [born, setBorn] = useState(old?.born ? asTyped(old.born) : '');
@@ -104,7 +104,7 @@ export function PersonScreen({ route }: Props) {
     }
     saving.current = true;
     try {
-      await savePerson(old ? { id: old.id } : { owner: true }, {
+      await savePerson(old ? { id: old.id } : { owner: !family }, {
         name,
         born: day,
         blood,
@@ -153,14 +153,20 @@ export function PersonScreen({ route }: Props) {
   return (
     <Screen {...scrollProps}>
       <ScreenHeader
-        title={old ? `About ${old.name}` : 'About you'}
+        title={
+          old
+            ? `About ${old.name}`
+            : family
+            ? 'Someone without a phone'
+            : 'About you'
+        }
         meta="FOR AN EMERGENCY"
         onBack={goBack}
       />
       <View style={styles.block}>
         <Txt style={body(17)}>
-          Anyone helping you can see these on the emergency page, without
-          opening your vault. Leave out what you do not want them to see.
+          Whoever helps in an emergency can see these on the emergency page,
+          without opening your vault. Leave out what they should not see.
         </Txt>
       </View>
       <View style={styles.block} onLayout={onSectionLayout('name')}>

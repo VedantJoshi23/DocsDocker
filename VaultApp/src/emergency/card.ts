@@ -15,6 +15,8 @@ import type { Day } from '../vault/dates';
 export interface Card {
   /** The person's id in the vault. */
   id: string;
+  /** Whose phone this is. Only one card can say so. */
+  owner: boolean;
   name: string;
   born: Day | null;
   blood: string | null;
@@ -38,7 +40,7 @@ export interface CardContact {
 
 const SERVICE = 'emergency-card';
 
-/** The owner of the vault first; null until it has been read. */
+/** null until they have been read. */
 export const useCards = create<{ cards: Card[] | null }>(() => ({
   cards: null,
 }));

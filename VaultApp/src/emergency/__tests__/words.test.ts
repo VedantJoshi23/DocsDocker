@@ -11,6 +11,7 @@ const NOW = new Date(2026, 11, 24, 10).getTime();
 const fix = { latitude: 23.048, longitude: 72.545, accuracy: 8.4, time: NOW };
 const card: Card = {
   id: 'p',
+  owner: true,
   name: 'Asha Patel',
   born: '1965-12-25',
   blood: 'B+',

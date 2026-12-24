@@ -14,9 +14,10 @@ import App from '../App';
 import { Splash } from '../src/components/Splash';
 import { useCards } from '../src/emergency/card';
 import { usePosition } from '../src/emergency/position';
-import { closeVault, useLock } from '../src/lock/lockStore';
+import { closeVault, openedStorage, useLock } from '../src/lock/lockStore';
 import help, * as native from '../src/native/NativeVaultHelp';
 import { speechEngine } from '../src/native/speechEngine';
+import { loadDocuments } from '../src/vault/documents';
 import { usePeople } from '../src/vault/people';
 import { numberAccess } from '../src/vault/voice';
 
@@ -54,7 +55,11 @@ function find(label: string): ReactTestInstance {
   const found = app.root.findAll(
     node =>
       typeof node.props.onPress === 'function' &&
-      [node.props.label, node.props.accessibilityLabel].includes(label),
+      [
+        node.props.label,
+        node.props.accessibilityLabel,
+        node.props.title,
+      ].includes(label),
   );
   if (found.length === 0) {
     throw new Error(`Not on the screen: ${label}`);
@@ -344,6 +349,63 @@ test('my information stays hidden until shown, and hides again on leaving', asyn
   await press('Info');
   expect(shows('Ration card')).toBe(true);
   expect(shows('TEST 42')).toBe(false);
+});
+
+test('someone without a phone has details, contacts and documents of their own', async () => {
+  await launch();
+  await fillIn();
+  await addContact('Ravi', '+91 00000 00001');
+  await press('Add someone without a phone');
+  await type('Name', 'Kamla Devi');
+  await press('O+  O positive');
+  await press('SAVE');
+  const [, kamla] = usePeople.getState().people!;
+  expect(kamla).toMatchObject({ owner: false, name: 'Kamla Devi' });
+  await openedStorage().execute(
+    `INSERT INTO document
+       (id, title, category, number, person_id, added_at, changed_at)
+     VALUES ('d', 'Voter card', 'identity', 'TEST 7', ?, 'x', 'x')`,
+    [kamla.id],
+  );
+  await openedStorage().execute(
+    "INSERT INTO file VALUES ('f', 'd', 'x', NULL, NULL, 'pdf', '', 1, x'00')",
+  );
+  await act(async () => loadDocuments());
+  await press('Identification');
+  // Home, underneath, lists it too: so look for the row of this page.
+  const rows = () => app.root.findAllByProps({ value: 'TEST 7' }).length;
+  expect(rows()).toBe(0);
+  await press('Kamla Devi');
+  await press('Identification');
+  expect(rows()).toBeGreaterThan(0);
+
+  // SOS is for the owner, unless the other person is chosen first.
+  await press('SOS');
+  expect(shows('Asha Patel, 60')).toBe(true);
+  await press('Show Kamla Devi');
+  await measure();
+  await press('SEND LOCATION + DETAILS');
+  expect(help!.message).toHaveBeenLastCalledWith(
+    ['+910000000001'],
+    expect.stringContaining('SOS. Kamla Devi needs help.'),
+  );
+  await press('Vault');
+  expect(shows('Kamla Devi · Identity · TEST 7')).toBe(true);
+});
+
+test('without own details, nobody else is taken for the owner', async () => {
+  await launch();
+  await press('Info');
+  await press('Add someone without a phone');
+  await type('Name', 'Kamla Devi');
+  await press('SAVE');
+  await press('SOS');
+  await measure();
+  await press('SEND LOCATION + DETAILS');
+  expect(help!.message).toHaveBeenLastCalledWith(
+    [],
+    expect.stringContaining('SOS. I need help.'),
+  );
 });
 
 test('back leaves the closed emergency page', async () => {

@@ -24,6 +24,7 @@ import {
 import { say, useMessage } from '../message';
 import { goBack, open } from '../navigate';
 import { PageImage } from '../PageImage';
+import { nameOf, usePeople } from '../people';
 import { remindersAllowed } from '../reminders';
 import type { VaultRoutes } from '../routes';
 
@@ -49,6 +50,7 @@ type Action = Target & { tile: string };
 
 function Shown({ doc }: { doc: VaultDocument }) {
   const message = useMessage(s => s.message);
+  const name = usePeople(s => nameOf(s.people, doc.personId));
   const [page, setPage] = useState<Page | null>(null);
   const [failed, setFailed] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -154,6 +156,7 @@ function Shown({ doc }: { doc: VaultDocument }) {
     .filter(Boolean)
     .join(', ');
   const rows: [string, string][] = [
+    ...(name ? [['Belongs to', name] as [string, string]] : []),
     ['Kept under', categoryName(doc.category)],
     ['Number', doc.number ?? 'None'],
     ['Expiry', doc.expiry ? expiryInWords(doc.expiry) : 'No expiry date'],

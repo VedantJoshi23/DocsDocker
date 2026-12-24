@@ -1,3 +1,4 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, ButtonFace } from '../../components/Button';
@@ -17,15 +18,24 @@ import { useDocuments } from '../documents';
 import { useMessage } from '../message';
 import { goBack, open } from '../navigate';
 import { usePeople } from '../people';
+import type { VaultRoutes } from '../routes';
 import { linesOf, sections } from '../sections';
 
 const MASK = '••••••';
 
-export function InfoScreen() {
+type Props = NativeStackScreenProps<VaultRoutes, 'Info'>;
+
+export function InfoScreen({ route }: Props) {
+  const other = route.params?.person;
   const { people, contacts, notes } = usePeople();
   const documents = useDocuments(s => s.documents);
   const message = useMessage(s => s.message);
-  const person = people?.find(p => p.owner);
+  const person = people?.find(p => (other ? p.id === other : p.owner));
+  // Only on the owner's own page.
+  const family = useMemo(
+    () => (other ? [] : (people ?? []).filter(p => !p.owner)),
+    [people, other],
+  );
   // Kept here, not in the store: leaving the screen must hide everything.
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const { scrollProps, onSectionLayout, reveal } = useScrollReveal();
@@ -42,20 +52,26 @@ export function InfoScreen() {
     [contacts, person],
   );
   const groups = useMemo(() => {
-    const kept = (documents ?? []).filter(d => !d.archived);
+    const kept = (documents ?? []).filter(
+      d => !d.archived && d.personId === (other ?? null),
+    );
     return sections.map(section => ({
       ...section,
       lines: linesOf(section, kept, notes, person),
       shown: shown[section.id] === true,
     }));
-  }, [documents, notes, person, shown]);
+  }, [documents, notes, person, shown, other]);
 
   const targets = useMemo((): Target[] => {
     const id = person?.id;
     return [
       {
         id: 'person',
-        label: person ? 'Change my details' : 'Fill in my details',
+        label: other
+          ? 'Change these details'
+          : person
+          ? 'Change my details'
+          : 'Fill in my details',
         kicker: 'OPENING',
         run: () => open({ name: 'Person', params: id ? { id } : {} }),
       },
@@ -113,8 +129,26 @@ export function InfoScreen() {
             ]
           : []),
       ]),
+      ...family.map(
+        ({ id: member, name }): Target => ({
+          id: member,
+          label: name,
+          kicker: 'OPENING',
+          run: () => open({ name: 'Info', params: { person: member } }),
+        }),
+      ),
+      ...(other
+        ? []
+        : [
+            {
+              id: 'add-person',
+              label: 'Add someone without a phone',
+              kicker: 'OPENING' as const,
+              run: () => open({ name: 'Person', params: { family: true } }),
+            },
+          ]),
     ];
-  }, [person, mine, groups, toggle]);
+  }, [person, mine, groups, toggle, family, other]);
   const numberOf = useScreenTargets(targets);
   const run = (id: string) => targets.find(t => t.id === id)?.run();
 
@@ -130,7 +164,7 @@ export function InfoScreen() {
   return (
     <Screen {...scrollProps}>
       <ScreenHeader
-        title="My information"
+        title={other ? person?.name ?? '' : 'My information'}
         meta={message ?? 'HIDDEN UNTIL YOU PRESS SHOW'}
         onBack={goBack}
       />
@@ -146,7 +180,7 @@ export function InfoScreen() {
         ))}
         {person ? (
           <Button
-            label="CHANGE MY DETAILS"
+            label={other ? 'CHANGE THESE DETAILS' : 'CHANGE MY DETAILS'}
             n={numberOf('person')}
             variant="secondary"
             size={16}
@@ -173,7 +207,9 @@ export function InfoScreen() {
           <SectionEyebrow>Trusted contacts</SectionEyebrow>
           {mine.length === 0 && (
             <Txt style={styles.text}>
-              Who should be called, and get your message for help?
+              {other
+                ? 'Nobody of their own yet, so your contacts are used.'
+                : 'Who should be called, and get your message for help?'}
             </Txt>
           )}
           {mine.map(contact => (
@@ -257,6 +293,32 @@ export function InfoScreen() {
           )}
         </View>
       ))}
+      {!other && (
+        <View style={[styles.block, styles.family]}>
+          <SectionEyebrow>Family without a phone</SectionEyebrow>
+          <Txt style={styles.text}>
+            You keep their documents and emergency details in your vault.
+          </Txt>
+          {family.map(({ id, name }) => (
+            <ListRowTile
+              key={id}
+              n={numberOf(id)}
+              title={name}
+              titleSize={17}
+              onPress={() => run(id)}
+            />
+          ))}
+          <Button
+            label="ADD SOMEONE"
+            accessibilityLabel="Add someone without a phone"
+            n={numberOf('add-person')}
+            variant="secondary"
+            size={16}
+            style={styles.button}
+            onPress={() => run('add-person')}
+          />
+        </View>
+      )}
       <View style={styles.tail} />
     </Screen>
   );
@@ -281,5 +343,6 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.accent200 },
   name: { ...eyebrow, flex: 1 },
   state: mono(10, { color: colors.accent800 }),
+  family: { paddingTop: 28 },
   tail: { height: 20 },
 });

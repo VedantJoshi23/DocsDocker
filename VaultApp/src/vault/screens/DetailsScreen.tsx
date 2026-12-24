@@ -23,6 +23,7 @@ import {
 } from '../documents';
 import { say } from '../message';
 import { goBack, openFromHome } from '../navigate';
+import { usePeople } from '../people';
 import { PageImage } from '../PageImage';
 import { askForReminders } from '../reminders';
 import type { VaultRoutes } from '../routes';
@@ -127,6 +128,8 @@ function Form({ old, found, arrival }: FormProps) {
   const [category, setCategory] = useState<string | null>(
     old?.category ?? known?.category ?? null,
   );
+  const people = usePeople(s => s.people) ?? [];
+  const [personId, setPersonId] = useState(old?.personId ?? null);
   const [number, setNumber] = useState(found.number ?? old?.number ?? '');
   // An edit starts from what was confirmed before. A new file has its own date.
   const kept: Day | null = arrival ? null : old?.expiry ?? null;
@@ -171,6 +174,7 @@ function Form({ old, found, arrival }: FormProps) {
       category,
       kind: found.kind ?? old?.kind ?? null,
       number,
+      personId,
       expiry: { found: found.expiry, typed: typedDay, none: null }[choice],
     };
     try {
@@ -210,6 +214,15 @@ function Form({ old, found, arrival }: FormProps) {
     },
     { id: 'none', label: 'It has no expiry date' },
   ];
+  // Asked only once there is someone without a phone.
+  const family = people.filter(p => !p.owner);
+  const whose: { id: string | null; label: string }[] =
+    family.length > 0
+      ? [
+          { id: null, label: 'Mine' },
+          ...family.map(({ id, name }) => ({ id, label: name })),
+        ]
+      : [];
   const chooseExpiry = (next: ExpiryChoice) => {
     setChoice(next);
     setProblem(null);
@@ -226,6 +239,14 @@ function Form({ old, found, arrival }: FormProps) {
       kicker: 'OPENING',
       run: () => titleInput.current?.focus(),
     },
+    ...whose.map(
+      ({ id, label }): Target => ({
+        id: `whose:${id}`,
+        label,
+        kicker: 'CHOOSING',
+        run: () => setPersonId(id),
+      }),
+    ),
     ...categories.map(
       ({ id, name }): Target => ({
         id: `category:${id}`,
@@ -287,6 +308,23 @@ function Form({ old, found, arrival }: FormProps) {
           maxLength={80}
         />
       </View>
+      {whose.length > 0 && (
+        <View style={styles.block}>
+          <SectionEyebrow>Whose it is</SectionEyebrow>
+          <View style={styles.choices}>
+            {whose.map(({ id, label }) => (
+              <View key={label} style={styles.half}>
+                <Choice
+                  label={label}
+                  n={numberOf(`whose:${id}`)}
+                  selected={personId === id}
+                  onPress={() => setPersonId(id)}
+                />
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
       <View style={styles.block} onLayout={onSectionLayout('category')}>
         <SectionEyebrow>Where it belongs</SectionEyebrow>
         <View style={styles.choices}>

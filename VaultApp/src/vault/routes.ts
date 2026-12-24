@@ -11,10 +11,10 @@ export type VaultRoutes = {
   /** The backup file and the recovery words. */
   Backup: undefined;
   Emergency: undefined;
-  /** "My information" */
-  Info: undefined;
-  /** The details for an emergency. Without `id` they are the owner's first. */
-  Person: { id?: string };
+  /** "My information", or that of someone looked after. */
+  Info: { person?: string } | undefined;
+  /** The details for an emergency. Without `id` it adds the owner or, with `family`, someone else. */
+  Person: { id?: string; family?: boolean };
   Contact: { id: string } | { personId: string };
   Note: { id: string } | { personId: string; section: string };
   /** `id` is the document being changed; `file` says that a new file comes with it. */

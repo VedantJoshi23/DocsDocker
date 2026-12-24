@@ -6,6 +6,7 @@ import { body, colors } from '../theme';
 import { categoryName } from './categories';
 import { daysUntil, expiryInWords } from './dates';
 import type { VaultDocument } from './documents';
+import { nameOf, usePeople } from './people';
 
 /** Days before the expiry date when a document starts to stand out. */
 export const SOON_DAYS = 30;
@@ -18,7 +19,8 @@ interface Props {
 
 export function DocumentRow({ doc, n, onPress }: Props) {
   const soon = doc.expiry !== null && daysUntil(doc.expiry) <= SOON_DAYS;
-  const about = [categoryName(doc.category), doc.number]
+  const name = usePeople(s => nameOf(s.people, doc.personId));
+  const about = [name, categoryName(doc.category), doc.number]
     .filter(Boolean)
     .join(' · ');
   return (

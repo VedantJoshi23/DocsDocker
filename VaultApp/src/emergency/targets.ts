@@ -83,7 +83,10 @@ export const emergencyTargets = (card: Card | null): Target[] => [
   ),
   {
     id: SEND_TARGET_ID,
-    label: 'Send location + details',
+    label:
+      card && !card.owner
+        ? `Send location + details of ${card.name}`
+        : 'Send location + details',
     kicker: 'SENDING',
     run: () => writeMessage(card),
   },

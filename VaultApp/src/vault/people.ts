@@ -56,14 +56,22 @@ const nothing: PeopleState = { people: null, contacts: [], notes: [] };
 
 export const usePeople = create<PeopleState>(() => nothing);
 
+/** The name of someone looked after; null for the owner's own things. */
+export const nameOf = (people: Person[] | null, personId: string | null) =>
+  people?.find(p => p.id === personId && !p.owner)?.name ?? null;
+
 export const clearPeople = () => usePeople.setState(nothing);
 
 const text = (value: Scalar) => (value == null ? null : String(value));
 
-function cardOf(person: Person, contacts: Contact[]): Card {
+function cardOf(person: Person, contacts: Contact[], owner?: Person): Card {
   const { id, name, born, blood, allergies, illnesses, medicines } = person;
+  const of = (whose?: string) => contacts.filter(c => c.personId === whose);
+  // Whoever looks after someone calls their own family, unless told otherwise.
+  const own = of(id);
   return {
     id,
+    owner: person.owner,
     name,
     born,
     blood,
@@ -73,14 +81,12 @@ function cardOf(person: Person, contacts: Contact[]): Card {
     abha: person.abha?.slice(-4) ?? null,
     home: person.home,
     wayThere: person.wayThere,
-    contacts: contacts
-      .filter(c => c.personId === id)
-      .map(c => ({
-        id: c.id,
-        name: c.name,
-        relation: c.relation,
-        phone: c.phone,
-      })),
+    contacts: (own.length > 0 ? own : of(owner?.id)).map(c => ({
+      id: c.id,
+      name: c.name,
+      relation: c.relation,
+      phone: c.phone,
+    })),
   };
 }
 
@@ -131,7 +137,9 @@ export async function loadPeople() {
     })),
   };
   usePeople.setState(next);
-  await keepCards(next.people.map(p => cardOf(p, next.contacts))).catch(() =>
+  const owner = next.people.find(p => p.owner);
+  const cards = next.people.map(p => cardOf(p, next.contacts, owner));
+  await keepCards(cards).catch(() =>
     say('While Vault is closed, the emergency page may show older details.'),
   );
 }

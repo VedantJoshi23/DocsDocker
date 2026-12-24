@@ -28,7 +28,7 @@ import {
 } from '../documents';
 import { useMessage } from '../message';
 import { open } from '../navigate';
-import { usePeople } from '../people';
+import { nameOf, usePeople } from '../people';
 
 const RECENT = 3;
 
@@ -96,8 +96,18 @@ export function HomeScreen() {
     };
   }, [all]);
   const results = useMemo(
-    () => (query ? searchDocuments(kept, query, categoryName) : []),
-    [kept, query],
+    () =>
+      query
+        ? searchDocuments(
+            kept,
+            query,
+            doc =>
+              `${categoryName(doc.category)} ${
+                nameOf(people, doc.personId) ?? ''
+              }`,
+          )
+        : [],
+    [kept, query, people],
   );
 
   const targets = useMemo(

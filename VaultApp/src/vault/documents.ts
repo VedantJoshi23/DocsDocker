@@ -12,6 +12,8 @@ export interface Details {
   kind: string | null;
   number: string | null;
   expiry: Day | null;
+  /** Whose it is, or null for the owner of the vault. */
+  personId: string | null;
 }
 
 export interface VaultDocument extends Details {
@@ -60,6 +62,7 @@ export async function loadDocuments() {
       kind: text(row.kind),
       number: text(row.number),
       expiry: text(row.expiry),
+      personId: text(row.person_id),
       addedAt: String(row.added_at),
       changedAt: String(row.changed_at),
       archived: row.archived_at != null,
@@ -99,6 +102,7 @@ const detailValues = (d: Details): Scalar[] => [
   d.kind,
   d.number?.trim() || null,
   d.expiry,
+  d.personId,
 ];
 
 export async function addDocument(details: Details, file: NewFile) {
@@ -107,8 +111,9 @@ export async function addDocument(details: Details, file: NewFile) {
   await openedStorage().transaction(async tx => {
     await tx.execute(
       `INSERT INTO document
-         (id, title, category, kind, number, expiry, added_at, changed_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+         (id, title, category, kind, number, expiry, person_id, added_at,
+          changed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [id, ...detailValues(details), at, at],
     );
     await tx.execute(INSERT_FILE, fileRow(id, file, at));
@@ -127,7 +132,7 @@ export async function changeDocument(
   await openedStorage().transaction(async tx => {
     await tx.execute(
       `UPDATE document SET title = ?, category = ?, kind = ?, number = ?,
-         expiry = ?, changed_at = ? WHERE id = ?`,
+         expiry = ?, person_id = ?, changed_at = ? WHERE id = ?`,
       [...detailValues(details), at, id],
     );
     if (file) {
@@ -196,15 +201,15 @@ export async function findSameFile(
     : null;
 }
 
-/** Every typed word must start a word of the title, category or number. */
+/** Every typed word must start a word of the title, number, category or name. */
 export function searchDocuments(
   documents: VaultDocument[],
   query: string,
-  nameOfCategory: (id: string) => string,
+  placeOf: (doc: VaultDocument) => string,
 ): VaultDocument[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return documents.filter(doc => {
-    const text = [doc.title, nameOfCategory(doc.category), doc.number ?? '']
+    const text = [doc.title, placeOf(doc), doc.number ?? '']
       .join(' ')
       .toLowerCase();
     return words.every(word => ` ${text}`.includes(` ${word}`));
