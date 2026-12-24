@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.1.3
+version: 1.1.4
 status: Approved
 owner: Architecture
 reviewers:
@@ -129,15 +129,15 @@ and 112 stay the main buttons.
 - **Still to try:** switching the phone's own lock off, which should destroy the key
   (KC-300). Real documents wait for the backup in step 4.
 
-**Steps 3 to 7, state on 2026-12-24** *(detail)*. Everything that needs no server is built.
-Nobody has tried the finished screens on a phone yet.
+**Steps 3 to 7, state on 2026-12-24** *(detail)*. The owner has
+started to try the screens on their phone (KC-322).
 
 | Step | Built, and what was shown | Still open |
 | --- | --- | --- |
 | 3 | Documents, with details confirmed by the person (KC-306), and reminders (KC-307) | The owner's try-out |
-| 4 | The backup file with 12 words (KC-308) | Moving it to a second phone; Supabase sign-in and sync |
-| 5 | Personal and emergency details, calls, SOS (KC-311, KC-312) | A test SOS to a relative |
-| 6 | Profiles for people without a phone (KC-313) | Family sharing and the nominee, which need Supabase |
+| 4 | The backup file with 12 words (KC-308); sign-in and sync (KC-325, KC-327) | Preparing the real server, then a second phone |
+| 5 | Personal and emergency details, calls, SOS (KC-311, KC-312). A crash the owner found is fixed (KC-324) | A test SOS to a relative |
+| 6 | Profiles for people without a phone (KC-313) | Family sharing and the nominee, with signatures and QR codes (KC-331) |
 | 7 | The map (KC-314, KC-315), routes and spoken directions (KC-316) | A drive with it, in flight mode |
 
 - **The checks on a phone are needed before each release.** They found that no backup could

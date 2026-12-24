@@ -1,7 +1,7 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.4.0
+version: 0.4.1
 status: Approved
 owner: Architecture
 reviewers:
@@ -55,19 +55,20 @@ people's real documents.
 
 **Inside `VaultApp/src`**
 
-- Code is split by subject: `lock`, `storage`, `vault` (the open vault and its screens),
+- Code is split by subject: `lock`, `storage`, `sync`, `vault` (the open vault and its screens),
   `emergency`, `map`, `number-access` and `native`, with shared `components` and `theme`.
 - Number access is its own module. Its core imports nothing from the rest of the
   app; its ui folder uses the shared components and theme (KC-027).
-- There are 107 source files and no circular imports (KC-319).
+- There are 115 source files (KC-332).
 - The Android side is in `VaultApp/android/app/src/main/java/com/vaultapp`.
 - The `ios` folder is left from the demo and does not build the current app (KC-321).
+- `VaultApp/server` holds the script for Supabase and a check of its rules (KC-325).
 - `VaultApp/scripts/map` builds the map files, which are not in the repository.
 
 **Tests**
 
-- 274 automated tests, 22 Android unit tests and 13 checks for a real phone, all passing
-  (KC-319). The checks are in `VaultApp/storage-check` and use made-up data (KC-304).
+- 291 automated tests, 26 Android unit tests and 13 checks for a real phone, all passing
+  (KC-332). The checks are in `VaultApp/storage-check` and use made-up data (KC-304).
 - The native speech code has none (KC-072).
 
 ## Interpretation
@@ -84,7 +85,7 @@ people's real documents.
 
 ## Strengths
 
-- Clear, consistent folders, with no circular imports.
+- Clear, consistent folders.
 - A number-access core that can be tested without a phone.
 - Encryption, backup and routes that are checked on a real phone.
 
@@ -99,7 +100,6 @@ people's real documents.
 
 | Question | Belongs to |
 | --- | --- |
-| Where will the rules and tables for Supabase live? | `technical-architecture` |
 | How can the native speech code be tested, given how much phones differ? | `technical-debt` |
 
 ## Recommendations

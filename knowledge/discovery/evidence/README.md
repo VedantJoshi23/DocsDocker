@@ -2700,6 +2700,7 @@ claims:
     confidence: 97
     evidence_ids: [EVD-048]
     investigation: repo-structure
+    superseded_by: KC-332
   - id: KC-320
     statement: "The app has a README of its own. There is still no CI, so checks run only when somebody starts them."
     status: fact
@@ -2715,19 +2716,118 @@ claims:
     notes: "Not tried."
 ```
 
+## EVD-049
+
+```yaml
+id: EVD-049
+type: conversation
+source: "The owner's message after trying the finished screens on their phone, 2026-12-24"
+received: 2026-12-24
+summary: "One fault, one success, and the details of the Supabase project."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-322
+    statement: "On the owner's phone, documents can be reached by voice. The SOS page closed the app once the location was allowed, so the SOS message could not be tried."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-049]
+    investigation: feature-inventory
+    notes: "The cause is in KC-324."
+  - id: KC-323
+    statement: "The owner has a Supabase project. For tests they offer a friend's iPhone, or an Android phone if an iPhone is not feasible."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-049]
+    investigation: technical-architecture
+    notes: "An iPhone would need a new version of all of Vault's Android parts, so the tests use an Android phone. The project's address is not recorded here."
+```
+
+## EVD-050
+
+```yaml
+id: EVD-050
+type: code
+source: "VaultApp at commit 9445ee9: src/sync, server/1-sync.sql and its check, the unit tests, and the checks run on the owner's Android 17 phone, 2026-12-24"
+received: 2026-12-24
+summary: "The cause of the fault, and how a person's phones are kept the same."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-324
+    statement: "The SOS and Nearby pages closed the app because the app's bundler chose a list of places over the code of the same name. The tests choose the other way round. It is fixed, and a test now refuses such pairs of names."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-050]
+    investigation: technical-debt
+    notes: "Found from the crash report on the phone. The nearest hospital is now also looked up in the checks on a phone."
+  - id: KC-325
+    statement: "Every change is encrypted on the phone and added to a list on the server. The server's rules let a signed-in person add to and read their own list, and nobody change or delete anything. 32 checks of these rules pass in a Postgres on the computer."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-050]
+    investigation: technical-architecture
+    notes: "The rules have not been run in the real project yet."
+  - id: KC-326
+    statement: "The sign-in is an email and a password. The owner makes the accounts in Supabase, and public sign-up is meant to be switched off, so that no stranger can use the project and no emails are needed."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-050]
+    investigation: technical-architecture
+    notes: "A detail chosen while building, not by the owner."
+  - id: KC-327
+    statement: "The 12 words of the backup also open the account on a new phone, so there is one paper to keep."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-050]
+    investigation: hidden-business-rules
+  - id: KC-328
+    statement: "ID, bank and insurance details, notes and the ABHA number are encrypted with a second key, so that relatives can later get the first key without it."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-050]
+    investigation: technical-architecture
+    notes: "A document still shows the numbers printed on it (KC-195)."
+  - id: KC-329
+    statement: "If two phones change the same thing, all phones show the later change, and the server keeps both. What was removed after it was sent stays on the server, encrypted."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-050]
+    investigation: hidden-business-rules
+    notes: "Later is counted in changes, not by the clock."
+  - id: KC-330
+    statement: "On a real phone, two vaults became the same after exchanging 43 changes, encrypted and opened in under 0.1 seconds. No server was part of it."
+    status: fact
+    confidence: 93
+    evidence_ids: [EVD-050]
+    investigation: technical-architecture
+  - id: KC-331
+    statement: "Signatures on changes and joining by QR code are not built. They matter once somebody else can change a person's records, so they belong to family sharing."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-050]
+    investigation: technical-architecture
+  - id: KC-332
+    statement: "The app has 115 TypeScript source files, 291 automated tests, 26 Android unit tests and 13 checks for a real phone. All passed on 2026-12-24."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-050]
+    investigation: repo-structure
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 46 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 47 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 16 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 58 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 57 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
-| `technical-debt` | 17 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
+| `technical-architecture` | 64 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 59 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `technical-debt` | 18 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
 ## Open gaps
