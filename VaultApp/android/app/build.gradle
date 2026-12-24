@@ -113,6 +113,8 @@ android {
     testBuildType "release"
     // Made-up documents.
     sourceSets.androidTest.assets.srcDir("../../../phone-checks/samples")
+    // The map's style, as the app has it.
+    sourceSets.androidTest.assets.srcDir("../../storage-check/assets")
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -147,6 +149,8 @@ tasks.named("preBuild") {
 }
 
 dependencies {
+    // The map library is in the app already; the check only has to know it.
+    androidTestCompileOnly("org.maplibre.gl:android-sdk-opengl:${rootProject.ext.mapEngineVersion}")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 

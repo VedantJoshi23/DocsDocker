@@ -24,6 +24,12 @@ const name = [
 const isKind = (...kinds: string[]) =>
   ['in', ['get', 'kind'], ['literal', kinds]] as never;
 
+const IS_AREA = [
+  'in',
+  ['geometry-type'],
+  ['literal', ['Polygon', 'MultiPolygon']],
+];
+
 const wide = (...stops: number[]) =>
   ['interpolate', ['exponential', 1.5], ['zoom'], ...stops] as never;
 
@@ -52,7 +58,8 @@ const area = (
   type: 'fill',
   source: 'map',
   'source-layer': layer,
-  ...(kinds ? { filter: isKind(...kinds) } : {}),
+  // The middle lines of rivers are in here too; filled, they flood the city.
+  filter: (kinds ? ['all', IS_AREA, isKind(...kinds)] : IS_AREA) as never,
   paint: { 'fill-color': color },
 });
 

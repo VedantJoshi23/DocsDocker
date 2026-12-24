@@ -1,5 +1,9 @@
 buildscript {
     ext {
+        // The map library asks for 13.6.1, which cannot read a map kept inside the app:
+        // it gets the whole file whatever part it asks for, and the map stays blank.
+        mapEngineVersion = "13.8.1"
+        set("org.maplibre.reactnative.nativeVersion", mapEngineVersion)
         buildToolsVersion = "37.0.0"
         minSdkVersion = 26
         compileSdkVersion = 37
