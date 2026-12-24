@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { ActionTile } from '../../components/ActionTile';
 import { BlueprintBox } from '../../components/BlueprintBox';
 import { Button } from '../../components/Button';
@@ -14,7 +14,7 @@ import { useScreenTargets, type Target } from '../../number-access';
 import { body, colors, space } from '../../theme';
 import { setReplaces } from '../arrival';
 import { categoryName } from '../categories';
-import { expiryInWords, momentInWords } from '../dates';
+import { daysUntil, expiryInWords, momentInWords } from '../dates';
 import {
   readFile,
   setArchived,
@@ -24,6 +24,7 @@ import {
 import { say, useMessage } from '../message';
 import { goBack, open } from '../navigate';
 import { PageImage } from '../PageImage';
+import { remindersAllowed } from '../reminders';
 import type { VaultRoutes } from '../routes';
 
 type Props = NativeStackScreenProps<VaultRoutes, 'Document'>;
@@ -52,6 +53,15 @@ function Shown({ doc }: { doc: VaultDocument }) {
   const [failed, setFailed] = useState(false);
   const [sharing, setSharing] = useState(false);
   const { id, fileAddedAt, archived } = doc;
+
+  // Looked at again when the person comes back from the question or the settings.
+  const [allowed, setAllowed] = useState(remindersAllowed);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', () =>
+      setAllowed(remindersAllowed()),
+    );
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     let stale = false;
@@ -147,6 +157,16 @@ function Shown({ doc }: { doc: VaultDocument }) {
     ['Kept under', categoryName(doc.category)],
     ['Number', doc.number ?? 'None'],
     ['Expiry', doc.expiry ? expiryInWords(doc.expiry) : 'No expiry date'],
+    ...(doc.expiry && !archived && daysUntil(doc.expiry) >= 0
+      ? [
+          [
+            'Reminders',
+            allowed
+              ? '30, 7 and 1 days before, and on the day'
+              : 'Off. Allow notifications for Vault in the phone settings.',
+          ] as [string, string],
+        ]
+      : []),
     ['Added', added],
     ...(doc.versions > 1
       ? [['Older versions kept', `${doc.versions - 1}`] as [string, string]]

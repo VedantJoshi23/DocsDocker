@@ -6,7 +6,6 @@ import android.content.Context
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
@@ -57,11 +56,6 @@ class SharedFile : ContentProvider() {
   override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
     val file = find(uri)
     if (file == null || mode != "r") throw FileNotFoundException()
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-      return openPipeHelper(uri, file.type, null, file.bytes) { out, _, _, _, bytes ->
-        ParcelFileDescriptor.AutoCloseOutputStream(out).use { it.write(bytes) }
-      }
-    }
     val storage = context!!.getSystemService(Context.STORAGE_SERVICE) as StorageManager
     return storage.openProxyFileDescriptor(
         ParcelFileDescriptor.MODE_READ_ONLY,

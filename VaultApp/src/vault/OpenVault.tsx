@@ -9,6 +9,7 @@ import { clearArrival, loadArrival, onArrival, useArrival } from './arrival';
 import { clearDocuments, loadDocuments, useDocuments } from './documents';
 import { clearMessage, say, useMessage } from './message';
 import { navigation, openCheck } from './navigate';
+import { keepReminders } from './reminders';
 import type { ScreenName, VaultRoutes } from './routes';
 import { AddScreen } from './screens/AddScreen';
 import { CheckScreen } from './screens/CheckScreen';
@@ -45,8 +46,10 @@ export function OpenVault() {
   useEffect(() => {
     loadDocuments().catch(() => say('Your documents could not be read.'));
     const stop = onArrival(takeArrival);
+    const stopReminders = keepReminders();
     return () => {
       stop();
+      stopReminders();
       numberAccess.close();
       clearMessage();
       clearArrival();

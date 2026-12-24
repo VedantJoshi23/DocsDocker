@@ -69,6 +69,14 @@ class StorageCheck {
     )
     val readable = files().filter { it.holds(marker) || it.holds(key) }.map { it.name }
     assertEquals(listOf("plain.db"), readable)
+    // Google's text reader keeps usage statistics to send. Vault has cut it off: there are none.
+    val statistics = files().first { it.name == "com.google.android.datatransport.events" }
+    SQLiteDatabase.openDatabase(statistics.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+      db.rawQuery("SELECT count(*) FROM events", null).use {
+        it.moveToFirst()
+        assertEquals(0, it.getInt(0))
+      }
+    }
     val report = "$result; looked through ${files().size} files: ${files().map { it.name }}"
     tests.sendStatus(0, Bundle().apply { putString("report", report) })
   }

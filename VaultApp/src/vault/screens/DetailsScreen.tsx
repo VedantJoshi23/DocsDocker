@@ -24,6 +24,7 @@ import {
 import { say } from '../message';
 import { goBack, openFromHome } from '../navigate';
 import { PageImage } from '../PageImage';
+import { askForReminders } from '../reminders';
 import type { VaultRoutes } from '../routes';
 
 type Props = NativeStackScreenProps<VaultRoutes, 'Details'>;
@@ -183,6 +184,9 @@ function Form({ old, found, arrival }: FormProps) {
       }
       say('Saved');
       openFromHome({ name: 'Document', params: { id } });
+      if (details.expiry) {
+        askForReminders().catch(() => {});
+      }
     } catch {
       setProblem('It could not be saved. Nothing was changed. Try again.');
     } finally {

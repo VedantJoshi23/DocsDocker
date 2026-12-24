@@ -13,6 +13,7 @@ import App from '../App';
 import { Splash } from '../src/components/Splash';
 import { closeVault, useLock } from '../src/lock/lockStore';
 import files, * as native from '../src/native/NativeVaultFiles';
+import reminders from '../src/native/NativeVaultReminders';
 import { speechEngine } from '../src/native/speechEngine';
 import { useArrival } from '../src/vault/arrival';
 import { useDocuments } from '../src/vault/documents';
@@ -421,4 +422,19 @@ test('android back leaves the check screen and turns the file down', async () =>
   );
   await press('Back');
   expect(phone.waiting).toBeNull();
+});
+
+test('reminders follow the dates, and never say which document', async () => {
+  await launch();
+  await addLicence();
+  expect(reminders!.set).toHaveBeenLastCalledWith(['2027-02-04']);
+  expect(shows('30, 7 and 1 days before, and on the day')).toBe(true);
+  await press('Archive it');
+  expect(reminders!.set).toHaveBeenLastCalledWith([]);
+  await press('Bring back from the archive');
+  const calls = (reminders!.set as jest.Mock).mock.calls.length;
+  // Closing the vault must not switch them off.
+  await act(async () => closeVault());
+  expect(reminders!.set).toHaveBeenCalledTimes(calls);
+  expect(reminders!.set).toHaveBeenLastCalledWith(['2027-02-04']);
 });

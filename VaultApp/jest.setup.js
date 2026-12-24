@@ -140,3 +140,8 @@ jest.mock('./src/native/NativeVaultFiles', () => {
     },
   };
 });
+
+jest.mock('./src/native/NativeVaultReminders', () => ({
+  __esModule: true,
+  default: { set: jest.fn(), allowed: jest.fn(() => true) },
+}));
