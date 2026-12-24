@@ -358,5 +358,79 @@ await allowed(
   rows => rows.length === 1,
 );
 
+// Deleting for ever.
+const remove =
+  'delete from storage.objects where name = any ($1) returning name';
+const erase = 'select erase($1, $2) as name';
+const mine = 'select id, seq from change order by seq';
+const file = `${asha}/${id(40)}`;
+await allowed('a file is there', asha, put, [file]);
+await empty(
+  'before the third script nobody removes a file',
+  asha,
+  'delete from storage.objects returning name',
+);
+await runScript('3-delete.sql');
+await allowed(
+  'a nominee removes no file',
+  ravi,
+  remove,
+  [[file]],
+  rows => rows.length === 0,
+);
+await allowed(
+  'nor does a relative',
+  meera,
+  remove,
+  [[file]],
+  rows => rows.length === 0,
+);
+const before = await as(asha, mine);
+await allowed('a nominee asks to remove entries', ravi, erase, [
+  before.map(r => r.id),
+  [],
+]);
+await allowed(
+  'and nothing of the owner is gone',
+  asha,
+  mine,
+  [],
+  rows => rows.length === before.length,
+);
+await allowed(
+  'the owner is told that a file is still there',
+  asha,
+  erase,
+  [[], [id(40), id(41)]],
+  rows => rows.length === 1 && rows[0].name === id(40),
+);
+await allowed(
+  'the owner removes their file',
+  asha,
+  remove,
+  [[file]],
+  rows => rows.length === 1,
+);
+await allowed(
+  'and is told that it is gone',
+  asha,
+  erase,
+  [[], [id(40)]],
+  rows => rows.length === 0,
+);
+await allowed('the owner removes all their entries', asha, erase, [
+  before.map(r => r.id),
+  [],
+]);
+await allowed(
+  'but the newest stays, so that no number is given out twice',
+  asha,
+  mine,
+  [],
+  rows => rows.length === 1 && rows[0].seq === before[before.length - 1].seq,
+);
+await refused('entries are not deleted directly', asha, 'delete from change');
+await refused('a stranger erases nothing', null, erase, [[], []]);
+
 console.log(failed ? `${failed} FAILED` : 'All rules hold.');
 process.exit(failed ? 1 : 0);

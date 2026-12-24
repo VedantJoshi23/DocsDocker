@@ -1,7 +1,7 @@
 ---
 id: DISC-BUSINESS-VISION
 title: Vault — Business Vision
-version: 0.6.0
+version: 0.6.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -74,8 +74,8 @@ must never compromise on.
 - Emergency places near the user are shown on an offline map with turn-by-turn navigation
   (KC-259).
 - Vault only gathers documents. The accounts they come from handle what happens after
-  a death (KC-167), and "no deletion is acceptable" (KC-169). Owners can
-  still close their own account (KC-197).
+  a death (KC-167), and "no deletion is acceptable" (KC-169), except that
+  owners can delete a document of their own for ever, and close their own account (KC-357).
 - In an emergency, SOS sends the logged-in user's details (KC-064).
 - Security stays quiet: no padlock icons, with trust carried by showing who issued
   each document (KC-025).

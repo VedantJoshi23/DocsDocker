@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.1.9
+version: 1.2.0
 status: Approved
 owner: Architecture
 reviewers:
@@ -78,8 +78,9 @@ of those are closed to a private person, and each has a free way round.
 - **Reminders** (KC-281), set by the phone itself with no network: 30 days, 7 days and
   1 day before a document expires, and on the day. The lock screen says only "A document
   expires in 7 days". Battery savers can delay notifications, so Home shows it too.
-- **No delete button:** "Replace" keeps the old version, and "Archive" hides a document
-  (KC-244).
+- **Replace, archive, delete:** "Replace" keeps the old version, and "Archive" hides a document.
+  Only an archived one can be deleted for ever, by the owner alone, after two questions. The owner
+  decided this on 2026-12-24 (KC-357); until then nothing could be deleted.
 - **Emergency:** the person's own details, and real position with its age. After the "yes",
   SOS opens the messaging app with the message written and every contact filled in, and
   the person presses send (KC-292). Vault cannot see whether it was sent, so it

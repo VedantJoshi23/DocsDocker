@@ -4,13 +4,15 @@ import { base64 } from '@scure/base';
 import native from '../../native/NativeVaultSync';
 import { openStorage, type Storage } from '../../storage/storage';
 import { newWords } from '../../storage/words';
+import { deleteForever } from '../../sync/changes';
 import {
   exchange,
+  howMuchIsLeft,
   keepAccount,
   readIdentity,
   type Shelf,
 } from '../../sync/exchange';
-import { lock, newKeys, toHex, type Keys } from '../../sync/lockbox';
+import { lock, newKeys, toHex, unlock, type Keys } from '../../sync/lockbox';
 import { writeLetter } from '../../sync/letter';
 import { codeOf, readCode } from '../code';
 import {
@@ -478,4 +480,139 @@ test('the server cannot leave out the second part or write a letter', async () =
   await post(write(invite));
   await go(asha);
   await asha.vaultOf(ravi);
+});
+
+/** What the server has about one document, as somebody with all keys reads it. */
+async function leftOnServer(owner: Somebody, id: string) {
+  const { sql, files } = server;
+  const rows = await sql('select id, body from change where account = $1', [
+    owner.account,
+  ]);
+  const about = rows
+    .map((row: { id: string; body: string }) =>
+      unlock<{ v: number; tbl: string; row: string; data: object }>(
+        row.body,
+        owner.keys.shared,
+        `${owner.account} ${row.id} body`,
+      ),
+    )
+    .filter((entry: object) => JSON.stringify(entry).includes(id));
+  return {
+    entries: about.map((e: { v: number; tbl: string }) => `${e.tbl} ${e.v}`),
+    files: [...files.keys()].filter(name => name === `${owner.account}/${id}`),
+  };
+}
+const addVersion = (s: Storage, id: string, document: string, when: number) =>
+  s.execute("INSERT INTO file VALUES (?, ?, ?, NULL, NULL, 'pdf', '', 2, ?)", [
+    id,
+    document,
+    at(when),
+    new Uint8Array([Number(id), 7]),
+  ]);
+
+// This one first: it runs the script that the others need.
+test('a deleted document leaves all phones, and the server once it can', async () => {
+  const second = await newPhone(ashasWords);
+  await go(second);
+  await addVersion(asha.storage, hex(8), hex(2), 8);
+  await addDocument(asha.storage, hex(9), 'Kept');
+  await go(asha);
+  await deleteForever(asha.storage, hex(2));
+  expect(await titles(asha.storage)).toEqual(['Kept']);
+
+  expect((await go(asha)).erases).toBe(false);
+  expect((await howMuchIsLeft(asha.storage)).toErase).toBe(1);
+  expect((await leftOnServer(ashasWords, hex(2))).files).toHaveLength(1);
+  // The other phone does not wait for that.
+  await go(second);
+  expect(await titles(second.storage)).toEqual(['Kept']);
+
+  await server.runScript('3-delete.sql');
+  expect(await go(asha)).toMatchObject({ erases: null, unreadable: 0 });
+  expect((await howMuchIsLeft(asha.storage)).toErase).toBe(0);
+  // Only the mark is left. Its number makes older apps wait for an update.
+  expect(await leftOnServer(ashasWords, hex(2))).toEqual({
+    entries: ['deleted 3'],
+    files: [],
+  });
+  expect((await leftOnServer(ashasWords, hex(8))).files).toEqual([]);
+  expect((await leftOnServer(ashasWords, hex(9))).files).toHaveLength(1);
+
+  // The other phone finds the server clean, and a new one gets the rest.
+  await go(second);
+  expect((await howMuchIsLeft(second.storage)).toErase).toBe(0);
+  const third = await newPhone(ashasWords);
+  expect((await go(third)).unreadable).toBe(0);
+  expect(await titles(third.storage)).toEqual(['Kept']);
+  await addDocument(asha.storage, hex(7), 'After it');
+  await go(asha);
+  await go(second);
+  expect(await titles(second.storage)).toEqual(['After it', 'Kept']);
+});
+
+test('a phone that had not heard of it cannot bring it back', async () => {
+  const second = await newPhone(ashasWords);
+  await go(second);
+  await letIn(asha, ravi);
+  await setNominee(asha.storage, ravi.account, true);
+  await go(asha);
+  await go(ravi);
+  await go(second);
+  const vault = await ravi.vaultOf(asha);
+  await deleteForever(asha.storage, hex(2));
+  await go(asha);
+  // Both were away meanwhile, and changed the document and gave it a new file.
+  for (const [storage, file] of [
+    [second.storage, hex(5)],
+    [vault, hex(6)],
+  ] as const) {
+    await addVersion(storage, file, hex(2), 9);
+    await storage.execute(
+      'UPDATE document SET title = ?, changed_at = ? WHERE id = ?',
+      ['Changed', at(9), hex(2)],
+    );
+  }
+  await go(ravi);
+  await go(second);
+  for (const phone of [asha, second, ravi, asha]) {
+    expect((await go(phone)).unreadable).toBe(0);
+  }
+  for (const storage of [asha.storage, second.storage, vault]) {
+    expect(await titles(storage)).toEqual([]);
+    for (const table of ['file', 'waiting_file', 'outbox']) {
+      const { rows } = await storage.execute(`SELECT * FROM ${table}`);
+      expect(rows).toEqual([]);
+    }
+  }
+  expect((await howMuchIsLeft(asha.storage)).toErase).toBe(0);
+  for (const id of [hex(2), hex(5), hex(6)]) {
+    expect((await leftOnServer(ashasWords, id)).files).toEqual([]);
+  }
+  // Said twice, as something about the document came after the first time.
+  expect((await leftOnServer(ashasWords, hex(2))).entries).toEqual([
+    'deleted 3',
+    'deleted 3',
+  ]);
+});
+
+test('a document deleted before it was sent never leaves the phone', async () => {
+  await addDocument(asha.storage, hex(9), 'By mistake');
+  await deleteForever(asha.storage, hex(9));
+  await go(asha);
+  expect(await leftOnServer(ashasWords, hex(9))).toEqual({
+    entries: ['deleted 3'],
+    files: [],
+  });
+});
+
+test('a nominee cannot delete, whatever their phone sends', async () => {
+  await letIn(asha, ravi);
+  await setNominee(asha.storage, ravi.account, true);
+  await go(asha);
+  await go(ravi);
+  await deleteForever(await ravi.vaultOf(asha), hex(2));
+  await go(ravi);
+  expect((await go(asha)).unreadable).toBe(1);
+  expect(await titles(asha.storage)).toEqual(['Licence']);
+  expect((await leftOnServer(ashasWords, hex(2))).files).toHaveLength(1);
 });

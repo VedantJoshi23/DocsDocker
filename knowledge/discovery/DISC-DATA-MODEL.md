@@ -1,7 +1,7 @@
 ---
 id: DISC-DATA-MODEL
 title: Vault — Data Model
-version: 0.4.0
+version: 0.4.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -140,7 +140,7 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
 - Store the relatives who may see a person's documents (KC-275).
 - Store expiry as a real date, with whether it was read or typed, and that the person
   confirmed it (KC-280). Reminders are worked out from it (KC-281).
-- Keep every version of a document, who added it and from where (KC-244,
+- Keep every version of a document, who added it and from where (KC-355,
   KC-243).
 
 ## Confidence Level

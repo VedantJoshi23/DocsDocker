@@ -1,7 +1,7 @@
 ---
 id: DISC-TECHNICAL-ARCHITECTURE
 title: Vault — Technical Architecture
-version: 0.4.0
+version: 0.4.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -110,7 +110,7 @@ which decisions are still open.
 ## Weaknesses
 
 - No layer where loading, failure or a different person's data could enter.
-- There is no way to close an account, which the owner wants (KC-197) and the
+- There is no way to close an account, which the owner wants (KC-357) and the
   stores require (KC-193).
 - No security design, though the app is meant for identity documents.
 - Speech relies on native code that has no automated tests (KC-072).

@@ -1,7 +1,9 @@
 import type { Scalar, Transaction } from '@op-engineering/op-sqlite';
 import { create } from 'zustand';
 import { helperHere, shownStorage } from '../family/shown';
+import { openedStorage } from '../lock/lockStore';
 import { randomHex } from '../lock/random';
+import { deleteForever } from '../sync/changes';
 import type { Day } from './dates';
 
 /** What the person has confirmed about a document. */
@@ -173,6 +175,10 @@ export async function setArchived(id: string, archived: boolean) {
   );
   await loadDocuments();
 }
+
+/** For ever, with every version, and on all phones. Only the owner is offered this. */
+export const deleteDocument = (id: string) =>
+  deleteForever(openedStorage(), id);
 
 export interface StoredFile {
   name: string | null;

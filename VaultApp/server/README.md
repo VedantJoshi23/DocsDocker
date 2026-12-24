@@ -7,8 +7,8 @@ only the person's 12 words open. Supabase still sees emails, sizes and times.
 ## Prepare a project, once
 
 1. In the dashboard, open **SQL Editor**, paste [1-sync.sql](1-sync.sql) and press **Run**. Then do
-   the same with [2-family.sql](2-family.sql). A project that already has the first needs only the
-   second.
+   the same with [2-family.sql](2-family.sql) and [3-delete.sql](3-delete.sql). A project that
+   already has some of them needs only the later ones.
 2. Under **Authentication → Sign In / Providers**, switch **Allow new users to sign up** off, so
    that no stranger can use the project.
 3. Under **Authentication → Users**, press **Add user → Create new user** for each person, with
@@ -45,8 +45,21 @@ their own phones need this version of Vault by then: older ones can no longer se
   already had.
 - The code can be photographed without harm. It lets nobody in; it only says who somebody is.
 
+## Deleting a document
+
+Only the owner of a vault can delete a document for ever, from their own archived ones. A signed mark
+with nothing but an id and a time goes to every phone, and each takes the document off. The owner's
+phones then remove the files and all entries about it from the server, and try again until they are
+gone. Until 3-delete.sql has been run, the encrypted copies stay on the server.
+
+A phone with an older Vault stops comparing and asks for an update as soon as it meets such a mark.
+
+The other side of it: whoever gets hold of a person's sign-in could empty their part of the server,
+though not read it or reach their phones. Every phone keeps its own copy, and backups are the way
+back.
+
 ## Check the rules
 
 `node server/check.mjs` runs the scripts in a small Postgres on this computer and tries what each
 person may and may not do. Run it after every change to a script. A script that has been run in
-a real project is never changed: add `3-….sql` instead.
+a real project is never changed: add `4-….sql` instead.

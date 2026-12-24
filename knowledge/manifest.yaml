@@ -6,13 +6,13 @@ documents:
     title: Vault — Repository Structure
     path: knowledge/discovery/DISC-REPO-STRUCTURE.md
     status: Approved
-    version: 0.4.4
+    version: 0.4.5
     milestone: M1
   - id: DISC-BUSINESS-VISION
     title: Vault — Business Vision
     path: knowledge/discovery/DISC-BUSINESS-VISION.md
     status: Draft
-    version: 0.6.0
+    version: 0.6.1
     milestone: M1
   - id: DISC-FEATURE-INVENTORY
     title: Vault — Feature Inventory
@@ -30,7 +30,7 @@ documents:
     title: Vault — Data Model
     path: knowledge/discovery/DISC-DATA-MODEL.md
     status: Draft
-    version: 0.4.0
+    version: 0.4.1
     milestone: M1
   - id: DISC-DOMAIN-DISCOVERY
     title: Vault — Domain Discovery
@@ -42,13 +42,13 @@ documents:
     title: Vault — Technical Architecture
     path: knowledge/discovery/DISC-TECHNICAL-ARCHITECTURE.md
     status: Draft
-    version: 0.4.0
+    version: 0.4.1
     milestone: M1
   - id: DISC-HIDDEN-BUSINESS-RULES
     title: Vault — Hidden Business Rules
     path: knowledge/discovery/DISC-HIDDEN-BUSINESS-RULES.md
     status: Draft
-    version: 0.5.0
+    version: 0.5.1
     milestone: M1
   - id: DISC-TECHNICAL-DEBT
     title: Vault — Technical Debt
@@ -60,18 +60,18 @@ documents:
     title: Vault — Recommendations
     path: knowledge/discovery/DISC-RECOMMENDATIONS.md
     status: Draft
-    version: 0.6.0
+    version: 0.6.1
     milestone: M1
 decisions:
   - id: ADR-0001
     title: Vault — Where Family Data Lives and How It Is Shared
     path: knowledge/decisions/ADR-0001-storage-and-sharing.md
     status: Approved
-    version: 1.0.2
+    version: 1.0.3
     milestone: M1
   - id: ADR-0002
     title: Vault — First Real Version, Its Scope and Build Order
     path: knowledge/decisions/ADR-0002-first-real-version.md
     status: Approved
-    version: 1.1.9
+    version: 1.2.0
     milestone: M1

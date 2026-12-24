@@ -10,6 +10,7 @@ import {
   isSignedBy,
   NewerApp,
   nextToSend,
+  sayDeletedAgain,
   signAgain,
   startNoting,
   startSigning,
@@ -24,11 +25,13 @@ import {
   addChanges,
   addChangesFor,
   addShare,
+  erase,
   endShare,
   fetchFile,
   readChanges,
   readChangesOf,
   readShares,
+  removeFiles,
   renew,
   sendFile,
   ServerError,
@@ -95,9 +98,15 @@ export const keepAccount = (
 export async function howMuchIsLeft(storage: Storage) {
   const { rows } = await storage.execute(
     `SELECT (SELECT count(*) FROM outbox) AS toSend,
-       (SELECT count(*) FROM waiting_file) AS toFetch`,
+       (SELECT count(*) FROM waiting_file) AS toFetch,
+       (SELECT count(DISTINCT document_id) FROM to_erase) AS toErase`,
   );
-  return { toSend: Number(rows[0].toSend), toFetch: Number(rows[0].toFetch) };
+  const [{ toSend, toFetch, toErase }] = rows;
+  return {
+    toSend: Number(toSend),
+    toFetch: Number(toFetch),
+    toErase: Number(toErase),
+  };
 }
 
 /** Null before the 12 words exist. */
@@ -125,6 +134,8 @@ export interface Outcome {
   unreadable: number;
   /** Whether 2-family.sql has been run. Null if nobody knows. */
   family: boolean | null;
+  /** Whether 3-delete.sql has been run. Null if it was not needed. */
+  erases: boolean | null;
   /** Relatives who stopped sharing with this person. */
   gone: string[];
 }
@@ -180,6 +191,7 @@ export async function exchange(
     changed: false,
     unreadable: 0,
     family: null,
+    erases: null,
     gone: [],
   };
 
@@ -231,6 +243,9 @@ export async function exchange(
           'SELECT data FROM file WHERE id = ?',
           [row],
         );
+        if (rows.length === 0) {
+          continue; // Deleted a moment ago, and off the list with it.
+        }
         const data = rows[0].data as ArrayBuffer;
         await signedIn(access =>
           sendFile(
@@ -346,6 +361,76 @@ export async function exchange(
       new Date().toISOString(),
     ]);
     return missing;
+  };
+
+  /**
+   * Takes deleted documents off the server: their files, and every entry about
+   * them. Each of the person's phones does this, so that it does not hang on one.
+   */
+  const sweep = async () => {
+    // Not before the server knows that they are deleted.
+    const { rows: gone } = await storage.execute(
+      `SELECT DISTINCT document_id AS id FROM to_erase WHERE document_id NOT IN
+         (SELECT id FROM outbox WHERE tbl = 'deleted')`,
+    );
+    if (gone.length === 0) {
+      return;
+    }
+    const documents = new Set(gone.map(row => String(row.id)));
+    const entries: string[] = [];
+    let newest: string | null = null;
+    for (let after = 0; ; ) {
+      const page = await own.read(after);
+      for (const stored of page) {
+        after = stored.seq;
+        newest = null;
+        let change: Change;
+        try {
+          change = unwrap(stored, keys, id);
+        } catch {
+          continue;
+        }
+        const { tbl, row, data } = change;
+        const about = tbl === 'file' ? String(data.document_id) : row;
+        if (['document', 'file'].includes(tbl) && documents.has(about)) {
+          entries.push(stored.id);
+          newest = about;
+          // Noted first: without its entry nobody would find the file again.
+          await storage.execute(
+            'INSERT OR IGNORE INTO to_erase VALUES (?, ?)',
+            [row, about],
+          );
+        }
+      }
+      if (page.length < PAGE) {
+        break;
+      }
+    }
+    if (newest !== null) {
+      // The server never removes its newest entry, so something has to follow.
+      await sayDeletedAgain(storage, newest);
+      await push(storage, own);
+    }
+    const { rows } = await storage.execute('SELECT * FROM to_erase');
+    const files = rows
+      .filter(row => documents.has(String(row.document_id)))
+      .map(row => String(row.id));
+    for (let i = 0; i < files.length; i += PAGE) {
+      const some = files.slice(i, i + PAGE);
+      await signedIn(access =>
+        removeFiles(
+          access,
+          some.map(file => `${id}/${file}`),
+        ),
+      );
+    }
+    const left = await signedIn(access => erase(access, entries, files));
+    if (left.length > 0) {
+      throw new ServerError('other');
+    }
+    await storage.executeBatch(
+      files.map(file => ['DELETE FROM to_erase WHERE id = ?', [file]]),
+    );
   };
 
   /** Brings the server in line with whom this person wants to share with. */
@@ -480,6 +565,20 @@ export async function exchange(
   // Taking something in can change something here: see putOwner.
   await push(storage, own);
   let missing = await fetchFiles(storage, own);
+  try {
+    await sweep();
+  } catch (error) {
+    if (!(error instanceof ServerError)) {
+      throw error;
+    }
+    if (error.trouble === 'notPrepared') {
+      outcome.erases = false;
+    } else if (error.trouble === 'other') {
+      missing = error;
+    } else {
+      throw error;
+    }
+  }
 
   if (shelf && me) {
     try {

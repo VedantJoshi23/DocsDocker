@@ -212,7 +212,11 @@ test('a second phone gets everything, and the server can read none of it', async
     [hex(4), hex(1), at(2), at(2)],
   );
   await exchange(a);
-  expect(await howMuchIsLeft(a)).toEqual({ toSend: 0, toFetch: 0 });
+  expect(await howMuchIsLeft(a)).toEqual({
+    toSend: 0,
+    toFetch: 0,
+    toErase: 0,
+  });
   expect(await exchange(b)).toMatchObject({ changed: true, unreadable: 0 });
   expect(await everything(b)).toEqual(await everything(a));
 
@@ -396,7 +400,7 @@ test('a damaged entry is skipped and counted; one from a newer app waits', async
   server.changes.push({
     id,
     seq: server.changes.length + 1,
-    body: lock({ v: 3 }, keys.shared, `${ACCOUNT} ${id} body`),
+    body: lock({ v: 4 }, keys.shared, `${ACCOUNT} ${id} body`),
     secret: null,
   });
   await expect(exchange(b)).rejects.toThrow();

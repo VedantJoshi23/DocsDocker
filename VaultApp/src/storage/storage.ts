@@ -256,6 +256,31 @@ const versions: string[][] = [
     // In the vault of a relative: the key that their signatures fit.
     'ALTER TABLE sync ADD COLUMN owner_key TEXT',
   ],
+  // Deleting a document for ever. Only the owner of the vault can.
+  [
+    // All that is left of one, so that every phone hears of it and none brings it
+    // back. Nothing else can be deleted: the triggers below look here.
+    `CREATE TABLE deleted (
+       id TEXT PRIMARY KEY,
+       changed_at TEXT NOT NULL
+     ) STRICT`,
+    `CREATE TRIGGER deleted_stays BEFORE DELETE ON deleted
+     BEGIN SELECT RAISE(ABORT, 'Nothing in the vault is deleted'); END`,
+    ...noted('deleted', 'changed_at'),
+    // What the server may still have of them: the document, and its files.
+    `CREATE TABLE to_erase (
+       id TEXT PRIMARY KEY,
+       document_id TEXT NOT NULL
+     ) STRICT`,
+    ...Object.entries({ document: 'id', file: 'document_id' }).flatMap(
+      ([table, column]) => [
+        `DROP TRIGGER ${table}_stays`,
+        `CREATE TRIGGER ${table}_stays BEFORE DELETE ON ${table}
+         WHEN NOT EXISTS (SELECT 1 FROM deleted WHERE id = OLD.${column})
+         BEGIN SELECT RAISE(ABORT, 'Nothing in the vault is deleted'); END`,
+      ],
+    ),
+  ],
 ];
 
 export async function bringUpToDate(storage: Storage) {

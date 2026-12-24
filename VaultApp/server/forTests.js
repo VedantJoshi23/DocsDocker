@@ -82,6 +82,9 @@ function startServer() {
         headers.Authorization.replace('Bearer ', ''),
         sent,
       );
+      if (method === 'DELETE' && status === 200) {
+        answer.forEach(({ name }) => files.delete(name));
+      }
       return reply(
         status === 200 && method === 'POST' && !path.includes('rpc')
           ? 201

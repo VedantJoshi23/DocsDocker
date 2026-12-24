@@ -52,6 +52,7 @@ async function contents(storage: Storage) {
        (SELECT count(*) FROM note) AS notes,
        (SELECT count(*) FROM place) AS places,
        (SELECT count(*) FROM relative) AS relatives,
+       (SELECT count(*) FROM deleted) AS deleted,
        (SELECT total(size) FROM file) AS bytes,
        (SELECT total(length(data)) FROM file) AS stored`,
   );

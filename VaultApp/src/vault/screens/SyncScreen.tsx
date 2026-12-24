@@ -189,9 +189,23 @@ export function SyncScreen() {
             <SpecRow
               label="Files still to fetch"
               value={`${sync.toFetch}`}
-              last
+              last={sync.toErase === 0}
             />
+            {sync.toErase > 0 && (
+              <SpecRow
+                label="Deleted, still on the server"
+                value={`${sync.toErase}`}
+                last
+              />
+            )}
           </BlueprintBox>
+        )}
+        {stage === 'on' && sync.erases === false && (
+          <Txt style={body(17)}>
+            Deleted documents are gone from this phone, but the server still has
+            them, encrypted. The script in server/3-delete.sql has to be run
+            there once. Vault then removes them by itself.
+          </Txt>
         )}
         {signingIn && (
           <TextField

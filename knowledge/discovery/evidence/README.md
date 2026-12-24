@@ -1591,6 +1591,7 @@ claims:
     evidence_ids: [EVD-024, EVD-019]
     investigation: hidden-business-rules
     notes: "The owner said yes to this suggestion. What closing an account removes is still a proposal (KC-186)."
+    superseded_by: KC-357
   - id: KC-198
     statement: "The owner asked their proxy to decide whether relatives see the ABHA number and the trusted contacts."
     status: fact
@@ -2078,6 +2079,7 @@ claims:
     confidence: 74
     evidence_ids: [EVD-038]
     investigation: hidden-business-rules
+    superseded_by: KC-357
   - id: KC-245
     statement: "With no linked sources, there is nothing to unlink."
     status: inference
@@ -3112,6 +3114,60 @@ claims:
     confidence: 95
     evidence_ids: [EVD-060]
     investigation: repo-structure
+    superseded_by: KC-360
+```
+
+## EVD-061
+
+```yaml
+id: EVD-061
+type: conversation
+source: "The owner's answer about deleting documents, 2026-12-24"
+received: 2026-12-24
+summary: "One narrow exception to the rule that nothing is deleted."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-357
+    statement: "A document can be deleted for ever, by the vault's owner only, from the archived documents, after a warning and a second yes. It goes from the owner's phones, the relatives' phones and the server. Nothing else can be deleted, and owners can still close their own account."
+    status: fact
+    confidence: 98
+    evidence_ids: [EVD-061]
+    investigation: hidden-business-rules
+    notes: "The owner was shown this proposal, with its limits for backups and copies, and said to build it this way."
+```
+
+## EVD-062
+
+```yaml
+id: EVD-062
+type: code
+source: "VaultApp and server/3-delete.sql with deleting for ever, 2026-12-24"
+received: 2026-12-24
+summary: "How deleting works."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-358
+    statement: "Deleting leaves a signed mark with an id and a time. The phone's database refuses to delete a document without one. The mark wins over any later change, also from a phone that was away, and a nominee's is not accepted."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-062]
+    investigation: hidden-business-rules
+  - id: KC-359
+    statement: "The owner's phones remove the files and entries of a deleted document from the server, and keep trying until none is left. It needs server/3-delete.sql, which lets a signed-in person remove their own files and entries and nobody else's."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-062]
+    investigation: technical-architecture
+    notes: "Whoever gets hold of a person's sign-in could empty their part of the server, but not read it or reach the phones. The script has not been run in the real project yet."
+  - id: KC-360
+    statement: "The app has 126 TypeScript source files, 309 automated tests, 28 Android unit tests, 94 checks of the server's rules and 14 checks for a real phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-062]
+    investigation: repo-structure
+    notes: "The phone checks have a new part for deleting, which has not run on a phone yet."
 ```
 
 ## Investigation coverage
@@ -3124,7 +3180,7 @@ claims:
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 68 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 69 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |

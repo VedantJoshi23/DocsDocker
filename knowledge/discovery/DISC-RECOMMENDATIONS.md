@@ -1,7 +1,7 @@
 ---
 id: DISC-RECOMMENDATIONS
 title: Vault — Recommendations
-version: 0.6.0
+version: 0.6.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -131,7 +131,7 @@ to judge.
 | 5 | If nothing said matches, do nothing. A second guess never counts as a yes. | Handoff and current behaviour (KC-157, KC-042) |
 | 6 | Every screen after setup can be used by voice, and by number. | Vision and handoff (KC-079, KC-003) |
 | 7 | Sample information is never shown as real in an emergency, and an old position shows its age. | Proposed |
-| 8 | No document in Vault can be deleted, but owners can close their own account. | Owner (KC-169, KC-197) |
+| 8 | Only the owner can delete a document, never by one press and never by a mistake in the code. Owners can close their own account. | Owner (KC-169, KC-357) |
 | 9 | Vault itself never stores or logs what a user says. | Current behaviour (KC-152); proposed as a law |
 
 ## Proposals, not confirmed by the owner

@@ -5,7 +5,13 @@ import { digest, keyOfFile, lock, unlock, type Keys } from './lockbox';
 import type { SentChange, StoredChange } from './server';
 
 /** Raised when what is sent changes so much that older apps cannot read it. */
-const FORMAT = 2;
+const FORMAT = 3;
+/**
+ * Only for what older apps would leave out for good, which is that a document
+ * was deleted. They wait until they are updated.
+ */
+const DELETED = 3;
+const SIGNED = 2;
 /** From before family sharing, and still written until the person shares. */
 const UNSIGNED = 1;
 
@@ -79,6 +85,8 @@ const tables: Record<
       ),
     own: ['name', 'box_key', 'invite'],
   },
+  // The row has the id of the document. Not for a nominee.
+  deleted: { columns: ['changed_at'], own: [] },
 };
 
 /** Made by a newer version of the app: this one must wait, not guess. */
@@ -107,7 +115,7 @@ export function wrap(
       : null;
   const body = lock(
     {
-      v: signer ? FORMAT : UNSIGNED,
+      v: tbl === 'deleted' ? DELETED : signer ? SIGNED : UNSIGNED,
       tbl,
       row,
       rev,
@@ -181,6 +189,47 @@ const quietly = (commands: Command[]): Command[] => [
 const isNewer = `(NOT EXISTS (SELECT 1 FROM sync_row WHERE tbl = ? AND id = ?)
   OR (SELECT (?, ?, ?) > (rev, at, change) FROM sync_row WHERE tbl = ? AND id = ?))`;
 
+/** Takes a document and all its files off this phone, once `deleted` has it. */
+const wipe = (id: string): Command[] => {
+  const files = `SELECT id FROM file WHERE document_id = ?1
+    UNION SELECT id FROM waiting_file WHERE document_id = ?1`;
+  return [
+    [
+      `INSERT OR IGNORE INTO to_erase
+       SELECT id, ?1 FROM (SELECT ?1 AS id UNION ${files})`,
+      [id],
+    ],
+    [
+      `DELETE FROM outbox WHERE (tbl = 'document' AND id = ?1)
+         OR (tbl = 'file' AND id IN (${files}))`,
+      [id],
+    ],
+    ['DELETE FROM waiting_file WHERE document_id = ?', [id]],
+    ['DELETE FROM file WHERE document_id = ?', [id]],
+    ['DELETE FROM document WHERE id = ?', [id]],
+  ];
+};
+
+/** For ever, and with every version. The other phones hear of it. */
+export const deleteForever = (storage: Storage, id: string) =>
+  storage.executeBatch([
+    [
+      'INSERT OR IGNORE INTO deleted VALUES (?, ?)',
+      [id, new Date().toISOString()],
+    ],
+    ...wipe(id),
+  ]);
+
+export const sayDeletedAgain = (storage: Storage, id: string) =>
+  storage.execute('UPDATE deleted SET id = id WHERE id = ?', [id]);
+
+/** A phone that had not heard of it yet may send something for it. */
+const eraseLater = (id: string, document: Scalar): Command => [
+  `INSERT OR IGNORE INTO to_erase
+   SELECT ?, id FROM deleted WHERE id = ?`,
+  [id, document],
+];
+
 function put({ id, tbl, row, rev, at, data }: Change): Command[] {
   const mark: Command = [
     `INSERT INTO sync_row VALUES (?, ?, ?, ?, ?)
@@ -189,14 +238,23 @@ function put({ id, tbl, row, rev, at, data }: Change): Command[] {
      WHERE (excluded.rev, excluded.at, excluded.change) > (rev, at, change)`,
     [tbl, row, rev, at, id],
   ];
+  if (tbl === 'deleted') {
+    return [
+      ['INSERT OR IGNORE INTO deleted VALUES (?, ?)', [row, data.changed_at]],
+      ...wipe(row),
+      mark,
+    ];
+  }
   if (tbl === 'file') {
     // The file itself is fetched later: see addFetched.
     return [
       [
         `INSERT OR IGNORE INTO waiting_file
-         SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM file WHERE id = ?)`,
-        [row, data.document_id, JSON.stringify(data), row],
+         SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM file WHERE id = ?)
+           AND NOT EXISTS (SELECT 1 FROM deleted WHERE id = ?)`,
+        [row, data.document_id, JSON.stringify(data), row, data.document_id],
       ],
+      eraseLater(row, data.document_id),
       mark,
     ];
   }
@@ -207,16 +265,19 @@ function put({ id, tbl, row, rev, at, data }: Change): Command[] {
   return [
     [
       `INSERT INTO ${tbl} (id, ${columns.join(', ')})
-       VALUES (${['id', ...columns].map(() => '?').join(', ')})
+       SELECT ${['id', ...columns].map(() => '?').join(', ')}
+       WHERE NOT EXISTS (SELECT 1 FROM deleted WHERE id = ?)
        ON CONFLICT (id) DO UPDATE
        SET ${columns.map(c => `${c} = excluded.${c}`).join(', ')}
        WHERE ${isNewer}`,
       [
         row,
         ...columns.map(c => data[c] ?? null),
+        row,
         ...[tbl, row, rev, at, id, tbl, row],
       ],
     ],
+    ...(tbl === 'document' ? [eraseLater(row, row)] : []),
     ...(tbl === 'relative' && data.ended_at != null
       ? [['UPDATE relative SET ended_there = 1 WHERE id = ?', [row]] as Command]
       : []),
@@ -393,7 +454,7 @@ export async function startNoting(
        WHERE tbl = 'file' AND ${unsent('file')}`,
       [],
     ],
-    ...['contact', 'note'].map(touch),
+    ...['contact', 'note', 'deleted'].map(touch),
   ]);
 }
 
@@ -428,7 +489,7 @@ function again(where: string, values: Scalar[] = []): Command[] {
        WHERE ${where.replace(/\bid\b/g, 'h.id')}`,
       values,
     ],
-    ...['contact', 'note', 'relative'].map(touch),
+    ...['contact', 'note', 'relative', 'deleted'].map(touch),
   ];
 }
 

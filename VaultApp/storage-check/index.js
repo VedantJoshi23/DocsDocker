@@ -20,6 +20,7 @@ import files from '../src/native/NativeVaultFiles';
 import {
   addFetched,
   apply,
+  deleteForever,
   isSignedBy,
   nextToSend,
   startNoting,
@@ -217,6 +218,32 @@ async function checkSync() {
   await apply(one, change, { seq: 1 }, false);
   const { rows: after } = await one.execute('SELECT name FROM person');
   expect('a later change wins', after[0].name === 'Later');
+  const count = async (s, table) =>
+    (await s.execute(`SELECT count(*) AS n FROM ${table}`)).rows[0].n;
+  const refused = await one.execute('DELETE FROM document').then(
+    () => false,
+    () => true,
+  );
+  expect('nothing is deleted without the mark', refused);
+  await one.execute("UPDATE document SET title = 'Not sent'");
+  await deleteForever(one, id);
+  const last = (await nextToSend(one, 100)).pop().change;
+  expect('the mark is what is sent', last.tbl === 'deleted' && last.row === id);
+  const mark = { ...wrap(last, keys, account), seq: 2 };
+  await apply(two, unwrap(mark, keys, account), { seq: 2 }, false);
+  // The older entries once more, as from a phone that was away.
+  for (const old of changes) {
+    await apply(two, old, { seq: 3 }, false);
+  }
+  for (const s of [one, two]) {
+    for (const table of ['document', 'file', 'waiting_file']) {
+      expect(`${table} is empty`, (await count(s, table)) === 0);
+    }
+    expect(
+      'both are to go from the server',
+      (await count(s, 'to_erase')) === 2,
+    );
+  }
   const from = Date.now();
   const words = newWords();
   const box = lock(keys, keyOfWords(words, account), 'x');

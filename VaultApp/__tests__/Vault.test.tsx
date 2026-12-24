@@ -344,6 +344,36 @@ test('archiving hides a document and can be undone', async () => {
   expect(documents()[0].archived).toBe(false);
 });
 
+test('deleting for ever takes an archived document and two questions', async () => {
+  await launch();
+  await addLicence();
+  expect(shows('DELETE')).toBe(false);
+  await press('Archive it');
+  await press('Delete it for ever');
+  expect(shows('Delete Driving licence for ever?')).toBe(true);
+  expect(shows('Backup files you saved before still have it')).toBe(true);
+  await press('NO, KEEP IT');
+  expect(shows('for ever?')).toBe(false);
+
+  // The same number for both questions keeps it.
+  await press('Delete it for ever');
+  await say('1');
+  expect(shows('Are you sure?')).toBe(true);
+  await say('1');
+  expect(shows('Are you sure?')).toBe(false);
+  expect(documents()).toHaveLength(1);
+
+  await press('Delete it for ever');
+  await say('yes go on');
+  await press('YES, DELETE IT FOR EVER');
+  expect(documents()).toHaveLength(0);
+  expect(shows('Driving licence is deleted')).toBe(true);
+  const [{ db }] = [...disk.files.values()] as {
+    db: { prepare: (sql: string) => { all: () => unknown[] } };
+  }[];
+  expect(db.prepare('SELECT * FROM file').all()).toEqual([]);
+});
+
 test('details can be changed without a new file', async () => {
   await launch();
   await addLicence();

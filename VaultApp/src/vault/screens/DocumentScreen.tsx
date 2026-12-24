@@ -11,6 +11,7 @@ import { SpecRow } from '../../components/SpecRow';
 import { Txt } from '../../components/Txt';
 import files, { type Page } from '../../native/NativeVaultFiles';
 import { mayChange, useShown } from '../../family/shown';
+import { syncSoon } from '../../sync/sync';
 import { useScreenTargets, type Target } from '../../number-access';
 import { body, colors, space } from '../../theme';
 import { useAdded } from '../added';
@@ -18,6 +19,8 @@ import { setReplaces } from '../arrival';
 import { categoryName } from '../categories';
 import { daysUntil, expiryInWords } from '../dates';
 import {
+  deleteDocument,
+  loadDocuments,
   readFile,
   setArchived,
   useDocuments,
@@ -35,7 +38,17 @@ type Props = NativeStackScreenProps<VaultRoutes, 'Document'>;
 export function DocumentScreen({ route }: Props) {
   const { id } = route.params;
   const doc = useDocuments(s => s.documents?.find(d => d.id === id));
-  return doc ? <Shown doc={doc} /> : <Screen>{null}</Screen>;
+  return doc ? (
+    <Shown doc={doc} />
+  ) : (
+    <Screen>
+      <ScreenHeader
+        title="Document"
+        meta="NOT IN THE VAULT ANY MORE"
+        onBack={goBack}
+      />
+    </Screen>
+  );
 }
 
 /** Hands a copy to another app, straight from memory. */
@@ -50,6 +63,22 @@ async function share(doc: VaultDocument) {
 
 type Action = Target & { tile: string };
 
+/** Deleting asks twice. */
+type Question = 'share' | 'delete' | 'sure';
+
+async function deleteForGood({ id, title }: VaultDocument) {
+  try {
+    await deleteDocument(id);
+  } catch {
+    say('That did not work. Nothing was deleted.');
+    return;
+  }
+  goBack();
+  await loadDocuments();
+  say(`${title} is deleted`);
+  syncSoon();
+}
+
 function Shown({ doc }: { doc: VaultDocument }) {
   const message = useMessage(s => s.message);
   const name = usePeople(s => nameOf(s.people, doc.personId));
@@ -57,7 +86,7 @@ function Shown({ doc }: { doc: VaultDocument }) {
   const added = useAdded();
   const [page, setPage] = useState<Page | null>(null);
   const [failed, setFailed] = useState(false);
-  const [sharing, setSharing] = useState(false);
+  const [question, setQuestion] = useState<Question | null>(null);
   const { id, fileAddedAt, archived, versions } = doc;
 
   // Looked at again when the person comes back from the question or the settings.
@@ -97,7 +126,7 @@ function Shown({ doc }: { doc: VaultDocument }) {
         tile: 'SHARE',
         label: 'Share a copy',
         kicker: 'CONFIRM SHARE',
-        run: () => setSharing(true),
+        run: () => setQuestion('share'),
       },
       {
         id: 'change',
@@ -138,6 +167,18 @@ function Shown({ doc }: { doc: VaultDocument }) {
             },
           ]
         : []),
+      // Out of the lists first, so that it never takes just one press.
+      ...(archived && vault === null
+        ? [
+            {
+              id: 'delete',
+              tile: 'DELETE',
+              label: 'Delete it for ever',
+              kicker: 'CHOOSING' as const,
+              run: () => setQuestion('delete'),
+            },
+          ]
+        : []),
     ];
     // Somebody else's documents stay in the family, and only a nominee may
     // change them.
@@ -148,27 +189,58 @@ function Shown({ doc }: { doc: VaultDocument }) {
         (action.id === 'share' ? vault === null : mayChange(vault)),
     );
   }, [id, archived, versions, vault]);
-  const answers = useMemo(
-    (): Target[] => [
-      {
-        id: 'share-yes',
+  const answers = useMemo((): Target[] => {
+    const no: Target = {
+      id: 'no',
+      label: question === 'share' ? 'Do not share' : 'No, keep it',
+      kicker: 'CHOOSING',
+      run: () => setQuestion(null),
+    };
+    if (question === 'share') {
+      const yes: Target = {
+        id: 'yes',
         label: 'Share it now',
         kicker: 'CONFIRM SHARE',
         run: () => {
-          setSharing(false);
+          setQuestion(null);
           share(doc);
         },
-      },
-      {
-        id: 'share-no',
-        label: 'Do not share',
-        kicker: 'CHOOSING',
-        run: () => setSharing(false),
-      },
-    ],
-    [doc],
-  );
-  const numberOf = useScreenTargets(sharing ? answers : actions);
+      };
+      return [yes, no];
+    }
+    // The other way round the second time: the same number twice deletes nothing.
+    return question === 'delete'
+      ? [
+          {
+            id: 'yes',
+            label: 'Yes, go on',
+            kicker: 'CHOOSING',
+            run: () => setQuestion('sure'),
+          },
+          no,
+        ]
+      : [
+          no,
+          {
+            id: 'sure',
+            label: 'Yes, delete it for ever',
+            kicker: 'CHOOSING',
+            run: () => {
+              setQuestion(null);
+              deleteForGood(doc);
+            },
+          },
+        ];
+  }, [doc, question]);
+  const asked: Record<Question, string> = {
+    share:
+      'Share a copy outside Vault? Whoever gets it can keep it and pass it on, and Vault cannot take it back.',
+    delete: `Delete ${doc.title} for ever?${
+      versions > 1 ? ` All ${versions} versions of it go.` : ''
+    } It goes from your phones, from the phones of everybody who can see your vault, and from the server. Phones that are not connected now follow later. Backup files you saved before still have it, and so does any copy that somebody kept.`,
+    sure: `Are you sure? Nobody can bring ${doc.title} back.`,
+  };
+  const numberOf = useScreenTargets(question ? answers : actions);
 
   const rows: [string, string][] = [
     ...(name ? [['Belongs to', name] as [string, string]] : []),
@@ -216,19 +288,22 @@ function Shown({ doc }: { doc: VaultDocument }) {
         </Pressable>
       </View>
 
-      {sharing && (
+      {question && (
         <View style={styles.block}>
           <BlueprintBox style={styles.ask}>
             <Txt accessibilityLiveRegion="assertive" style={body(17)}>
-              Share a copy outside Vault? Whoever gets it can keep it and pass
-              it on, and Vault cannot take it back.
+              {asked[question]}
             </Txt>
-            {answers.map(({ id: answer, label, run }, i) => (
+            {answers.map(({ id: answer, label, run }) => (
               <Button
                 key={answer}
                 label={label.toUpperCase()}
                 n={numberOf(answer)}
-                variant={i === 0 ? 'primary' : 'secondary'}
+                variant={
+                  answer === (question === 'share' ? 'yes' : 'no')
+                    ? 'primary'
+                    : 'secondary'
+                }
                 size={17}
                 onPress={run}
               />
@@ -237,9 +312,9 @@ function Shown({ doc }: { doc: VaultDocument }) {
         </View>
       )}
 
-      {!sharing && (
+      {!question && (
         <View style={[styles.block, styles.actions]}>
-          {[actions.slice(0, 3), actions.slice(3)]
+          {[actions.slice(0, 3), actions.slice(3, 6), actions.slice(6)]
             .filter(row => row.length > 0)
             .map(row => (
               <View key={row[0].id} style={styles.row}>

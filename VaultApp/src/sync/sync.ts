@@ -53,11 +53,15 @@ interface SyncState {
   at: string | null;
   toSend: number;
   toFetch: number;
+  /** Deleted documents that the server still has. */
+  toErase: number;
   problem: Problem | null;
   /** Entries on the server that could not be read. */
   unreadable: number;
   /** Whether the server can do family sharing. Null until it was asked. */
   family: boolean | null;
+  /** False once the server turned out not to be ready for deleting. */
+  erases: boolean | null;
 }
 
 const nothing: SyncState = {
@@ -70,9 +74,11 @@ const nothing: SyncState = {
   at: null,
   toSend: 0,
   toFetch: 0,
+  toErase: 0,
   problem: null,
   unreadable: 0,
   family: null,
+  erases: null,
 };
 
 export const useSync = create<SyncState>(() => nothing);
@@ -120,10 +126,10 @@ async function run() {
   let changed = true;
   try {
     const outcome = await exchange(storage, shelf);
-    const { unreadable, family, gone } = outcome;
+    const { unreadable, family, erases, gone } = outcome;
     changed = outcome.changed;
     if (stillOpen()) {
-      useSync.setState({ family });
+      useSync.setState({ family, erases });
       gone.forEach(name =>
         say(`${firstName(name)} does not share their vault with you any more`),
       );
@@ -153,6 +159,14 @@ export function syncNow(): Promise<void> {
       running = null;
     });
   return running;
+}
+
+/** Not in three minutes, if there is an account at all. */
+export function syncSoon() {
+  const { stage, signedIn } = useSync.getState();
+  if (stage === 'on' && signedIn) {
+    syncNow();
+  }
 }
 
 async function join(keys: Keys) {

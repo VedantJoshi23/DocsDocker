@@ -1,7 +1,7 @@
 ---
 id: DISC-HIDDEN-BUSINESS-RULES
 title: Vault — Hidden Business Rules
-version: 0.5.0
+version: 0.5.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -96,8 +96,8 @@ guess, so they are kept on purpose and not broken by accident.
 20. Family members can form a group (KC-164), and people without a phone are
     covered (KC-165).
 21. A nominee can add new documents (KC-168).
-22. "No deletion is acceptable" (KC-169): no document has a delete button, but owners
-    can close their own account (KC-197).
+22. "No deletion is acceptable" (KC-169), with one exception: the owner can delete an archived
+    document for ever, after two questions. Owners can close their own account (KC-357).
 23. Nothing changes in Vault when an owner dies (KC-167).
 24. Documents are encrypted before they leave the phone, so the server cannot read them
     (KC-273).
@@ -161,9 +161,9 @@ Worked out by the owner's proxy and mediator, which are AI agents (EVD-015, EVD-
   not share out, manage relatives, name a nominee or close the account
   (KC-181). The owner can see what they changed (KC-182).
 - **Sync:** a change counts only if it comes from the person, their keeper or their nominee,
-  and nothing in sync deletes a document (KC-276). What has reached a relative's
+  and only the owner's own signed mark deletes a document (KC-276, KC-358). What has reached a relative's
   phone cannot be guaranteed to disappear (KC-277).
-- **Replace and archive** stand in for a delete button (KC-244).
+- **Replace and archive** come before deleting. Deleting is for the owner alone (KC-357, KC-358).
 - **Closing an account** removes Vault's copies, never the originals. Only its owner can
   do it (KC-186).
 - **ABHA number and trusted contacts:** the owner left these to the proxy

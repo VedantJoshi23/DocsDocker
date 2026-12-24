@@ -334,7 +334,10 @@ test('a nominee adds to the vault, and the owner sees it', async () => {
   await press('Added by Ravi');
   expect(shows('By you')).toBe(true);
   expect(things('Share a copy')).toHaveLength(0);
-  expect(things('Archive it').length).toBeGreaterThan(0);
+  await press('Archive it');
+  expect(things('Bring back from the archive').length).toBeGreaterThan(0);
+  expect(things('Delete it for ever')).toHaveLength(0);
+  await press('Bring back from the archive');
   await press('This is the vault of Asha Patel. Back to my vault');
   expect(titles()).toEqual(['Passport of Ravi']);
   await compare();

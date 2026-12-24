@@ -13,7 +13,8 @@ It writes a text and a 10 MB file, then checks that:
   without leaving an unencrypted copy;
 - a backup opens only with its 12 words, and brings the same document back into a second vault;
 - the nearest hospital is found in the list of places;
-- two vaults exchange their changes and end up the same, without a server;
+- two vaults exchange their changes and end up the same, without a server, and a document deleted in
+  one goes from the other and does not come back;
 - a relative opens the letter with the keys to a vault and nobody else does, changes with a forged
   signature are refused, and nothing is left on the phone once sharing ends;
 - a reminder appears on the right morning, once (`ReminderCheck.kt`);

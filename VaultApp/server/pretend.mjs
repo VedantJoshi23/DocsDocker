@@ -54,6 +54,17 @@ const requests = {
       throw Object.assign(new Error('No such file'), { code: '42P01' });
     }
   },
+  'POST rpc/erase': async (who, b) =>
+    (await as(who, 'select erase($1, $2) as name', [b.ids, b.files])).map(
+      row => row.name,
+    ),
+  'DELETE storage/v1/object/vault': (who, b) =>
+    as(
+      who,
+      `delete from storage.objects where bucket_id = 'vault' and name = any ($1)
+       returning name`,
+      [b.prefixes],
+    ),
   // Not requests: what a test does behind the server's back.
   'DO script': (_, name) => runScript(name),
   'DO sql': async (_, { sql, params }) => (await db.query(sql, params)).rows,

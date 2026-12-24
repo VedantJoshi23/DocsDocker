@@ -39,7 +39,7 @@ export const hasServer = place.url !== '';
 
 async function ask(
   path: string,
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'DELETE',
   {
     session,
     body,
@@ -290,6 +290,21 @@ export const addChangesFor = (
   owner: string,
   changes: SentChange[],
 ) => run(session, 'add_for', { whose: owner, changes });
+
+/** Files the server cannot find, or may not remove, are left out silently. */
+export async function removeFiles(session: string, paths: string[]) {
+  const { status, answer } = await ask('storage/v1/object/vault', 'DELETE', {
+    session,
+    body: { prefixes: paths },
+  });
+  if (status !== 200) {
+    throw new ServerError(troubleOf(status, answer), status);
+  }
+}
+
+/** Removes entries of this person. Gives back which of the files are still there. */
+export const erase = (session: string, ids: string[], files: string[]) =>
+  run(session, 'erase', { ids, files }) as Promise<string[]>;
 
 const fileTrouble = (error: unknown) =>
   new ServerError(
