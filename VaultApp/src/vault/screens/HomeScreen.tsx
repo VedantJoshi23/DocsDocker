@@ -16,6 +16,8 @@ import {
   type Command,
   type Target,
 } from '../../number-access';
+import { hasServer } from '../../sync/server';
+import { useSync } from '../../sync/sync';
 import { body, colors, cond, mono, space } from '../../theme';
 import { useBackup } from '../backup';
 import { categories, categoryName } from '../categories';
@@ -30,6 +32,7 @@ import { useMessage } from '../message';
 import { open } from '../navigate';
 import { nameOf, usePeople } from '../people';
 import { usePlaces } from '../places';
+import { syncLine } from '../syncWords';
 
 const RECENT = 3;
 
@@ -57,6 +60,13 @@ const backupTarget: Target = {
   label: 'Backup',
   kicker: 'OPENING',
   run: () => open({ name: 'Backup' }),
+};
+
+const syncTarget: Target = {
+  id: 'sync',
+  label: 'My other phones',
+  kicker: 'OPENING',
+  run: () => open({ name: 'Sync' }),
 };
 
 const personTarget: Target = {
@@ -122,6 +132,7 @@ export function HomeScreen() {
             ...categoryTargets,
             ...recent.map(documentTarget),
             backupTarget,
+            ...(hasServer ? [syncTarget] : []),
           ],
     [query, results, soon, recent, detailsMissing],
   );
@@ -146,6 +157,7 @@ export function HomeScreen() {
 
   const backupAt = useBackup(s => s.at);
   const places = usePlaces(s => s.places);
+  const sync = useSync();
   const newSince = [
     ...kept,
     ...(people ?? []),
@@ -283,6 +295,18 @@ export function HomeScreen() {
               onPress={backupTarget.run}
             />
           </View>
+          {hasServer && (
+            <View style={styles.block}>
+              <ListRowTile
+                n={numberOf(syncTarget.id)}
+                title={syncTarget.label}
+                titleSize={17}
+                meta={syncLine(sync)}
+                centered
+                onPress={syncTarget.run}
+              />
+            </View>
+          )}
           <View style={[styles.block, styles.close]}>
             <Button
               label="CLOSE MY VAULT"

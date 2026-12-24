@@ -78,3 +78,6 @@ yarn-error.log
 /android/app/src/main/assets/map/map.pmtiles
 /android/app/src/main/assets/map/routes.tar
 /android/app/src/main/assets/map/routes.json
+
+# Which Supabase project to use. See server/README.md
+/server.properties

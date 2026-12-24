@@ -5,6 +5,17 @@ apply plugin: "com.facebook.react"
 /** Builds the storage check in place of Vault, as an app of its own. See storage-check/README.md. */
 def storageCheck = project.hasProperty("storageCheck")
 
+/** The family's own server. Without this file Vault works on one phone only. See server/README.md. */
+def server = new Properties()
+def serverFile = file("../../server.properties")
+if (serverFile.exists() && !storageCheck) {
+    serverFile.withInputStream { server.load(it) }
+    // A secret key would give everybody with the app all rights on the server.
+    if (!(server.key ==~ /sb_publishable_[A-Za-z0-9_-]+/) || !(server.url ==~ /https:\/\/[a-z0-9.-]+/)) {
+        throw new GradleException("server.properties needs an https address and a publishable key")
+    }
+}
+
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -92,6 +103,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        buildConfigField "String", "SERVER_URL", "\"${server.url ?: ''}\""
+        buildConfigField "String", "SERVER_KEY", "\"${server.key ?: ''}\""
         manifestPlaceholders["appLabel"] = storageCheck ? "Vault test, do not open" : "@string/app_name"
     }
     // The map is read in place, so it must not be squeezed.

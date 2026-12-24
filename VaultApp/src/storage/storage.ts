@@ -118,6 +118,94 @@ const versions: string[][] = [
     `CREATE TRIGGER place_stays BEFORE DELETE ON place
      BEGIN SELECT RAISE(ABORT, 'Nothing in the vault is deleted'); END`,
   ],
+  // Sync with the person's other phones. See src/sync.
+  [
+    `CREATE TABLE sync (
+       id INTEGER PRIMARY KEY CHECK (id = 1),
+       account TEXT,
+       email TEXT,
+       session TEXT,
+       keys TEXT,
+       watching INTEGER NOT NULL DEFAULT 0,
+       applying INTEGER NOT NULL DEFAULT 0,
+       seen INTEGER NOT NULL DEFAULT 0,
+       synced_at TEXT
+     ) STRICT`,
+    'INSERT INTO sync (id) VALUES (1)',
+    // Which change each row shows now. The highest rev wins on every phone.
+    `CREATE TABLE sync_row (
+       tbl TEXT NOT NULL,
+       id TEXT NOT NULL,
+       rev INTEGER NOT NULL,
+       at TEXT NOT NULL,
+       change TEXT NOT NULL,
+       PRIMARY KEY (tbl, id)
+     ) STRICT`,
+    // What still has to be sent.
+    `CREATE TABLE outbox (
+       n INTEGER PRIMARY KEY AUTOINCREMENT,
+       change TEXT NOT NULL UNIQUE,
+       tbl TEXT NOT NULL,
+       id TEXT NOT NULL,
+       rev INTEGER NOT NULL,
+       at TEXT NOT NULL,
+       data TEXT NOT NULL
+     ) STRICT`,
+    // Files that are known of, but not here yet.
+    `CREATE TABLE waiting_file (
+       id TEXT PRIMARY KEY,
+       document_id TEXT NOT NULL,
+       data TEXT NOT NULL
+     ) STRICT`,
+    // The database itself notes every change, so that no screen can forget to.
+    ...Object.entries({
+      person:
+        'is_owner name born blood allergies illnesses medicines abha home way_there added_at changed_at archived_at',
+      place:
+        'name kind phone latitude longitude added_at changed_at removed_at',
+      document:
+        'title category kind number expiry added_at changed_at archived_at person_id',
+      contact: 'person_id name relation phone added_at changed_at removed_at',
+      note: 'person_id section label value added_at changed_at removed_at',
+    }).flatMap(([table, columns]) =>
+      ['INSERT', 'UPDATE'].map(
+        event => `CREATE TRIGGER ${table}_${event.toLowerCase()}_is_noted
+         AFTER ${event} ON ${table}
+         WHEN (SELECT watching = 1 AND applying = 0 FROM sync)
+         BEGIN
+           INSERT INTO sync_row VALUES ('${table}', NEW.id, 1, NEW.changed_at,
+               lower(hex(randomblob(16))))
+             ON CONFLICT (tbl, id) DO UPDATE
+             SET rev = rev + 1, at = excluded.at, change = excluded.change;
+           ${
+             // What was taken out must not leave the phone any more.
+             columns.includes('removed_at')
+               ? `DELETE FROM outbox WHERE NEW.removed_at IS NOT NULL
+                    AND tbl = '${table}' AND id = NEW.id;`
+               : ''
+           }
+           INSERT INTO outbox (change, tbl, id, rev, at, data)
+             SELECT change, tbl, id, rev, at, json_object(${columns
+               .split(' ')
+               .map(column => `'${column}', NEW.${column}`)
+               .join(', ')})
+             FROM sync_row WHERE tbl = '${table}' AND id = NEW.id;
+         END`,
+      ),
+    ),
+    `CREATE TRIGGER file_insert_is_noted AFTER INSERT ON file
+     WHEN (SELECT watching = 1 AND applying = 0 FROM sync)
+     BEGIN
+       INSERT INTO sync_row
+         VALUES ('file', NEW.id, 1, NEW.added_at, lower(hex(randomblob(16))));
+       INSERT INTO outbox (change, tbl, id, rev, at, data)
+         SELECT change, tbl, id, rev, at, json_object(
+           'document_id', NEW.document_id, 'added_at', NEW.added_at,
+           'came_from', NEW.came_from, 'name', NEW.name, 'type', NEW.type,
+           'password', NEW.password, 'size', NEW.size)
+         FROM sync_row WHERE tbl = 'file' AND id = NEW.id;
+     END`,
+  ],
 ];
 
 export async function bringUpToDate(storage: Storage) {

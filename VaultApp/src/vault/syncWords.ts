@@ -1,0 +1,44 @@
+import type { Problem, useSync } from '../sync/sync';
+import { momentInWords } from './dates';
+
+type Sync = ReturnType<typeof useSync.getState>;
+
+const problems: Record<Problem, string> = {
+  offline:
+    'The server could not be reached. Vault works without it and tries again later.',
+  wrongPassword: 'The email or the password is not right.',
+  signedOut: 'Please sign in again. Nothing on this phone is lost.',
+  notPrepared:
+    'The server is not ready yet. The script in server/1-sync.sql has to be run there once.',
+  busy: 'The server is busy. Vault tries again later.',
+  other: 'Something did not work. Vault tries again later.',
+  newerApp:
+    'Another phone has a newer version of Vault. Please update this one.',
+  otherAccount:
+    'This phone belongs to another account. Please use the email shown here.',
+};
+
+export const problemInWords = (problem: Problem) => problems[problem];
+
+/** One line for Home. */
+export function syncLine(sync: Sync): string {
+  const { stage, signedIn, problem, at, busy, toSend, toFetch } = sync;
+  if (stage !== 'on') {
+    return stage === 'off'
+      ? 'Keep the same documents on your new or second phone'
+      : 'Not finished yet';
+  }
+  if (!signedIn) {
+    return 'Please sign in again';
+  }
+  if (problem) {
+    return problemInWords(problem);
+  }
+  if (busy) {
+    return 'Comparing with your account…';
+  }
+  const left = toSend + toFetch;
+  return `${at ? `Up to date on ${momentInWords(at)}` : 'Not compared yet'}${
+    left > 0 ? ` · ${left} still to come` : ''
+  }`;
+}

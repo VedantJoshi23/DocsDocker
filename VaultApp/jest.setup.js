@@ -74,6 +74,26 @@ jest.mock('@op-engineering/op-sqlite', () => {
       };
       return {
         execute,
+        // All or nothing, and nobody gets in between, as on the phone.
+        executeBatch: async commands => {
+          if (closed) {
+            throw new Error('database is closed');
+          }
+          file.db.exec('BEGIN');
+          try {
+            for (const [sql, params = []] of commands) {
+              if (params[0] !== null && typeof params[0] === 'object') {
+                throw new Error('Object is an object, expected an array');
+              }
+              file.db.prepare(sql).all(...params);
+            }
+            file.db.exec('COMMIT');
+          } catch (error) {
+            file.db.exec('ROLLBACK');
+            throw error;
+          }
+          return {};
+        },
         getDbPath: () => `/databases/${name}`,
         transaction: async work => {
           await execute('BEGIN');

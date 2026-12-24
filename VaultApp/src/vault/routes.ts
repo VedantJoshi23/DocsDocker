@@ -10,6 +10,8 @@ export type VaultRoutes = {
   Check: undefined;
   /** The backup file and the recovery words. */
   Backup: undefined;
+  /** The account that keeps the person's phones the same. */
+  Sync: undefined;
   Emergency: undefined;
   /** "My information", or that of someone looked after. */
   Info: { person?: string } | undefined;

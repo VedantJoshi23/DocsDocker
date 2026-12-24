@@ -22,13 +22,21 @@ async function version(storage: Storage): Promise<number> {
 }
 
 /** Copies everything from one open database into a new one with its own key. */
-async function copyInto(storage: Storage, path: string, key: string) {
+async function copyInto(
+  storage: Storage,
+  path: string,
+  key: string,
+  ...afterwards: string[]
+) {
   const from = await version(storage);
   await storage.execute('ATTACH DATABASE ? AS copy KEY ?', [path, key]);
   try {
     await storage.transaction(async tx => {
       await tx.execute("SELECT sqlcipher_export('copy')");
       await tx.execute(`PRAGMA copy.user_version = ${from}`);
+      for (const statement of afterwards) {
+        await tx.execute(statement);
+      }
     });
   } finally {
     await storage.execute('DETACH DATABASE copy');
@@ -103,5 +111,11 @@ export async function restoreInto(backup: Storage, { name, key }: VaultKey) {
   // file attached to it. So the empty vault has to be there first.
   const file = `${name}.db`;
   open({ name: file, encryptionKey: rawKey(key) }).close();
-  await copyInto(backup, beside(backup, file), rawKey(key));
+  await copyInto(
+    backup,
+    beside(backup, file),
+    rawKey(key),
+    // Two phones with one sign-in would throw each other out.
+    'UPDATE copy.sync SET session = NULL',
+  );
 }

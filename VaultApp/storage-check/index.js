@@ -17,6 +17,16 @@ import { newWords } from '../src/storage/words';
 import { AREA } from '../src/map/area';
 import { nearest, nearestHospital, savedPlaces } from '../src/map/places';
 import files from '../src/native/NativeVaultFiles';
+import {
+  addFetched,
+  apply,
+  nextToSend,
+  startNoting,
+  unwrap,
+  waitingFiles,
+  wrap,
+} from '../src/sync/changes';
+import { keyOfWords, lock, newKeys, unlock } from '../src/sync/lockbox';
 import { madeAt, openStorage } from '../src/storage/storage';
 
 // The check needs no screen. This is for somebody who opens it by mistake.
@@ -75,9 +85,10 @@ async function check(marker, vault) {
   expect('the date stays', (await madeAt(storage)).getTime() === made);
   const details = await checkDocument(storage);
   const places = checkPlaces();
+  const sync = await checkSync();
   const backup = await checkBackup(storage);
   // Left open, so that any side files are looked through as well.
-  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}; ${places}; ${backup}`;
+  return `ok: 10 MB written in ${wrote} ms, read in ${read} ms; ${details}; ${places}; ${sync}; ${backup}`;
 }
 
 /** A made-up licence, from Android into the database, out again and read. */
@@ -122,6 +133,91 @@ function checkPlaces() {
   return `hospital found in ${found - start} ms, places sorted by name in ${
     sorted - found
   } ms`;
+}
+
+/** Two vaults exchange what they have, as two phones would, but without a server. */
+async function checkSync() {
+  const account = '11111111-1111-4111-8111-111111111111';
+  const keys = newKeys();
+  const [one, two] = [
+    await openStorage({ name: `vault-${hex(8)}`, key: hex(32) }),
+    await openStorage({ name: `vault-${hex(8)}`, key: hex(32) }),
+  ];
+  const name = 'આશા पटेल 👪';
+  const person = hex(16);
+  const rows = 40;
+  await one.execute(
+    `INSERT INTO person (id, is_owner, name, abha, added_at, changed_at)
+     VALUES (?, 1, ?, '12-3456', 'x', 'x')`,
+    [person, name],
+  );
+  const id = hex(16);
+  await one.execute(
+    `INSERT INTO document (id, title, category, person_id, added_at, changed_at)
+     VALUES (?, 'Licence', 'vehicle', ?, 'x', 'x')`,
+    [id, person],
+  );
+  await one.execute(
+    "INSERT INTO file VALUES (?, ?, 'x', NULL, NULL, 'pdf', '', 3, ?)",
+    [id, id, new Uint8Array([1, 2, 3])],
+  );
+  await startNoting(one, account, keys);
+  for (let i = 0; i < rows; i++) {
+    await one.execute(
+      `INSERT INTO note (id, person_id, section, label, value, added_at, changed_at)
+       VALUES (?, ?, 'identity', 'PAN', ?, 'x', 'x')`,
+      [hex(16), person, `number ${i}`],
+    );
+  }
+  const waiting = await nextToSend(one, 100);
+  expect('every change is noted', waiting.length === rows + 3);
+  const start = Date.now();
+  const sent = waiting.map(({ change }) => wrap(change, keys, account));
+  const locked = Date.now();
+  const changes = sent.map(change =>
+    unwrap({ ...change, seq: 1 }, keys, account),
+  );
+  const opened = Date.now();
+  await startNoting(two, account, keys);
+  // The other way round for the notes would break their link to the person.
+  for (const [i, change] of [...changes, ...changes].entries()) {
+    await apply(two, change, i + 1, false);
+  }
+  expect('the file is waited for', (await waitingFiles(two))[0] === id);
+  await addFetched(two, id, new Uint8Array([1, 2, 3]).buffer);
+  for (const table of ['person', 'document', 'file', 'note']) {
+    const [a, b] = await Promise.all(
+      [one, two].map(async s =>
+        JSON.stringify(
+          (
+            await s.execute(
+              table === 'file'
+                ? 'SELECT id, document_id, type, size, hex(data) AS data FROM file'
+                : `SELECT * FROM ${table} ORDER BY id`,
+            )
+          ).rows,
+        ),
+      ),
+    );
+    expect(`${table} is the same in both`, a === b && a.length > 2);
+  }
+  expect('nothing is sent back', (await nextToSend(two, 1)).length === 0);
+  await two.execute("UPDATE person SET name = 'Later', changed_at = 'a'");
+  const [{ change }] = await nextToSend(two, 1);
+  await apply(one, change, 1, false);
+  const { rows: after } = await one.execute('SELECT name FROM person');
+  expect('a later change wins', after[0].name === 'Later');
+  const from = Date.now();
+  const words = newWords();
+  const box = lock(keys, keyOfWords(words, account), 'x');
+  const same = unlock(box, keyOfWords(words, account), 'x');
+  expect('the words open the account', same.own === keys.own);
+  const took = Date.now() - from;
+  one.close();
+  two.close();
+  return `${sent.length} changes locked in ${locked - start} ms, opened in ${
+    opened - locked
+  } ms, words in ${took} ms`;
 }
 
 /** Makes a backup, refuses wrong words, and restores into a second vault. */

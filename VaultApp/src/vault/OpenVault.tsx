@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { EmergencyScreen } from '../emergency/EmergencyScreen';
 import { showEmergency } from '../lock/lockStore';
 import { NumberAccessProvider } from '../number-access';
+import { keepSyncing } from '../sync/sync';
 import { colors } from '../theme';
 import { clearArrival, loadArrival, onArrival, useArrival } from './arrival';
 import { clearBackup, loadBackup } from './backup';
@@ -31,6 +32,7 @@ import { PagesScreen } from './screens/PagesScreen';
 import { PersonScreen } from './screens/PersonScreen';
 import { PlaceScreen } from './screens/PlaceScreen';
 import { RouteScreen } from './screens/RouteScreen';
+import { SyncScreen } from './screens/SyncScreen';
 import { VaultChrome } from './VaultChrome';
 import { numberAccess } from './voice';
 
@@ -65,9 +67,11 @@ export function OpenVault() {
     ]).catch(() => say('Your vault could not be read.'));
     const stop = onArrival(takeArrival);
     const stopReminders = keepReminders();
+    const stopSyncing = keepSyncing();
     return () => {
       stop();
       stopReminders();
+      stopSyncing();
       numberAccess.close();
       clearMessage();
       clearArrival();
@@ -107,6 +111,7 @@ export function OpenVault() {
               <Stack.Screen name="Check" component={CheckScreen} />
               <Stack.Screen name="Details" component={DetailsScreen} />
               <Stack.Screen name="Backup" component={BackupScreen} />
+              <Stack.Screen name="Sync" component={SyncScreen} />
               <Stack.Screen name="Info" component={InfoScreen} />
               <Stack.Screen name="Person" component={PersonScreen} />
               <Stack.Screen name="Contact" component={ContactScreen} />

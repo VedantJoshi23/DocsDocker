@@ -14,7 +14,9 @@ import com.vaultapp.specs.NativeVaultHelpSpec
 import com.vaultapp.specs.NativeVaultRemindersSpec
 import com.vaultapp.specs.NativeVaultRoutesSpec
 import com.vaultapp.specs.NativeVaultSpeechSpec
+import com.vaultapp.specs.NativeVaultSyncSpec
 import com.vaultapp.speech.VaultSpeechModule
+import com.vaultapp.sync.VaultSyncModule
 
 /** Vault's own Android code. */
 class VaultPackage : BaseReactPackage() {
@@ -26,6 +28,7 @@ class VaultPackage : BaseReactPackage() {
         NativeVaultHelpSpec.NAME -> VaultHelpModule(reactContext)
         NativeVaultRemindersSpec.NAME -> VaultRemindersModule(reactContext)
         NativeVaultRoutesSpec.NAME -> VaultRoutesModule(reactContext)
+        NativeVaultSyncSpec.NAME -> VaultSyncModule(reactContext)
         else -> null
       }
 
@@ -36,6 +39,7 @@ class VaultPackage : BaseReactPackage() {
         NativeVaultHelpSpec.NAME,
         NativeVaultRemindersSpec.NAME,
         NativeVaultRoutesSpec.NAME,
+        NativeVaultSyncSpec.NAME,
     ).associateWith {
       ReactModuleInfo(
           name = it,
