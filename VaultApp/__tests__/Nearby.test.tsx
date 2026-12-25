@@ -2,7 +2,7 @@
 import * as maplibre from '@maplibre/maplibre-react-native';
 import * as sqlite from '@op-engineering/op-sqlite';
 import React from 'react';
-import { Image, Linking } from 'react-native';
+import { Image, Linking, Platform } from 'react-native';
 import * as keychain from 'react-native-keychain';
 import ReactTestRenderer, {
   type ReactTestRenderer as Renderer,
@@ -475,6 +475,11 @@ test('without a road, the other map app and the phone still work', async () => {
   expect(shows('NAVIGATE')).toBe(false);
   await press('Open in another map app');
   expect(openURL).toHaveBeenCalledWith(
+    expect.stringMatching(/^maps:\/\/\?ll=23\.05\d*,72\.55\d*&q=Dr\.%20Test$/),
+  );
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await press('Open in another map app');
+  expect(openURL).toHaveBeenLastCalledWith(
     expect.stringMatching(/^geo:23\.05\d*,72\.55\d*\?q=.*\(Dr\.%20Test\)$/),
   );
   await press('Call Dr. (Test)');

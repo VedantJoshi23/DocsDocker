@@ -44,18 +44,23 @@ export function watchPosition(): () => void {
   };
 }
 
-/** Shows Android's question. False if the person has turned it down. */
+/** Shows the phone's question. False if the person has turned it down. */
 export async function askForPosition(): Promise<boolean> {
-  if (Platform.OS !== 'android') {
-    return false;
-  }
-  const { ACCESS_FINE_LOCATION: exact, ACCESS_COARSE_LOCATION: rough } =
-    PermissionsAndroid.PERMISSIONS;
-  const answers = await PermissionsAndroid.requestMultiple([exact, rough]);
+  const allowed =
+    Platform.OS === 'ios'
+      ? (await help?.askPosition()) ?? false
+      : await askAndroid();
   look();
   if (watchers > 0) {
     help?.startPosition();
   }
+  return allowed;
+}
+
+async function askAndroid(): Promise<boolean> {
+  const { ACCESS_FINE_LOCATION: exact, ACCESS_COARSE_LOCATION: rough } =
+    PermissionsAndroid.PERMISSIONS;
+  const answers = await PermissionsAndroid.requestMultiple([exact, rough]);
   return [answers[exact], answers[rough]].includes('granted');
 }
 
@@ -66,7 +71,7 @@ export async function allowPosition() {
       () => Linking.openSettings(),
     );
   } else if (!(await askForPosition())) {
-    // Android stops asking after two refusals.
+    // Android stops asking after two refusals, and an iPhone after one.
     await Linking.openSettings();
   }
 }

@@ -10,6 +10,7 @@ import App from '../App';
 import { Splash } from '../src/components/Splash';
 import { closeVault, useLock } from '../src/lock/lockStore';
 import files from '../src/native/NativeVaultFiles';
+import reminders from '../src/native/NativeVaultReminders';
 import * as backup from '../src/storage/backup';
 import { useBackup } from '../src/vault/backup';
 
@@ -167,6 +168,7 @@ describe('restoring on a new phone', () => {
     await press('OPEN THE BACKUP');
     expect(shows('You have typed 1.')).toBe(true);
     expect(backup.openBackup).not.toHaveBeenCalled();
+    expect(reminders!.ask).not.toHaveBeenCalled();
     await type('Your 12 words, in order', words);
     await press('OPEN THE BACKUP');
     expect(backup.openBackup).toHaveBeenCalledWith(words);
@@ -176,6 +178,8 @@ describe('restoring on a new phone', () => {
     );
     expect(close).toHaveBeenCalled();
     expect(shows('Your vault"')).toBe(true);
+    // This phone was never asked whether Vault may remind.
+    expect(reminders!.ask).toHaveBeenCalledTimes(1);
   });
 
   test('wrong words change nothing', async () => {

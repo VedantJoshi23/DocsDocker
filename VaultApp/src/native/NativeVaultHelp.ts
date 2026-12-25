@@ -26,6 +26,8 @@ export interface Spec extends TurboModule {
 
   /** "allowed", "notAllowed", or "off" if the phone's location is switched off. */
   positionState(): string;
+  /** iOS only; Android asks through PermissionsAndroid. False if it was turned down. */
+  askPosition(): Promise<boolean>;
   startPosition(): void;
   stopPosition(): void;
   readonly onPosition: CodegenTypes.EventEmitter<Fix>;

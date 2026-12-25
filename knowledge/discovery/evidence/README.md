@@ -363,6 +363,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-004]
     investigation: technical-debt
+    superseded_by: KC-387
   - id: KC-049
     statement: "When on-device recognition is unavailable, the app falls back to the phone's default recogniser. On iOS the permission text says audio is then sent to Apple."
     status: fact
@@ -1204,6 +1205,7 @@ claims:
     confidence: 100
     evidence_ids: [EVD-016]
     investigation: technical-architecture
+    superseded_by: KC-387
   - id: KC-155
     statement: "The app asks \"Cancel?\" aloud but is not listening for the answer, so an ordinary command cannot be cancelled by voice."
     status: fact
@@ -2150,6 +2152,7 @@ claims:
     confidence: 76
     evidence_ids: [EVD-038, EVD-037]
     investigation: technical-architecture
+    superseded_by: KC-386
   - id: KC-256
     statement: "The repository is public, so signing keys, family details and real documents must never be put in it. Losing the signing key would make updates impossible."
     status: inference
@@ -2716,6 +2719,7 @@ claims:
     evidence_ids: [EVD-048]
     investigation: repo-structure
     notes: "Not tried."
+    superseded_by: KC-387
 ```
 
 ## EVD-049
@@ -3457,15 +3461,82 @@ claims:
     evidence_ids: [EVD-071]
     investigation: repo-structure
     notes: "The phone checks last ran before the last three changes, which have no Android code in them."
+    superseded_by: KC-391
+```
+
+## EVD-072
+
+```yaml
+id: EVD-072
+type: conversation
+source: "The owner's messages of 2026-12-25 on version 1.1 and the iPhone"
+received: 2026-12-25
+summary: "Android 1.1 is accepted, and the iPhone comes next."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-386
+    statement: "The owner approved Android 1.1 and asked for the iPhone version to be checked and built next."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-072]
+    investigation: feature-inventory
+    notes: "Which iPhone to use, and whether there is a paid Apple developer account, is not known yet."
+```
+
+## EVD-073
+
+```yaml
+id: EVD-073
+type: code
+source: "VaultApp for iPhone, built with Xcode 27.1 and tried on a simulator with iOS 18.3 and made-up documents, 2026-12-25"
+received: 2026-12-25
+summary: "What the iPhone version does, and what a simulator cannot show."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-387
+    statement: "The current app builds and runs on an iPhone simulator, from the same screens as on Android and with an iPhone version of every native part. It needs iOS 16.4 or later, and uses the same app id and version number as on Android."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-073]
+    investigation: technical-architecture
+  - id: KC-388
+    statement: "On the simulator these worked: setting up the encrypted vault, adding a photo and a PDF, reading their details, sharing into Vault with a locked PDF, a backup and its return into a new installation, reminders, the emergency page, choosing a contact, the offline map, a route with its turns, numbers and the keypad."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-073]
+    investigation: feature-inventory
+    notes: "The text of pictures is read by Apple's own reader, on the phone."
+  - id: KC-389
+    statement: "Not tried, because they need a real iPhone: Face ID on a real phone, taking the passcode away, calls, messages, scanning a code with the camera, voice in daily use, directions while moving, and sharing from WhatsApp or DigiLocker. Sync and the family were not tried on the iPhone version either."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-073]
+    investigation: technical-debt
+  - id: KC-390
+    statement: "The try-out found three faults that the automated tests could not see: a shared file was ignored, a second letter typed quickly could get lost and make a right password wrong, and a vault that came from a backup or another phone never asked to send reminders. All three are fixed; the last one was there on Android too."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-073]
+    investigation: technical-architecture
+    notes: "The lost letter comes from React Native 0.89. The fix is in KeepTyping.m, and can go when React Native no longer needs it."
+  - id: KC-391
+    statement: "The app has 130 TypeScript source files, 326 automated tests, 28 Android and 42 iPhone unit tests, 94 checks of the server's rules and 18 checks for a real Android phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-073]
+    investigation: repo-structure
+    notes: "The phone checks last ran before the iPhone work."
 ```
 
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
-| `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
+| `repo-structure` | 11 | 95 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 61 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 63 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |

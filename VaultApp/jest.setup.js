@@ -123,6 +123,7 @@ jest.mock('./src/native/NativeVaultFiles', () => {
     waiting: null,
     details: {},
     password: '',
+    hasVault: null,
     listeners: new Set(),
   };
   const refuse = code =>
@@ -171,6 +172,9 @@ jest.mock('./src/native/NativeVaultFiles', () => {
       saveBackup: jest.fn(async () => true),
       chooseBackup: jest.fn(async () => true),
       dropBackups: jest.fn(),
+      // Where there is a key there is a vault, unless a test says otherwise.
+      hasVault: () =>
+        phone.hasVault ?? require('react-native-keychain').phone.saved !== null,
       onArrived: listener => {
         phone.listeners.add(listener);
         return { remove: () => phone.listeners.delete(listener) };
@@ -181,7 +185,11 @@ jest.mock('./src/native/NativeVaultFiles', () => {
 
 jest.mock('./src/native/NativeVaultReminders', () => ({
   __esModule: true,
-  default: { set: jest.fn(), allowed: jest.fn(() => true) },
+  default: {
+    set: jest.fn(),
+    allowed: jest.fn(() => true),
+    ask: jest.fn(async () => true),
+  },
 }));
 
 /** The Android side of calls and position. Tests change `phone` to differ. */
@@ -195,6 +203,7 @@ jest.mock('./src/native/NativeVaultHelp', () => {
       message: jest.fn(async () => {}),
       pickContact: jest.fn(async () => phone.contact),
       positionState: () => phone.state,
+      askPosition: jest.fn(async () => phone.state === 'allowed'),
       startPosition: jest.fn(),
       stopPosition: jest.fn(),
       onPosition: listener => {

@@ -18,6 +18,7 @@ import { loadDocuments } from '../vault/documents';
 import { say } from '../vault/message';
 import { loadPeople } from '../vault/people';
 import { loadPlaces } from '../vault/places';
+import { askForReminders } from '../vault/reminders';
 import { NewerApp } from './changes';
 import {
   exchange,
@@ -188,6 +189,8 @@ async function join(keys: Keys) {
   joining = null;
   await look(openedStorage());
   syncNow();
+  // Documents with an expiry date may be on their way to this phone.
+  askForReminders().catch(() => {});
 }
 
 const lockLabel = (account: string) => `${account} lock`;

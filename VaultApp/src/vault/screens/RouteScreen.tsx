@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { ActionTile } from '../../components/ActionTile';
 import { BlueprintBox } from '../../components/BlueprintBox';
 import { MapButton } from '../../components/MapButton';
@@ -43,9 +43,12 @@ export const minutes = (seconds: number) =>
 /** Hands over only where the place is, not where the phone is. */
 async function openOtherMap({ latitude, longitude, name }: Place) {
   const at = `${latitude},${longitude}`;
+  const label = encodeURIComponent(name).replace(/[()]/g, '');
   try {
     await Linking.openURL(
-      `geo:${at}?q=${at}(${encodeURIComponent(name).replace(/[()]/g, '')})`,
+      Platform.OS === 'ios'
+        ? `maps://?ll=${at}&q=${label}`
+        : `geo:${at}?q=${at}(${label})`,
     );
   } catch {
     say('This phone has no other map app.');

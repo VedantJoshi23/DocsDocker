@@ -5,6 +5,8 @@ export interface Spec extends TurboModule {
   set(expiries: Array<string>): void;
   /** Whether this app may show notifications. */
   allowed(): boolean;
+  /** iOS only; Android asks through PermissionsAndroid. */
+  ask(): Promise<boolean>;
 }
 
 /** null where the native side is missing, for example in tests. */

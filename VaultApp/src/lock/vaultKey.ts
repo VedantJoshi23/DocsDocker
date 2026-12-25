@@ -1,4 +1,6 @@
+import { Platform } from 'react-native';
 import {
+  ACCESSIBLE,
   ACCESS_CONTROL,
   ERROR_CODE,
   STORAGE_TYPE,
@@ -8,12 +10,13 @@ import {
   resetGenericPassword,
   setGenericPassword,
 } from 'react-native-keychain';
+import files from '../native/NativeVaultFiles';
 import { randomHex } from './random';
 
 /**
- * The key that scrambles everything Vault stores. Android's secure storage
- * holds it and hands it over only after the phone's fingerprint or PIN, so the
- * lock is more than a screen in the way.
+ * The key that scrambles everything Vault stores. The phone's secure storage
+ * holds it and hands it over only after the phone's own lock (a fingerprint, a
+ * face or a PIN), so the lock is more than a screen in the way.
  */
 const SERVICE = 'vault-key';
 const KEY_BYTES = 32;
@@ -23,7 +26,7 @@ export type Failure =
   | 'cancelled'
   /** Too many wrong tries. */
   | 'tooManyTries'
-  /** Android destroyed the key, because the phone's own lock was removed. */
+  /** The phone destroyed the key, because the phone's own lock was removed. */
   | 'keyLost'
   | 'other';
 
@@ -31,7 +34,7 @@ export type Failure =
 export type VaultKey = { name: string; key: string };
 export type KeyResult = VaultKey | { failure: Failure };
 
-export type Start = 'noPhoneLock' | 'new' | 'closed';
+export type Start = 'noPhoneLock' | 'new' | 'closed' | 'keyLost';
 
 const prompt = (title: string) => ({ title, cancel: 'Cancel' });
 
@@ -54,8 +57,15 @@ export async function findStart(): Promise<Start> {
   if (!(await isPasscodeAuthAvailable())) {
     return 'noPhoneLock';
   }
-  return (await hasGenericPassword({ service: SERVICE })) ? 'closed' : 'new';
+  if (await hasGenericPassword({ service: SERVICE })) {
+    return opensNothing() ? 'new' : 'closed';
+  }
+  // An iPhone takes the key away without a word. Android says so when it is used.
+  return Platform.OS === 'ios' && files?.hasVault() ? 'keyLost' : 'new';
 }
+
+/** An iPhone keeps the key when Vault is deleted, but not the vault it opened. */
+const opensNothing = () => Platform.OS === 'ios' && files?.hasVault() === false;
 
 export async function openKey(): Promise<KeyResult> {
   try {
@@ -75,7 +85,10 @@ export async function openKey(): Promise<KeyResult> {
 export async function createKey(): Promise<KeyResult> {
   try {
     if (await hasGenericPassword({ service: SERVICE })) {
-      return { failure: 'other' };
+      if (!opensNothing()) {
+        return { failure: 'other' };
+      }
+      await forgetKey();
     }
     const name = `vault-${randomHex(8)}`;
     const key = randomHex(KEY_BYTES);
@@ -83,6 +96,7 @@ export async function createKey(): Promise<KeyResult> {
       service: SERVICE,
       accessControl: ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE,
       storage: STORAGE_TYPE.AES_GCM,
+      accessible: ACCESSIBLE.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
       authenticationPrompt: prompt('Set up your vault'),
     });
     return { name, key };

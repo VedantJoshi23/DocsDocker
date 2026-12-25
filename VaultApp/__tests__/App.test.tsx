@@ -3,13 +3,14 @@
  */
 
 import React from 'react';
-import { AppState, Image } from 'react-native';
+import { AppState, Image, Platform } from 'react-native';
 import * as sqlite from '@op-engineering/op-sqlite';
 import * as keychain from 'react-native-keychain';
 import ReactTestRenderer, {
   type ReactTestRenderer as Renderer,
 } from 'react-test-renderer';
 import App from '../App';
+import * as files from '../src/native/NativeVaultFiles';
 import { PrimaryAction } from '../src/components/PrimaryAction';
 import { Splash } from '../src/components/Splash';
 import {
@@ -32,6 +33,9 @@ const disk = (
     phone: { encrypts: boolean; files: Map<string, unknown> };
   }
 ).phone;
+/** Null: there is a vault if there is a key. */
+const storage = (files as unknown as { phone: { hasVault: boolean | null } })
+  .phone;
 let app: Renderer;
 let changeState: (state: string) => void;
 
@@ -69,6 +73,7 @@ beforeEach(() => {
   });
   jest.clearAllMocks();
   Object.assign(phone, { hasLock: true, saved: null, error: null });
+  storage.hasVault = null;
   disk.encrypts = true;
   disk.files.clear();
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
@@ -102,6 +107,7 @@ test('the first start sets up a random key behind the phone lock', async () => {
     expect.objectContaining({
       accessControl: keychain.ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE,
       storage: keychain.STORAGE_TYPE.AES_GCM,
+      accessible: keychain.ACCESSIBLE.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
     }),
   );
 });
@@ -158,6 +164,35 @@ test('a destroyed key is explained, and replaced only when asked', async () => {
   // The old file is left alone, and the new vault has its own.
   expect(disk.files.get('vault.db')).toBe('old');
   expect(disk.files.size).toBe(2);
+});
+
+test('an iPhone that took the key away says so', async () => {
+  storage.hasVault = true;
+  await launch();
+  expect(shows('cannot be opened any more')).toBe(true);
+  expect(action()).toBe('SET UP A NEW VAULT');
+});
+
+test('an iPhone that kept the key of a deleted Vault starts anew', async () => {
+  phone.saved = { username: 'vault', password: KEY };
+  storage.hasVault = false;
+  await launch();
+  expect(shows('Set up your vault')).toBe(true);
+  expect(phone.saved.password).toBe(KEY);
+  await press();
+  expect(shows('Your vault"')).toBe(true);
+  expect(phone.saved.password).not.toBe(KEY);
+});
+
+test('on Android a key is always asked for, never replaced', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  phone.saved = { username: 'vault', password: KEY };
+  storage.hasVault = false;
+  phone.error = keychain.ERROR_CODE.AUTH_CANCELED;
+  await launch();
+  expect(action()).toBe('OPEN MY VAULT');
+  await press();
+  expect(phone.saved.password).toBe(KEY);
 });
 
 test('storage that does not open is explained, and nothing is replaced', async () => {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { BlueprintBox } from '../../components/BlueprintBox';
 import { Button } from '../../components/Button';
 import { ListRowTile } from '../../components/ListRowTile';
@@ -44,7 +44,9 @@ export function FamilyScreen() {
       text = await native!.scan();
     } catch {
       setNote(
-        'The code reader did not open. The first time, it needs the internet. Please try again in a minute.',
+        Platform.OS === 'ios'
+          ? "The camera did not open. Allow it for Vault in the phone's settings, or choose a picture of the code."
+          : 'The code reader did not open. The first time, it needs the internet. Please try again in a minute.',
       );
       return;
     }

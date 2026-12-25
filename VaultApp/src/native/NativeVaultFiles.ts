@@ -21,7 +21,7 @@ export type Page = {
 };
 
 export type FoundDetails = {
-  /** A name from the Kind list in DetailReader.kt. */
+  /** A name from the Kind list in DetailReader.kt and DetailReader.swift. */
   kind: string | null;
   number: string | null;
   /** YYYY-MM-DD. Only a suggestion: the person has to confirm it. */
@@ -65,6 +65,8 @@ export interface Spec extends TurboModule {
   chooseBackup(): Promise<boolean>;
   /** Removes both working copies. */
   dropBackups(): void;
+  /** Whether the file of a vault is on this phone. */
+  hasVault(): boolean;
 
   /** A file was shared or picked, and is waiting. */
   readonly onArrived: CodegenTypes.EventEmitter<void>;

@@ -147,6 +147,9 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
     }
   }
 
+  override fun hasVault(): Boolean =
+      working(BACKUP).parentFile?.list().orEmpty().any { it.startsWith("vault-") && it.endsWith(".db") }
+
   /** The working copies are next to the vault, where src/storage/backup.ts writes them. */
   private fun working(name: String): File = context.getDatabasePath(name)
 

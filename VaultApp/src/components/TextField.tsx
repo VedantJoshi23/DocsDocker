@@ -37,6 +37,7 @@ export function TextField({
         ref={inputRef}
         accessibilityLabel={label}
         autoCorrect={false}
+        spellCheck={false}
         maxFontSizeMultiplier={1.3}
         placeholderTextColor={colors.ink50}
         style={[styles.input, style]}

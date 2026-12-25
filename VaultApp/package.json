@@ -67,7 +67,12 @@
     },
     "ios": {
       "modulesProvider": {
-        "VaultSpeech": "VaultSpeech"
+        "VaultFiles": "VaultFiles",
+        "VaultHelp": "VaultHelp",
+        "VaultReminders": "VaultReminders",
+        "VaultRoutes": "VaultRoutes",
+        "VaultSpeech": "VaultSpeech",
+        "VaultSync": "VaultSync"
       }
     }
   }

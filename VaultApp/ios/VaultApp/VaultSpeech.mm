@@ -3,6 +3,11 @@
 #import <AVFoundation/AVFoundation.h>
 #import <Speech/Speech.h>
 
+/// In Asking.swift. The app stays visible behind a question of iOS that Vault caused.
+@interface VaultAsking : NSObject
++ (void)set:(BOOL)asking;
+@end
+
 /// The recogniser reports silence as an error: 1110 when it runs on the phone,
 /// and 203 ("Empty recognition" or "Retry") when it runs on Apple's servers.
 static BOOL VaultIsSilence(NSError *error)
@@ -72,14 +77,16 @@ static const NSTimeInterval kReplaySeconds = 1.5;
 
 - (void)requestPermission:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
 {
+  void (^answer)(BOOL) = ^(BOOL granted) {
+    [VaultAsking set:NO];
+    resolve(@(granted));
+  };
+  [VaultAsking set:YES];
   [SFSpeechRecognizer requestAuthorization:^(SFSpeechRecognizerAuthorizationStatus status) {
     if (status != SFSpeechRecognizerAuthorizationStatusAuthorized) {
-      resolve(@NO);
+      answer(NO);
       return;
     }
-    void (^answer)(BOOL) = ^(BOOL granted) {
-      resolve(@(granted));
-    };
     if (@available(iOS 17.0, *)) {
       [AVAudioApplication requestRecordPermissionWithCompletionHandler:answer];
     } else {

@@ -1,13 +1,13 @@
 ---
 id: DISC-TECHNICAL-DEBT
 title: Vault — Technical Debt
-version: 0.2.6
+version: 0.2.7
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-25
 milestone: M1
 category: Discovery
 priority: Medium
@@ -70,7 +70,7 @@ directions are samples (KC-214, KC-216); and the app listens for "cancel" (KC-18
 
 | Item | Evidence |
 | --- | --- |
-| Android is signed with the debug key; the iOS id is the template one | KC-048 |
+| The iPhone version was tried on a simulator only, and never with sync or the family | KC-389 |
 
 **Slows development**
 

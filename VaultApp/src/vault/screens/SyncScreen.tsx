@@ -216,6 +216,8 @@ export function SyncScreen() {
               autoCapitalize="none"
               autoComplete="off"
               multiline
+              returnKeyType="done"
+              submitBehavior="blurAndSubmit"
               value={typed}
               onChangeText={setTyped}
               style={styles.words}

@@ -97,6 +97,8 @@ class VaultHelpModule(private val context: ReactApplicationContext) :
 
   override fun positionState(): String = whereabouts.state
 
+  override fun askPosition(promise: Promise) = promise.resolve(whereabouts.state == "allowed")
+
   override fun startPosition() {
     main.post {
       watching = true

@@ -8,6 +8,7 @@ import { restoreVault, useLock } from '../../lock/lockStore';
 import files from '../../native/NativeVaultFiles';
 import { problemWith, tidyWords } from '../../storage/words';
 import { body } from '../../theme';
+import { askForReminders } from '../../vault/reminders';
 
 /** Brings a vault back from its backup file and the 12 words. */
 export function RestorePart() {
@@ -36,6 +37,7 @@ export function RestorePart() {
     await restoreVault(tidyWords(typed));
     if (useLock.getState().status === 'open') {
       files!.dropBackups();
+      askForReminders().catch(() => {});
     } else {
       // The lock screen says what went wrong.
       setBusy(false);
@@ -63,6 +65,8 @@ export function RestorePart() {
         autoCapitalize="none"
         autoComplete="off"
         multiline
+        returnKeyType="done"
+        submitBehavior="blurAndSubmit"
         value={typed}
         onChangeText={setTyped}
         note={note}

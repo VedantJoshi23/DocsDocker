@@ -232,14 +232,18 @@ test('the first phone needs its words on paper, and a second one opens with them
   await stop();
 
   await start('two');
+  jest.mocked(reminders!.ask).mockClear();
   expect(usePeople.getState().people).toEqual([]);
   await signIn();
   await type('Your 12 words, in order', `${'abandon '.repeat(11)}about`);
   await press('OPEN MY ACCOUNT');
   expect(shows('These words belong to something else.')).toBe(true);
+  expect(reminders!.ask).not.toHaveBeenCalled();
   await type('Your 12 words, in order', words.toUpperCase());
   await press('OPEN MY ACCOUNT');
   expect(useSync.getState()).toMatchObject({ stage: 'on', problem: null });
+  // Documents with a date may follow, and this phone was never asked.
+  expect(reminders!.ask).toHaveBeenCalledTimes(1);
   expect(usePeople.getState().people).toMatchObject([
     { name: 'Asha Patel', owner: true },
   ]);

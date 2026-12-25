@@ -1,13 +1,13 @@
 ---
 id: DISC-TECHNICAL-ARCHITECTURE
 title: Vault — Technical Architecture
-version: 0.4.1
+version: 0.4.2
 status: Draft
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-25
 milestone: M1
 category: Discovery
 priority: High
@@ -47,7 +47,8 @@ which decisions are still open.
 - **App:** bare React Native 0.89.1 with TypeScript, React Navigation, zustand for
   state and AsyncStorage for one flag (KC-032). The owner chose React Native over
   the handoff's Flutter (KC-050).
-- **Platforms:** iOS 15.1 and later, Android 7 and later (KC-154).
+- **Platforms:** the demo needed iOS 15.1 or Android 7. The iPhone version of the real app needs
+  iOS 16.4 (KC-387).
 - **Data:** everything comes from one bundled file. There is no server, and app code
   makes no network requests (KC-035). Screens read the data directly
   (KC-073).

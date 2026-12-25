@@ -12,11 +12,12 @@ import {
   type Start,
   type VaultKey,
 } from './vaultKey';
+import { phoneLock } from './words';
 
 /** Long enough to pick a file or send a message, short enough for a lost phone. */
 export const AWAY_LIMIT_MS = 60_000;
 
-export type LockStatus = 'checking' | Start | 'keyLost' | 'open';
+export type LockStatus = 'checking' | Start | 'open';
 
 interface LockState {
   status: LockStatus;
@@ -47,7 +48,7 @@ let leftAt: number | null = null;
 
 const messages: Record<Exclude<Failure, 'keyLost'>, string> = {
   cancelled: 'Not opened. Press the button to try again.',
-  tooManyTries: "Too many tries. Wait a little, then use your phone's PIN.",
+  tooManyTries: `Too many tries. Wait a little, then use your phone's ${phoneLock.pin}.`,
   other: 'That did not work. Please try again.',
 };
 const unreadable =

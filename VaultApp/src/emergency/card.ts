@@ -1,4 +1,5 @@
 import {
+  ACCESSIBLE,
   STORAGE_TYPE,
   getGenericPassword,
   resetGenericPassword,
@@ -83,6 +84,7 @@ export function keepCards(cards: Card[]): Promise<void> {
       await setGenericPassword('card', text, {
         service: SERVICE,
         storage: STORAGE_TYPE.AES_GCM_NO_AUTH,
+        accessible: ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
       });
     }
     written = text;

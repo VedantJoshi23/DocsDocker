@@ -1,13 +1,13 @@
 ---
 id: ADR-0002
 title: Vault — First Real Version, Its Scope and Build Order
-version: 1.2.0
+version: 1.3.0
 status: Approved
 owner: Architecture
 reviewers:
   - Owner
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-25
 milestone: M1
 category: Decision
 priority: High
@@ -61,8 +61,8 @@ of those are closed to a private person, and each has a free way round.
 
 **In the first real version**
 
-- **A separate app** with its own app id and no sample data (KC-254). Android only for
-  now (KC-255).
+- **A separate app** with its own app id and no sample data (KC-254). Android came
+  first; the iPhone follows since 2026-12-25 (KC-386, KC-387).
 - **Add documents:** share into Vault, or pick an image or PDF (KC-241). A
   "Use this picture?" check comes before saving. Each document says who added it and from
   where, never that it is verified (KC-243).
@@ -149,7 +149,7 @@ accounts on their two phones (KC-348).
   phone. Both are done (KC-352, KC-353).
 
 **Left for later:** scanning inside Vault, reading QR codes, several groups, stand-ins for
-keepers, a printed emergency card, iPhone.
+keepers, a printed emergency card.
 
 ## Consequences
 
@@ -174,8 +174,7 @@ keepers, a printed emergency card, iPhone.
 ## Revisit Criteria
 
 - A check in step 1 fails.
-- Someone in the family who needs the app uses an iPhone. The owner will be asked which
-  phones the family uses before step 6.
+- The iPhone version is to be given to relatives. That needs Apple's paid programme (KC-232).
 - The offline route data is too large for the family's phones.
 - Customers appear, and an organisation is registered. DigiLocker's official route can
   then be looked at again.

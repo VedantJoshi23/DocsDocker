@@ -8,6 +8,22 @@
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>Vault</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.adobe.pdf</string>
+				<string>public.image</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,6 +40,8 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -33,8 +51,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Reads the code on a relative's phone. No picture is kept.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Opens your vault.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string/>
+	<string>Shows where you are when you need help, what is near you and the way there. It stays on your phone unless you send it.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Say a number or a name after pressing SPEAK, and the vault opens it.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

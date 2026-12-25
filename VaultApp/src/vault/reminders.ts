@@ -27,9 +27,14 @@ export function keepReminders(): () => void {
 
 export const remindersAllowed = () => reminders?.allowed() ?? false;
 
-/** Asked when it first makes sense: a document with an expiry date was saved. */
+/**
+ * Asked when it first makes sense: a document with an expiry date was saved, or the vault came
+ * to this phone from a backup or another phone.
+ */
 export async function askForReminders() {
-  if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {
+  if (Platform.OS === 'ios') {
+    await reminders?.ask();
+  } else if (Number(Platform.Version) >= 33) {
     await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
     );
