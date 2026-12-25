@@ -1,4 +1,5 @@
 /** The map, the way to a place and the spoken directions. Positions are made up. */
+import * as maplibre from '@maplibre/maplibre-react-native';
 import * as sqlite from '@op-engineering/op-sqlite';
 import React from 'react';
 import { Image, Linking } from 'react-native';
@@ -15,7 +16,7 @@ import { offset, type Point } from '../src/map/geo';
 import help, * as nativeHelp from '../src/native/NativeVaultHelp';
 import routes, * as nativeRoutes from '../src/native/NativeVaultRoutes';
 import { speechEngine } from '../src/native/speechEngine';
-import { open } from '../src/vault/navigate';
+import { navigation, open } from '../src/vault/navigate';
 import { usePlaces } from '../src/vault/places';
 import { numberAccess } from '../src/vault/voice';
 
@@ -35,6 +36,10 @@ const planner = (
 ).phone;
 const disk = (sqlite as unknown as { phone: { files: Map<string, unknown> } })
   .phone;
+
+const camera = (
+  maplibre as unknown as { phone: { zoomTo: jest.Mock; easeTo: jest.Mock } }
+).phone;
 
 const HERE = { latitude: 23.05, longitude: 72.55 };
 /** `x` metres east and `y` metres north of HERE. */
@@ -226,6 +231,67 @@ test('kinds can be chosen by voice', async () => {
   await wait(8000);
   expect(listed()).toHaveLength(6);
   expect(listed().every(name => /blood/i.test(name))).toBe(true);
+});
+
+/** The map in front. */
+const bigMap = () =>
+  app.root.findAll(m => m.props.testID === 'Map' && m.props.dragPan).at(-1)!;
+
+test('the map opens large, where it can be moved and zoomed', async () => {
+  await launch();
+  await press('Nearby');
+  await stand(HERE);
+  const names = listed();
+  // On the small one a finger scrolls the page, and a press opens the large one.
+  const [small] = app.root.findAll(m => m.props.testID === 'Map');
+  expect(small.props).toMatchObject({ dragPan: false, touchZoom: false });
+  await act(async () => small.props.onPress());
+  expect(navigation.getCurrentRoute()?.name).toBe('Map');
+  expect(bigMap().props).toMatchObject({ dragPan: true, touchZoom: true });
+  expect(listed()).toEqual(names);
+
+  await press('Zoom in');
+  expect(camera.zoomTo).toHaveBeenLastCalledWith(13, expect.anything());
+  await act(async () => numberAccess.toggleListening());
+  await act(async () => numberAccess.submitSpoken('zoom out'));
+  await wait(8000);
+  expect(camera.zoomTo).toHaveBeenLastCalledWith(11, expect.anything());
+  await press('Where I am');
+  expect(camera.easeTo).toHaveBeenLastCalledWith(
+    expect.objectContaining({ center: [HERE.longitude, HERE.latitude] }),
+  );
+  await press(`Map marker 1, ${names[0]}`);
+  expect(navigation.getCurrentRoute()?.name).toBe('Route');
+});
+
+test('looking around while driving stops the following until it is asked for', async () => {
+  await launch();
+  await press('Nearby');
+  await stand(HERE);
+  await addPlace('Dr. Test', at(1000, 0));
+  planner.answer = answer([HERE, at(1000, 0)], ['Drive east.', 'There.']);
+  await stand(at(1, 0));
+  await openOwnPlace();
+  await press('Large map');
+  expect(shows('Zoom in')).toBe(true);
+  expect(listed()).toEqual([]);
+  await press('Back');
+  await press('Start navigation');
+  const following = () =>
+    app.root
+      .findAllByProps({ testID: 'Camera' })
+      .some(c => c.props.zoom === 16.5);
+  const move = (userInteraction: boolean) =>
+    act(async () =>
+      bigMap().props.onRegionWillChange({ nativeEvent: { userInteraction } }),
+    );
+  await move(false);
+  expect(following()).toBe(true);
+  await move(true);
+  await stand(at(100, 0));
+  expect(following()).toBe(false);
+  await press('Follow me again');
+  expect(following()).toBe(true);
 });
 
 test('far from the saved map, only own places are listed', async () => {

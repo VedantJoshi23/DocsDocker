@@ -4,8 +4,16 @@ import {
   Layer,
   Map,
   Marker,
+  type CameraRef,
+  type MapRef,
 } from '@maplibre/maplibre-react-native';
-import React, { useMemo } from 'react';
+import React, {
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BlueprintBox } from '../components/BlueprintBox';
 import { FigureChip } from '../components/FigureChip';
@@ -21,15 +29,24 @@ const MIDDLE: [number, number] = [
 ];
 const FIT = { top: 36, right: 36, bottom: 40, left: 36 };
 const MOVE_MS = 900;
+const PRESS_MS = 300;
+const NEAR = 15.5;
+
+/** For buttons that move the map. */
+export interface MapHandle {
+  zoomBy: (levels: number) => void;
+  goTo: (point: Point) => void;
+}
 
 export interface Pin extends Point {
   id: string;
-  /** Always shown: it matches the order of the list below the map. */
-  n: number;
+  /** Always shown: it matches the order of the list. Null for the only one. */
+  n: number | null;
   label: string;
 }
 
 interface Props {
+  ref?: Ref<MapHandle>;
   height?: number;
   /** Where the phone is. */
   you?: Point | null;
@@ -38,10 +55,18 @@ interface Props {
   line?: Point[];
   /** Follows the phone, turned the way it is going. */
   follow?: { bearing: number };
-  /** Lets the person move the map, and tells where its middle is. */
+  /** Lets the person move and zoom the map. */
+  free?: boolean;
+  /** The person has begun to move it. */
+  onTouched?: () => void;
+  /** Lets the person choose a point: tells where the middle is, under a cross. */
   onMove?: (middle: Point) => void;
+  /** Somewhere on a still map was pressed. */
+  onPress?: () => void;
   /** Where a movable map starts. */
   startAt?: Point | null;
+  /** Buttons, one below the other at the right. */
+  children?: ReactNode;
 }
 
 const lngLat = ({ latitude, longitude }: Point): [number, number] => [
@@ -51,15 +76,39 @@ const lngLat = ({ latitude, longitude }: Point): [number, number] => [
 
 /** The saved map, drawn on the phone with no network. */
 export function CityMap({
+  ref,
   height,
   you = null,
   pins = [],
   onOpen,
   line,
   follow,
+  free = false,
+  onTouched,
   onMove,
+  onPress,
   startAt = null,
+  children,
 }: Props) {
+  const map = useRef<MapRef>(null);
+  const camera = useRef<CameraRef>(null);
+  useImperativeHandle(ref, () => ({
+    zoomBy: levels => {
+      map.current
+        ?.getZoom()
+        .then(zoom =>
+          camera.current?.zoomTo(zoom + levels, { duration: PRESS_MS }),
+        )
+        .catch(() => {});
+    },
+    goTo: point =>
+      camera.current?.easeTo({
+        center: lngLat(point),
+        zoom: NEAR,
+        duration: PRESS_MS,
+      }),
+  }));
+
   const shape = useMemo(
     (): GeoJSON.Feature => ({
       type: 'Feature',
@@ -81,12 +130,14 @@ export function CityMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [boxKey],
   );
-  const still = onMove === undefined;
+  const still = !free && onMove === undefined;
+  const middle = startAt ?? you ?? pins[0];
 
   return (
     <BlueprintBox style={height ? { ...styles.figure, height } : styles.fill}>
       <View style={styles.clip}>
         <Map
+          ref={map}
           style={StyleSheet.absoluteFill}
           mapStyle={mapStyle}
           androidView="texture"
@@ -96,8 +147,16 @@ export function CityMap({
           // A map that moves would catch the finger that scrolls the page.
           dragPan={!still}
           touchZoom={!still}
+          doubleTapZoom={!still}
+          doubleTapHoldZoom={!still}
           touchRotate={false}
           touchPitch={false}
+          onPress={onPress}
+          onRegionWillChange={e => {
+            if (e.nativeEvent.userInteraction) {
+              onTouched?.();
+            }
+          }}
           onRegionDidChange={e => {
             // It also reports the place it started at, which nobody chose.
             if (e.nativeEvent.userInteraction) {
@@ -118,13 +177,20 @@ export function CityMap({
             <Camera bounds={bounds} padding={FIT} duration={0} maxZoom={16} />
           ) : (
             <Camera
-              initialViewState={{
-                center: startAt ?? you ? lngLat((startAt ?? you)!) : MIDDLE,
-                zoom: startAt ?? you ? 15.5 : 10,
-              }}
+              ref={camera}
+              minZoom={9}
+              maxZoom={18}
+              initialViewState={
+                bounds && !onMove
+                  ? { bounds, padding: FIT }
+                  : {
+                      center: middle ? lngLat(middle) : MIDDLE,
+                      zoom: middle ? NEAR : 10,
+                    }
+              }
             />
           )}
-          {line ? (
+          {line?.length ? (
             <GeoJSONSource id="route" data={shape}>
               <Layer
                 id="route-edge"
@@ -144,12 +210,16 @@ export function CityMap({
             <Marker key={pin.id} id={pin.id} lngLat={lngLat(pin)}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Map marker ${pin.n}, ${pin.label}`}
+                accessibilityLabel={
+                  pin.n === null
+                    ? `Map marker, ${pin.label}`
+                    : `Map marker ${pin.n}, ${pin.label}`
+                }
                 onPress={() => onOpen?.(pin.id)}
                 style={styles.target}
               >
                 <View style={styles.pin}>
-                  <Txt style={styles.pinLabel}>{pin.n}</Txt>
+                  {pin.n !== null && <Txt style={styles.pinLabel}>{pin.n}</Txt>}
                 </View>
               </Pressable>
             </Marker>
@@ -166,6 +236,9 @@ export function CityMap({
             <View style={styles.aimDown} />
           </View>
         )}
+        <View pointerEvents="box-none" style={styles.buttons}>
+          {children}
+        </View>
         <View pointerEvents="none" style={styles.chip}>
           <FigureChip>OFFLINE MAP · © OPENSTREETMAP</FigureChip>
         </View>
@@ -227,5 +300,6 @@ const styles = StyleSheet.create({
     height: AIM,
     backgroundColor: colors.accent900,
   },
+  buttons: { position: 'absolute', right: 8, top: 8, gap: 8 },
   chip: { position: 'absolute', right: 6, bottom: 6 },
 });

@@ -31,6 +31,7 @@ import { DocumentsScreen } from './screens/DocumentsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { GoScreen } from './screens/GoScreen';
 import { InfoScreen } from './screens/InfoScreen';
+import { MapScreen } from './screens/MapScreen';
 import { NearbyScreen } from './screens/NearbyScreen';
 import { NoteScreen } from './screens/NoteScreen';
 import { PagesScreen } from './screens/PagesScreen';
@@ -133,6 +134,7 @@ export function OpenVault() {
               <Stack.Screen name="Contact" component={ContactScreen} />
               <Stack.Screen name="Note" component={NoteScreen} />
               <Stack.Screen name="Nearby" component={NearbyScreen} />
+              <Stack.Screen name="Map" component={MapScreen} />
               <Stack.Screen name="Route" component={RouteScreen} />
               <Stack.Screen
                 name="Go"

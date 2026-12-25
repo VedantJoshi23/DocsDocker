@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '../../components/Button';
+import { MapButton } from '../../components/MapButton';
 import { ListRowTile } from '../../components/ListRowTile';
 import { Screen } from '../../components/Screen';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -99,6 +100,16 @@ export function NearbyScreen() {
           ]
         : []),
       {
+        id: 'map',
+        label: 'Large map',
+        kicker: 'OPENING',
+        run: () =>
+          open({
+            name: 'Map',
+            params: { places: outside ? [] : places.map(p => p.id) },
+          }),
+      },
+      {
         id: 'add',
         label: 'Add a place',
         kicker: 'OPENING',
@@ -106,7 +117,7 @@ export function NearbyScreen() {
       },
       ...(here ? [] : whereTargets(state)),
     ],
-    [places, all.length, count, here, state],
+    [places, all.length, count, here, outside, state],
   );
   const filters = useMemo(
     () => [
@@ -157,7 +168,15 @@ export function NearbyScreen() {
             label: place.name,
           }))}
           onOpen={run}
-        />
+          onPress={() => run('map')}
+        >
+          <MapButton
+            icon={require('../../../assets/images/map-larger.png')}
+            label="Large map"
+            n={numberOf('map')}
+            onPress={() => run('map')}
+          />
+        </CityMap>
       </View>
 
       <View style={styles.filters}>

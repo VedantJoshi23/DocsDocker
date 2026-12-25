@@ -1,3 +1,5 @@
+import type { Point } from '../map/geo';
+
 export type VaultRoutes = {
   Home: undefined;
   /** All documents, those of one category, or the archived ones. */
@@ -29,6 +31,8 @@ export type VaultRoutes = {
   Note: { id: string } | { personId: string; section: string };
   /** Hospitals and other places around the phone. */
   Nearby: undefined;
+  /** The same map, large. With `line` it shows the way to the one place. */
+  Map: { places: string[]; line?: Point[] };
   /** The way to a place, step by step. */
   Route: { place: string };
   /** Spoken directions while driving there. */

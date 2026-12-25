@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MapButton } from '../../components/MapButton';
 import { PrimaryAction } from '../../components/PrimaryAction';
 import { Txt } from '../../components/Txt';
 import { usePosition } from '../../emergency/position';
@@ -145,11 +146,23 @@ function Going({ to }: { to: Place }) {
   const { top } = useSafeAreaInsets();
   const { fix, state } = useWhereIAm();
   const { route, progress, problem, heading } = useDrive(to);
+  /** The person looks around, so the map stays where they moved it. */
+  const [loose, setLoose] = useState(false);
   const targets = useMemo(
     (): Target[] => [
       { id: 'stop', label: 'Go back', kicker: 'GOING BACK', run: goBack },
+      ...(loose
+        ? [
+            {
+              id: 'follow',
+              label: 'Follow me again',
+              kicker: 'SHOWING' as const,
+              run: () => setLoose(false),
+            },
+          ]
+        : []),
     ],
-    [],
+    [loose],
   );
   const numberOf = useScreenTargets(targets, stopCommands);
   const follow = useMemo(() => ({ bearing: heading }), [heading]);
@@ -183,7 +196,22 @@ function Going({ to }: { to: Place }) {
         )}
       </View>
       <View style={styles.map}>
-        <CityMap you={fix} line={route?.points} follow={follow} />
+        <CityMap
+          free
+          you={fix}
+          line={route?.points}
+          follow={loose ? undefined : follow}
+          onTouched={() => setLoose(true)}
+        >
+          {loose && (
+            <MapButton
+              icon={require('../../../assets/images/map-here.png')}
+              label="Follow me again"
+              n={numberOf('follow')}
+              onPress={() => setLoose(false)}
+            />
+          )}
+        </CityMap>
       </View>
       <View style={styles.footer}>
         {progress && !arrived && (

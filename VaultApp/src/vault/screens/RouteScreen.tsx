@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { ActionTile } from '../../components/ActionTile';
 import { BlueprintBox } from '../../components/BlueprintBox';
+import { MapButton } from '../../components/MapButton';
 import { NumberedLine } from '../../components/NumberedLine';
 import { Screen } from '../../components/Screen';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -128,13 +129,24 @@ function Shown({ place }: { place: Place }) {
         : []),
     ];
   }, [found, place, id]);
+  const line = found?.points;
+  const large = useMemo(
+    (): Target => ({
+      id: 'map',
+      label: 'Large map',
+      kicker: 'OPENING',
+      run: () =>
+        open({ name: 'Map', params: { places: [id], line: line ?? [] } }),
+    }),
+    [id, line],
+  );
   const targets = useMemo(
-    () => [...actions, ...(start ? [] : whereTargets(state))],
-    [actions, start, state],
+    () => [...actions, large, ...(start ? [] : whereTargets(state))],
+    [actions, large, start, state],
   );
   const numberOf = useScreenTargets(targets);
   const pins = useMemo(
-    () => [{ id, latitude, longitude, n: 1, label: place.name }],
+    () => [{ id, latitude, longitude, n: null, label: place.name }],
     [id, latitude, longitude, place.name],
   );
 
@@ -187,8 +199,16 @@ function Shown({ place }: { place: Place }) {
           height={230}
           you={plan?.problem === 'outside' ? null : start}
           pins={pins}
-          line={found?.points}
-        />
+          line={line}
+          onPress={large.run}
+        >
+          <MapButton
+            icon={require('../../../assets/images/map-larger.png')}
+            label="Large map"
+            n={numberOf('map')}
+            onPress={large.run}
+          />
+        </CityMap>
       </View>
 
       {found && (

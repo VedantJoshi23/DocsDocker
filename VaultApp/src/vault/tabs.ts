@@ -78,7 +78,7 @@ export const tabs: Tab[] = [
   {
     label: 'Nearby',
     icon: require('../../assets/images/tab-nearby.png'),
-    screens: ['Nearby', 'Route', 'Go', 'Place'],
+    screens: ['Nearby', 'Map', 'Route', 'Go', 'Place'],
     phrases: ['nearby', 'near by', 'nearby services', 'map'],
     open: () => go({ name: 'Nearby' }),
   },

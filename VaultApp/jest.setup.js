@@ -166,6 +166,8 @@ jest.mock('./src/native/NativeVaultFiles', () => {
         ...phone.details,
       })),
       share: jest.fn(async () => {}),
+      shareCode: jest.fn(async () => {}),
+      pickCode: jest.fn(async () => null),
       saveBackup: jest.fn(async () => true),
       chooseBackup: jest.fn(async () => true),
       dropBackups: jest.fn(),
@@ -223,17 +225,24 @@ jest.mock('./src/native/NativeVaultRoutes', () => {
 
 /** Nothing is drawn in tests, but what goes on the map can be looked at. */
 jest.mock('@maplibre/maplibre-react-native', () => {
-  const { createElement } = require('react');
+  const { createElement, useImperativeHandle } = require('react');
   const { View } = require('react-native');
+  const phone = { zoomTo: jest.fn(), easeTo: jest.fn() };
+  const handles = { Map: { getZoom: async () => 12 }, Camera: phone };
   const part = name => {
-    const Part = ({ children, ...props }) =>
-      createElement(View, { ...props, testID: name }, children);
+    const Part = ({ children, ref, ...props }) => {
+      useImperativeHandle(ref, () => handles[name]);
+      return createElement(View, { ...props, testID: name }, children);
+    };
     return Part;
   };
-  return Object.fromEntries(
-    ['Map', 'Camera', 'Marker', 'GeoJSONSource', 'Layer'].map(name => [
-      name,
-      part(name),
-    ]),
-  );
+  return {
+    phone,
+    ...Object.fromEntries(
+      ['Map', 'Camera', 'Marker', 'GeoJSONSource', 'Layer'].map(name => [
+        name,
+        part(name),
+      ]),
+    ),
+  };
 });
