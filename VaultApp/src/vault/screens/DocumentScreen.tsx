@@ -236,7 +236,9 @@ function Shown({ doc }: { doc: VaultDocument }) {
     share:
       'Share a copy outside Vault? Whoever gets it can keep it and pass it on, and Vault cannot take it back.',
     delete: `Delete ${doc.title} for ever?${
-      versions > 1 ? ` All ${versions} versions of it go.` : ''
+      versions > 1
+        ? ` ${versions === 2 ? 'Both' : `All ${versions}`} versions of it go.`
+        : ''
     } It goes from your phones, from the phones of everybody who can see your vault, and from the server. Phones that are not connected now follow later. Backup files you saved before still have it, and so does any copy that somebody kept.`,
     sure: `Are you sure? Nobody can bring ${doc.title} back.`,
   };

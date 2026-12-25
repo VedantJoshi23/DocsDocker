@@ -162,7 +162,7 @@ async function checkSync() {
      VALUES (?, 1, ?, '12-3456', 'x', 'x')`,
     [person, name],
   );
-  const id = hex(16);
+  const [id, file] = [hex(16), hex(16)];
   await one.execute(
     `INSERT INTO document (id, title, category, person_id, added_at, changed_at)
      VALUES (?, 'Licence', 'vehicle', ?, 'x', 'x')`,
@@ -170,7 +170,7 @@ async function checkSync() {
   );
   await one.execute(
     "INSERT INTO file VALUES (?, ?, 'x', NULL, NULL, 'pdf', '', 3, ?)",
-    [id, id, new Uint8Array([1, 2, 3])],
+    [file, id, new Uint8Array([1, 2, 3])],
   );
   await startNoting(one, account, keys);
   for (let i = 0; i < rows; i++) {
@@ -194,8 +194,8 @@ async function checkSync() {
   for (const [i, change] of [...changes, ...changes].entries()) {
     await apply(two, change, { seq: i + 1 }, false);
   }
-  expect('the file is waited for', (await waitingFiles(two))[0] === id);
-  await addFetched(two, id, new Uint8Array([1, 2, 3]).buffer);
+  expect('the file is waited for', (await waitingFiles(two))[0] === file);
+  await addFetched(two, file, new Uint8Array([1, 2, 3]).buffer);
   for (const table of ['person', 'document', 'file', 'note']) {
     const [a, b] = await Promise.all(
       [one, two].map(async s =>

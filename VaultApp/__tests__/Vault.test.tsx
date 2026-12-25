@@ -318,6 +318,29 @@ test('replacing keeps the old version and asks for the new date', async () => {
   expect([...new Uint8Array(page.mock.lastCall[0])]).toEqual([4, 5]);
 });
 
+test('another file can be chosen while replacing', async () => {
+  await launch();
+  await addLicence();
+  await press('Replace with a new version');
+  await arrive({ ...licence, data: bytes(4, 5) });
+  await press('NO, CHOOSE ANOTHER');
+  expect(shows('New version of Driving licence')).toBe(true);
+  await arrive({ ...licence, data: bytes(6, 7) });
+  await press('USE THIS DOCUMENT');
+  await press('Yes, it expires on 4 February 2027');
+  await press('YES, SAVE IT');
+  expect(documents()).toHaveLength(1);
+  expect(documents()[0].versions).toBe(2);
+
+  await press('Replace with a new version');
+  await arrive({ ...licence, data: bytes(8) });
+  await press('NO, CHOOSE ANOTHER');
+  await press('Back');
+  expect(navigation.getCurrentRoute()?.name).toBe('Document');
+  await arrive({ ...licence, data: bytes(9) });
+  expect(shows('The old one is kept.')).toBe(false);
+});
+
 test('giving up on replacing does not affect the next new file', async () => {
   await launch();
   await addLicence();

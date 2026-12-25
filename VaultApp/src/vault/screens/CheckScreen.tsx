@@ -9,7 +9,12 @@ import { TextField } from '../../components/TextField';
 import { Txt } from '../../components/Txt';
 import { useScreenTargets, type Target } from '../../number-access';
 import { body, space } from '../../theme';
-import { forgetArrival, tryPassword, useArrival } from '../arrival';
+import {
+  forgetArrival,
+  setReplaces,
+  tryPassword,
+  useArrival,
+} from '../arrival';
 import { findSameFile, useDocuments } from '../documents';
 import { goBack, open, openFromHome } from '../navigate';
 import { PageImage } from '../PageImage';
@@ -52,7 +57,18 @@ export function CheckScreen({ navigation }: Props) {
       id: 'other',
       label: 'No, choose another',
       kicker: 'OPENING',
-      run: () => openFromHome({ name: 'Add' }),
+      run: () => {
+        if (replaces === null) {
+          openFromHome({ name: 'Add' });
+          return;
+        }
+        openFromHome(
+          { name: 'Document', params: { id: replaces } },
+          { name: 'Add' },
+        );
+        // Leaving this screen forgot it, but only the file was turned down.
+        setReplaces(replaces);
+      },
     };
     if (current.stage === 'locked') {
       return [

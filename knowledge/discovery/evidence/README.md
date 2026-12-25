@@ -3168,6 +3168,34 @@ claims:
     evidence_ids: [EVD-062]
     investigation: repo-structure
     notes: "The phone checks have a new part for deleting, which has not run on a phone yet."
+    superseded_by: KC-362
+```
+
+## EVD-063
+
+```yaml
+id: EVD-063
+type: code
+source: "Checks of deleting for ever on a phone, an emulator and the real project, 2026-12-25"
+received: 2026-12-25
+summary: "Deleting works outside the automated tests too."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-361
+    statement: "server/3-delete.sql has been run in the real Supabase project. Its function exists there and refuses anybody who is not signed in."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-063]
+    investigation: technical-architecture
+    notes: "The owner ran it. Asked from outside without signing in. Removing a real entry there has not been watched yet."
+  - id: KC-362
+    statement: "The app has 126 TypeScript source files, 310 automated tests, 28 Android unit tests, 94 checks of the server's rules and 14 checks for a real phone. All of them pass, those for deleting included."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-063]
+    investigation: repo-structure
+    notes: "The phone checks ran on a Nothing A142 with Android 17. On an emulator, a made-up document with two versions was archived and deleted in the real app, and was still gone after a restart."
 ```
 
 ## Investigation coverage
@@ -3180,7 +3208,7 @@ claims:
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 69 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 70 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
