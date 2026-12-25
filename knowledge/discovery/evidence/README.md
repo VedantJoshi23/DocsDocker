@@ -3262,12 +3262,67 @@ claims:
     evidence_ids: [EVD-065]
     investigation: technical-architecture
     notes: "The hour comes from how long a Supabase sign-in lasts by default. Not yet watched on the real server."
+    superseded_by: KC-371
   - id: KC-369
     statement: "The app has 128 TypeScript source files, 315 automated tests, 28 Android unit tests, 94 checks of the server's rules and 18 checks for a real phone. All of them passed on 2026-12-25."
     status: fact
     confidence: 95
     evidence_ids: [EVD-065]
     investigation: repo-structure
+    superseded_by: KC-373
+```
+
+## EVD-066
+
+```yaml
+id: EVD-066
+type: conversation
+source: "The owner's message of 2026-12-25 after trying sharing by picture and logging out"
+received: 2026-12-25
+summary: "One works, one does not."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-370
+    statement: "Sharing the QR code from Vault worked for the owner. Logging out the other phone from the emulator did not: the Nothing phone stayed open."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-066]
+    investigation: feature-inventory
+```
+
+## EVD-067
+
+```yaml
+id: EVD-067
+type: code
+source: "VaultApp with phones that notice being logged out, 2026-12-25, and the source of Supabase's sign-in server"
+received: 2026-12-25
+summary: "Why it did not work, and what happens now."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-371
+    statement: "Supabase ends the other sign-ins at once, but a pass that was given out stays good for up to an hour, and Vault did not ask whether its sign-in still existed. Now it asks before every compare. A phone that was logged out covers the whole vault until the person signs in, also after a restart and without the internet."
+    status: fact
+    confidence: 92
+    evidence_ids: [EVD-067]
+    investigation: technical-architecture
+    notes: "Read in Supabase's source and tested with a stand-in server. Not yet watched on the real one."
+  - id: KC-372
+    statement: "A phone that was logged out keeps its documents, encrypted, until somebody takes the vault off it there. Vault does not erase it by itself, because something on it may not have reached the account."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-067]
+    investigation: feature-inventory
+    notes: "A choice made while building. The owner has not decided on it."
+  - id: KC-373
+    statement: "The app has 129 TypeScript source files, 318 automated tests, 28 Android unit tests, 94 checks of the server's rules and 18 checks for a real phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-067]
+    investigation: repo-structure
+    notes: "The phone checks last ran before this change, which has no Android code in it."
 ```
 
 ## Investigation coverage
@@ -3276,7 +3331,7 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 56 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 58 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |

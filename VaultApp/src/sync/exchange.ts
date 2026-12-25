@@ -25,6 +25,7 @@ import {
   addChanges,
   addChangesFor,
   addShare,
+  checkSession,
   erase,
   endShare,
   fetchFile,
@@ -50,6 +51,8 @@ export interface Account {
   email: string;
   keys: Keys;
   session: Session | null;
+  /** From another phone. The vault stays covered until the person signs in. */
+  loggedOut: boolean;
   /** False until everything from the account is here and changes are noted. */
   watching: boolean;
   seen: number;
@@ -61,7 +64,10 @@ export interface Account {
 }
 
 export async function readAccount(storage: Storage): Promise<Account | null> {
-  const { rows } = await storage.execute('SELECT * FROM sync');
+  const { rows } = await storage.execute(
+    `SELECT *, EXISTS (SELECT 1 FROM setting WHERE name = 'logged_out') AS logged_out
+     FROM sync`,
+  );
   const [row] = rows;
   return row.account == null
     ? null
@@ -70,6 +76,7 @@ export async function readAccount(storage: Storage): Promise<Account | null> {
         email: String(row.email),
         keys: JSON.parse(String(row.keys)),
         session: row.session == null ? null : JSON.parse(String(row.session)),
+        loggedOut: row.logged_out === 1,
         watching: row.watching === 1,
         seen: Number(row.seen),
         syncedAt: row.synced_at == null ? null : String(row.synced_at),
@@ -79,9 +86,16 @@ export async function readAccount(storage: Storage): Promise<Account | null> {
       };
 }
 
-export const keepSession = (storage: Storage, session: Session | null) =>
-  storage.execute('UPDATE sync SET session = ?', [
-    session && JSON.stringify(session),
+export const keepSession = (
+  storage: Storage,
+  session: Session | null,
+  loggedOut = false,
+) =>
+  storage.executeBatch([
+    ['UPDATE sync SET session = ?', [session && JSON.stringify(session)]],
+    loggedOut
+      ? ["INSERT OR IGNORE INTO setting VALUES ('logged_out', 'yes')"]
+      : ["DELETE FROM setting WHERE name = 'logged_out'"],
   ]);
 
 export const keepAccount = (
@@ -202,6 +216,17 @@ export async function exchange(
     } catch (error) {
       if (error instanceof ServerError && error.trouble === 'signedOut') {
         await keepSession(storage, null);
+      }
+      throw error;
+    }
+  };
+  /** Before anything is sent or fetched. */
+  const mayGoOn = async () => {
+    try {
+      await signedIn(checkSession);
+    } catch (error) {
+      if (error instanceof ServerError && error.trouble === 'loggedOut') {
+        await keepSession(storage, null, true);
       }
       throw error;
     }
@@ -556,6 +581,7 @@ export async function exchange(
     read: after => signedIn(access => readChanges(access, after, PAGE)),
     send: changes => signedIn(access => addChanges(access, changes)),
   };
+  await mayGoOn();
   if (!account.watching) {
     await pull(storage, own, true);
     await startNoting(storage, id, keys);

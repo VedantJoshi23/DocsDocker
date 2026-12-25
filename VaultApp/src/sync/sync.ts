@@ -54,6 +54,8 @@ interface SyncState {
   email: string | null;
   account: string | null;
   signedIn: boolean;
+  /** From another phone. Nothing of the vault may show until they sign in. */
+  loggedOut: boolean;
   busy: boolean;
   at: string | null;
   toSend: number;
@@ -75,6 +77,7 @@ const nothing: SyncState = {
   email: null,
   account: null,
   signedIn: false,
+  loggedOut: false,
   busy: false,
   at: null,
   toSend: 0,
@@ -102,6 +105,7 @@ async function look(storage: Storage) {
           email: account.email,
           account: account.id,
           signedIn: account.session !== null,
+          loggedOut: account.loggedOut,
           at: account.syncedAt,
         }
       : {}),
@@ -357,7 +361,10 @@ export function keepSyncing(): () => void {
   const quietly = () => {
     tick().catch(() => {});
   };
-  look(openedStorage()).then(quietly, () => {});
+  look(openedStorage()).then(quietly, () =>
+    // The screens wait for this answer, and must not wait for ever.
+    useSync.setState({ loaded: true }),
+  );
   const timer = setInterval(quietly, LOOK_MS);
   const front = AppState.addEventListener('change', state => {
     if (state === 'active') {

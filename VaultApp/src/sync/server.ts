@@ -18,6 +18,8 @@ export type Trouble =
   | 'wrongPassword'
   /** The sign-in has run out, or was ended from elsewhere. */
   | 'signedOut'
+  /** The person logged this phone out, from another one. */
+  | 'loggedOut'
   /** 1-sync.sql has not been run in this project. */
   | 'notPrepared'
   | 'busy'
@@ -131,6 +133,26 @@ export async function signIn(
   return sessionFrom(answer);
 }
 
+/** What Supabase says once a sign-in was ended, and not merely ran out. */
+const wasEnded = (answer: unknown) =>
+  ['session_not_found', 'refresh_token_not_found'].includes(
+    String((answer as { error_code?: unknown } | null)?.error_code),
+  );
+
+/**
+ * The rest of the server only looks at the pass, which stays good for up to an
+ * hour after the sign-in was ended. This asks whether there still is one.
+ */
+export async function checkSession(session: string) {
+  const { status, answer } = await ask('auth/v1/user', 'GET', { session });
+  if (wasEnded(answer)) {
+    throw new ServerError('loggedOut', status);
+  }
+  if (status !== 200) {
+    throw new ServerError(troubleOf(status, answer), status);
+  }
+}
+
 /** Each refresh token works once, so the answer has to be kept at once. */
 export async function renew(session: Session): Promise<Session> {
   const { status, answer } = await ask(
@@ -140,7 +162,11 @@ export async function renew(session: Session): Promise<Session> {
   );
   if (status !== 200) {
     throw new ServerError(
-      status >= 400 && status < 500 && status !== 429 ? 'signedOut' : 'busy',
+      wasEnded(answer)
+        ? 'loggedOut'
+        : status >= 400 && status < 500 && status !== 429
+        ? 'signedOut'
+        : 'busy',
       status,
     );
   }

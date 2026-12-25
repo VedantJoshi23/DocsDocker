@@ -8,6 +8,7 @@ const problems: Record<Problem, string> = {
     'The server could not be reached. Vault works without it and tries again later.',
   wrongPassword: 'The email or the password is not right.',
   signedOut: 'Please sign in again. Nothing on this phone is lost.',
+  loggedOut: 'This phone was logged out from another phone of yours.',
   notPrepared:
     'The server is not ready yet. The script in server/1-sync.sql has to be run there once.',
   unsigned:
@@ -15,7 +16,7 @@ const problems: Record<Problem, string> = {
   busy: 'The server is busy. Vault tries again later.',
   other: 'Something did not work. Vault tries again later.',
   unsent:
-    'Something on this phone has not reached your account yet, and logging out would lose it. Please compare first, with the internet on.',
+    'Something on this phone has not reached your account yet, and logging out would lose it. Please sign in and compare first, with the internet on.',
   newerApp:
     'Another phone has a newer version of Vault. Please update this one.',
   otherAccount:

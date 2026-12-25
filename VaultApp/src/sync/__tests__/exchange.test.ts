@@ -91,6 +91,11 @@ beforeEach(() => {
     if (server.offline) {
       throw new TypeError('Network request failed');
     }
+    if (path.startsWith('auth/v1/user')) {
+      return init.headers.Authorization === `Bearer ${server.access}`
+        ? reply(200, {})
+        : reply(403, { error_code: 'bad_jwt' });
+    }
     if (path.startsWith('auth/v1/token')) {
       const { refresh_token } = JSON.parse(init.body);
       if (refresh_token !== 'refresh') {

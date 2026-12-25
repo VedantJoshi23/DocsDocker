@@ -31,6 +31,8 @@ const server = {
   prepared: true,
   ended: false,
   offline: false,
+  /** Another phone ended this one's sign-in. `late`: the pass has run out too. */
+  revoked: null as null | 'now' | 'late',
   loggedOut: [] as string[],
 };
 const lock = (keychain as unknown as { phone: object }).phone;
@@ -119,6 +121,7 @@ beforeEach(() => {
     prepared: true,
     ended: false,
     offline: false,
+    revoked: null,
     loggedOut: [],
   });
   disk.files.clear();
@@ -145,6 +148,16 @@ beforeEach(() => {
     if (path.startsWith('auth/v1/logout')) {
       server.loggedOut.push(path.split('scope=')[1]);
       return reply(204);
+    }
+    if (path.startsWith('auth/v1/user')) {
+      return server.revoked === 'now'
+        ? reply(403, { error_code: 'session_not_found' })
+        : server.revoked || server.ended
+        ? reply(403, { error_code: 'bad_jwt' })
+        : reply(200, {});
+    }
+    if (server.revoked && !sent.password) {
+      return reply(400, { error_code: 'refresh_token_not_found' });
     }
     if (path.startsWith('auth/')) {
       return server.ended || (sent.password && sent.password !== 'right')
@@ -302,6 +315,85 @@ test('logging out empties the phone, but only once everything is in the account'
   expect(usePeople.getState().people).toMatchObject([
     { name: 'Asha Patel', blood: 'AB-' },
   ]);
+});
+
+test.each(['now', 'late'] as const)(
+  'a phone that was logged out from another one closes its vault (%s)',
+  async when => {
+    await start('one');
+    await act(async () => {
+      await savePerson({ owner: true }, details);
+    });
+    await writeWords();
+    await signIn();
+    await act(async () => open({ name: 'Info' }));
+    await settle();
+    expect(shows('Asha Patel')).toBe(true);
+
+    // By itself, while the vault is open.
+    server.revoked = when;
+    await act(async () => jest.advanceTimersByTime(4 * 60_000));
+    await settle();
+    expect(shows('This phone was logged out')).toBe(true);
+    expect(shows('Asha Patel')).toBe(false);
+    await stop();
+
+    // Also after a restart, and without the internet.
+    server.offline = true;
+    await start('one');
+    expect(shows('This phone was logged out')).toBe(true);
+    expect(shows('Asha Patel')).toBe(false);
+    await type('Password', 'right');
+    await press('SIGN IN');
+    expect(shows('The server could not be reached.')).toBe(true);
+    server.offline = false;
+    await type('Password', 'wrong');
+    await press('SIGN IN');
+    expect(shows('The email or the password is not right.')).toBe(true);
+
+    server.revoked = null;
+    await type('Password', 'right');
+    await press('SIGN IN');
+    expect(shows('This phone was logged out')).toBe(false);
+    expect(useSync.getState()).toMatchObject({ signedIn: true, problem: null });
+    expect(usePeople.getState().people).toHaveLength(1);
+    await stop();
+    await start('one');
+    expect(shows('This phone was logged out')).toBe(false);
+  },
+);
+
+test('the vault can be taken off a phone that was logged out', async () => {
+  await start('one');
+  await act(async () => {
+    await savePerson({ owner: true }, details);
+  });
+  await writeWords();
+  await signIn();
+  // Something new here that the account does not have.
+  await act(async () => {
+    await savePerson(
+      { id: usePeople.getState().people![0].id },
+      { ...details, blood: 'AB-' },
+    );
+  });
+  server.revoked = 'now';
+  await press('COMPARE NOW');
+  await press('TAKE THE VAULT OFF THIS PHONE');
+  await press('YES, TAKE IT OFF');
+  expect(shows('has not reached your account yet')).toBe(true);
+  expect(disk.files.size).toBe(1);
+  server.revoked = null;
+  await type('Password', 'right');
+  await press('SIGN IN');
+  server.revoked = 'now';
+  await act(async () => open({ name: 'Sync' }));
+  await settle();
+  await press('COMPARE NOW');
+  await press('TAKE THE VAULT OFF THIS PHONE');
+  await press('YES, TAKE IT OFF');
+  expect(shows('You are logged out, and this phone is empty.')).toBe(true);
+  expect(disk.files.size).toBe(0);
 });
 
 test('the other phones can be logged out from here', async () => {

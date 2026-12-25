@@ -10,7 +10,8 @@ import { RelativeScreen } from '../family/screens/RelativeScreen';
 import { mayChange, useShown } from '../family/shown';
 import { showEmergency } from '../lock/lockStore';
 import { NumberAccessProvider } from '../number-access';
-import { keepSyncing } from '../sync/sync';
+import { hasServer } from '../sync/server';
+import { keepSyncing, useSync } from '../sync/sync';
 import { colors } from '../theme';
 import { clearArrival, loadArrival, onArrival, useArrival } from './arrival';
 import { clearBackup, loadBackup } from './backup';
@@ -32,6 +33,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { GoScreen } from './screens/GoScreen';
 import { InfoScreen } from './screens/InfoScreen';
 import { MapScreen } from './screens/MapScreen';
+import { LoggedOutScreen } from './screens/LoggedOutScreen';
 import { NearbyScreen } from './screens/NearbyScreen';
 import { NoteScreen } from './screens/NoteScreen';
 import { PagesScreen } from './screens/PagesScreen';
@@ -68,6 +70,8 @@ export function OpenVault() {
   const [screen, setScreen] = useState<ScreenName>('Home');
   const loaded = useDocuments(s => s.documents !== null);
   const message = useMessage(s => s.message);
+  const known = useSync(s => s.loaded) || !hasServer;
+  const loggedOut = useSync(s => s.loggedOut);
 
   useEffect(() => {
     Promise.all([
@@ -95,6 +99,9 @@ export function OpenVault() {
     };
   }, []);
 
+  if (!known || loggedOut) {
+    return known ? <LoggedOutScreen /> : <View style={styles.app} />;
+  }
   return (
     <NumberAccessProvider access={numberAccess} alwaysShowNumbers={false}>
       <View style={styles.app}>

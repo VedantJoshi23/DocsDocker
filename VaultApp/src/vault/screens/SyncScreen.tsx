@@ -31,7 +31,7 @@ import { useFormTargets } from '../useFormTargets';
 const questions = {
   here: 'Log out on this phone? Your documents, your details, the vaults of relatives and the emergency card go from this phone. They stay in your account and on your other phones. To come back you need your email, your password and your 12 words. Without the words nobody can open your account, so please look at the paper first.',
   others:
-    'Log out all your other phones? Within an hour they stop getting anything new, until you sign in there again. What is on them already stays there, behind the lock of that phone. To take it off, log out on that phone itself.',
+    'Log out all your other phones? Each one closes the vault as soon as Vault on it reaches the server, within a few minutes if it is open there now. It opens again only with your email and password. The documents stay on that phone, encrypted, until somebody takes the vault off it there. All phones need this version of Vault.',
 };
 
 /** The same vault on several phones, through the person's own account. */

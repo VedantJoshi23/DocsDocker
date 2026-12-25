@@ -48,6 +48,17 @@ their own phones need this version of Vault by then: older ones can no longer se
 - Anybody can write a name in a code. Before sharing with one that came as a picture, be sure who
   sent it: the vault goes to whoever made the code.
 
+## Logging out
+
+**Home → My account and phones** can log out this phone, or all the others of the same person.
+
+- On this phone it takes the vault off, once everything in it has reached the account.
+- The others close their vault the next time they reach the server: within a few minutes if Vault is
+  open there, otherwise when it is opened. Only the email and password open it again. The documents
+  stay on that phone, encrypted, until somebody takes the vault off it there.
+- Supabase's own pass stays good for up to an hour after a sign-in was ended. Vault asks each time
+  whether the sign-in still exists; a changed app could use up that hour.
+
 ## Deleting a document
 
 Only the owner of a vault can delete a document for ever, from their own archived ones. A signed mark
