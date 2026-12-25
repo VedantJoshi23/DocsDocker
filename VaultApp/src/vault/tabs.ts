@@ -46,6 +46,7 @@ export const tabs: Tab[] = [
       'Details',
       'Backup',
       'Sync',
+      'Voice',
       'Family',
       'Code',
       'Relative',

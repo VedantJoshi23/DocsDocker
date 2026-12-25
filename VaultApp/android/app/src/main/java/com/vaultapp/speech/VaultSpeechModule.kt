@@ -1,6 +1,9 @@
 package com.vaultapp.speech
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +16,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import android.util.Log
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -21,6 +25,7 @@ import com.vaultapp.specs.NativeVaultSpeechSpec
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.UiThreadUtil
 import java.util.Locale
+import java.util.concurrent.Executors
 
 /**
  * On-device-first speech recognition and spoken read-back. SpeechRecognizer must be used from the
@@ -45,6 +50,17 @@ class VaultSpeechModule(context: ReactApplicationContext) : NativeVaultSpeechSpe
 
   private var tts: TextToSpeech? = null
   private var ttsReady = false
+  /** Google's voices are the same on every phone, so they go first. False if they are of no use here. */
+  private var tryGoogle = true
+  /** The voices to choose from, by name. */
+  private var voices = mapOf<String, Voice>()
+  private var voiceNames = listOf<String>()
+  /** For a phone without an Indian one. */
+  private var spareVoice: String? = null
+  private val kept = context.getSharedPreferences("speech", Context.MODE_PRIVATE)
+  /** Asks the phone for its voices, which can take a while. */
+  private val looker = Executors.newSingleThreadExecutor()
+  private var waiting = listOf<() -> Unit>()
   private var unspoken: Pair<String, String>? = null
   /** The read-back being spoken: its id, and the promise to resolve when it ends. */
   private var utterance = 0
@@ -153,30 +169,145 @@ class VaultSpeechModule(context: ReactApplicationContext) : NativeVaultSpeechSpe
   /** Loading the voice is slow, so it starts with listening, before the first read-back. */
   private fun prepareVoice() {
     if (tts != null) return
-    tts =
-        TextToSpeech(reactApplicationContext) { status ->
-          UiThreadUtil.runOnUiThread {
-            ttsReady = status == TextToSpeech.SUCCESS
-            if (ttsReady) {
-              tts?.setOnUtteranceProgressListener(speechListener)
-              speakNow()
-            } else {
-              // Try again next time rather than staying silent for good.
-              tts?.shutdown()
-              tts = null
-              finishedSpeaking(utterance)
-            }
+    val google = tryGoogle && hasGoogleVoices()
+    lateinit var next: TextToSpeech
+    next =
+        TextToSpeech(
+            reactApplicationContext,
+            { status ->
+              UiThreadUtil.runOnUiThread {
+                if (tts !== next) return@runOnUiThread
+                if (status == TextToSpeech.SUCCESS) {
+                  next.setOnUtteranceProgressListener(speechListener)
+                  lookForVoices(next, google)
+                } else {
+                  // Try again next time rather than staying silent for good.
+                  dropVoice()
+                  finishedSpeaking(utterance)
+                  tellWaiting()
+                }
+              }
+            },
+            if (google) GOOGLE else null,
+        )
+    tts = next
+  }
+
+  private fun hasGoogleVoices() =
+      try {
+        reactApplicationContext.packageManager.getApplicationInfo(GOOGLE, 0).enabled
+      } catch (_: PackageManager.NameNotFoundException) {
+        false
+      }
+
+  private fun lookForVoices(engine: TextToSpeech, google: Boolean) {
+    looker.execute {
+      // Some speech apps fail here instead of saying that they have none.
+      val all = runCatching { engine.voices }.getOrNull().orEmpty().filterNotNull()
+      val options =
+          all.map {
+            VoiceOption(
+                it.name,
+                it.locale,
+                it.quality,
+                it.isNetworkConnectionRequired,
+                TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty(),
+            )
           }
+      val names = VoicePick.offline(options, INDIA)
+      val spare = SPARE.firstNotNullOfOrNull { VoicePick.offline(options, it).firstOrNull() }
+      UiThreadUtil.runOnUiThread {
+        if (tts !== engine) return@runOnUiThread
+        Log.i("VaultSpeech", "voices: ${if (google) "Google" else "the phone's own"}, $names")
+        if (names.isEmpty() && google && engine.defaultEngine != GOOGLE) {
+          // The phone's own speech app may have the language.
+          tryGoogle = false
+          dropVoice()
+          prepareVoice()
+          return@runOnUiThread
         }
+        voices = all.associateBy { it.name }
+        voiceNames = names
+        spareVoice = spare
+        ttsReady = true
+        speakNow()
+        tellWaiting()
+      }
+    }
+  }
+
+  private fun dropVoice() {
+    tts?.shutdown()
+    tts = null
+    ttsReady = false
+    voices = emptyMap()
+    voiceNames = emptyList()
+    spareVoice = null
+  }
+
+  private fun tellWaiting() {
+    val told = waiting
+    waiting = emptyList()
+    told.forEach { it() }
   }
 
   private fun speakNow() {
     val (text, locale) = unspoken ?: return
+    val engine = tts ?: return
     if (!ttsReady) return
     unspoken = null
-    tts?.setLanguage(Locale.forLanguageTag(locale))
-    val result = tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance.toString())
+    val voice = voices[inUse() ?: spareVoice]
+    if (voice == null || engine.setVoice(voice) != TextToSpeech.SUCCESS) {
+      engine.setLanguage(Locale.forLanguageTag(locale))
+    }
+    engine.setSpeechRate(rate())
+    val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance.toString())
     if (result != TextToSpeech.SUCCESS) finishedSpeaking(utterance)
+  }
+
+  private fun inUse() = VoicePick.pick(voiceNames, kept.getString(CHOSEN, null))
+
+  private fun rate() = kept.getFloat(RATE, 1f)
+
+  override fun voices(locale: String, promise: Promise) {
+    UiThreadUtil.runOnUiThread {
+      waiting += {
+        promise.resolve(
+            Arguments.createMap().apply {
+              putArray("names", Arguments.fromList(voiceNames))
+              putString("chosen", inUse().orEmpty())
+              putDouble("rate", rate().toDouble())
+            }
+        )
+      }
+      val engine = tts
+      when {
+        // Google's may have been downloaded since.
+        engine == null || (!tryGoogle && ttsReady) -> {
+          tryGoogle = true
+          finishedSpeaking(utterance)
+          dropVoice()
+          prepareVoice()
+        }
+        ttsReady -> lookForVoices(engine, tryGoogle && hasGoogleVoices())
+        else -> Unit // Being loaded: it answers when it is ready.
+      }
+    }
+  }
+
+  override fun chooseVoice(name: String, rate: Double) {
+    kept.edit().putString(CHOSEN, name).putFloat(RATE, rate.toFloat()).apply()
+  }
+
+  override fun downloadVoices(promise: Promise) {
+    val page = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
+    if (hasGoogleVoices()) page.setPackage(GOOGLE)
+    try {
+      reactApplicationContext.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      promise.resolve(null)
+    } catch (_: ActivityNotFoundException) {
+      promise.reject("no_app", "No page to download voices")
+    }
   }
 
   /** Ignores an utterance that a later one has already replaced. */
@@ -217,9 +348,8 @@ class VaultSpeechModule(context: ReactApplicationContext) : NativeVaultSpeechSpe
   override fun invalidate() {
     UiThreadUtil.runOnUiThread {
       stopMic()
-      tts?.shutdown()
-      tts = null
-      ttsReady = false
+      dropVoice()
+      looker.shutdown()
     }
     super.invalidate()
   }
@@ -338,6 +468,12 @@ class VaultSpeechModule(context: ReactApplicationContext) : NativeVaultSpeechSpe
   }
 
   private companion object {
+    const val GOOGLE = "com.google.android.tts"
+    const val CHOSEN = "voice"
+    const val RATE = "rate"
+    val INDIA: Locale = Locale.forLanguageTag("en-IN")
+    /** Better than silence, or than a voice that needs the internet. */
+    val SPARE = listOf(Locale.UK, Locale.US)
     const val MAX_ATTEMPTS = 12
     const val ATTEMPT_MS = 80L
     const val MIC_LINGER_MS = 1000L

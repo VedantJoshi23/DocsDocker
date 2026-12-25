@@ -136,6 +136,7 @@ describe('in the open vault', () => {
     ['Vault', 'Documents'],
   ])('the keypad alone reaches %s', async (label, name) => {
     await act(async () => numberAccess.toggleKeypad());
+    await key('Number 10'); // An empty Home has ten numbers, so this comes first.
     await key('More');
     await key(label);
     await pass(1900);

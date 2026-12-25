@@ -71,6 +71,13 @@ const syncTarget: Target = {
   run: () => open({ name: 'Sync' }),
 };
 
+const voiceTarget: Target = {
+  id: 'voice',
+  label: 'Voice',
+  kicker: 'OPENING',
+  run: () => open({ name: 'Voice' }),
+};
+
 const familyTarget: Target = {
   id: 'family',
   label: 'My family',
@@ -173,6 +180,7 @@ export function HomeScreen() {
                   ...(hasServer ? [...vaultTargets, familyTarget] : []),
                   backupTarget,
                   ...(hasServer ? [syncTarget] : []),
+                  voiceTarget,
                 ]),
           ],
     [query, results, soon, recent, detailsMissing, mayAdd, vault, vaultTargets],
@@ -407,6 +415,16 @@ export function HomeScreen() {
                   />
                 </View>
               )}
+              <View style={styles.block}>
+                <ListRowTile
+                  n={numberOf(voiceTarget.id)}
+                  title={voiceTarget.label}
+                  titleSize={17}
+                  meta="Which voice speaks, and how fast"
+                  centered
+                  onPress={voiceTarget.run}
+                />
+              </View>
               <View style={[styles.block, styles.close]}>
                 <Button
                   label="CLOSE MY VAULT"

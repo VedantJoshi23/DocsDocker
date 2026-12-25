@@ -20,6 +20,15 @@ export type EndedEvent = {
   reason: string;
 };
 
+export type Voices = {
+  /** Those that work without the internet, always in the same order. */
+  names: Array<string>;
+  /** The one in use; empty if the phone has none of them. */
+  chosen: string;
+  /** 1 is the usual speed. */
+  rate: number;
+};
+
 export interface Spec extends TurboModule {
   /** iOS only; Android asks through PermissionsAndroid. */
   requestPermission(): Promise<boolean>;
@@ -33,6 +42,12 @@ export interface Spec extends TurboModule {
   /** Resolves once the text has been spoken, stopped, or could not be spoken. */
   speak(text: string, locale: string): Promise<void>;
   stopSpeaking(): void;
+  /** Looks again each time: one may just have been downloaded. */
+  voices(locale: string): Promise<Voices>;
+  /** Kept on this phone only. */
+  chooseVoice(name: string, rate: number): void;
+  /** Opens the page where the phone downloads voices. Rejects if there is none. */
+  downloadVoices(): Promise<void>;
 
   readonly onHeard: CodegenTypes.EventEmitter<HeardEvent>;
   readonly onEnded: CodegenTypes.EventEmitter<EndedEvent>;

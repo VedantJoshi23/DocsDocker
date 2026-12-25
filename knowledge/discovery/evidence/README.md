@@ -3482,6 +3482,7 @@ claims:
     evidence_ids: [EVD-072]
     investigation: feature-inventory
     notes: "Which iPhone to use, and whether there is a paid Apple developer account, is not known yet."
+    superseded_by: KC-394
 ```
 
 ## EVD-073
@@ -3528,6 +3529,73 @@ claims:
     evidence_ids: [EVD-073]
     investigation: repo-structure
     notes: "The phone checks last ran before the iPhone work."
+    superseded_by: KC-397
+```
+
+## EVD-074
+
+```yaml
+id: EVD-074
+type: conversation
+source: "The owner's messages of 2026-12-25 about the voice, and about when the iPhone matters"
+received: 2026-12-25
+summary: "One voice on every phone is wanted, and the iPhone waits."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-392
+    statement: "The owner does not like how Vault sounds, and that it sounds different on each phone. They want one voice that reads English naturally and pronounces names well, without mocking or favouring any accent."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-074]
+    investigation: feature-inventory
+  - id: KC-393
+    statement: "Of five ways to do this, the owner chose Google's own voices on the phone, with a Voice setting to choose one by ear."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-074]
+    investigation: feature-inventory
+    notes: "Google's newer human-like voices were looked at too. They run on a few recent phones only and have no Indian English, as of 2026-12-25."
+  - id: KC-394
+    statement: "The iPhone version is kept but not used until the owner sees that people accept the app. Work goes on for Android."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-074]
+    investigation: feature-inventory
+```
+
+## EVD-075
+
+```yaml
+id: EVD-075
+type: code
+source: "VaultApp with the Voice setting, 2026-12-25"
+received: 2026-12-25
+summary: "How Vault chooses its voice, and how it words what it says."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-395
+    statement: "Vault speaks with an Indian English voice that works without the internet, from Google's speech app if the phone has it, or else from the phone's own. The person can choose another voice and one of three speeds on the Voice screen, and hears each choice at once. The choice stays on that phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-075]
+    investigation: feature-inventory
+    notes: "Voices are called Voice 1, Voice 2 and so on, never by accent. Which voices exist depends on the phone, so the same voice on every phone is likely but not certain."
+  - id: KC-396
+    statement: "Directions are reworded before they are spoken: two steps become one flowing sentence, a road is called by its name and not also by its number, and short forms such as NH and Dr. are said in full."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-075]
+    investigation: technical-architecture
+    notes: "The written directions stay as they are. The wording is in src/map/wording.ts."
+  - id: KC-397
+    statement: "The app has 132 TypeScript source files, 347 automated tests, 32 Android and 42 iPhone unit tests, 94 checks of the server's rules and 18 checks for a real Android phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-075]
+    investigation: repo-structure
+    notes: "The phone checks and the iPhone unit tests last ran before the Voice setting."
 ```
 
 ## Investigation coverage
@@ -3536,11 +3604,11 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 11 | 95 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 63 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 66 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 78 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 79 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |

@@ -1,6 +1,7 @@
 import type { Fix } from '../native/NativeVaultHelp';
 import { offset, type Point } from './geo';
 import type { Route } from './route';
+import { forTheEar } from './wording';
 
 export interface Progress {
   /** Metres from the start of the route. */
@@ -140,11 +141,11 @@ export function createFollower(route: Route, { say, onOff }: Listeners) {
       const step = steps[state.next];
       const notice = Math.min(200, Math.max(35, speed * NOTICE_S));
       if (state.toNext <= notice) {
-        sayOnce(`near:${state.next}`, step.speech);
+        sayOnce(`near:${state.next}`, forTheEar(step.speech));
       } else {
         // The start, or the first words after a new route.
         if (along < steps[1]?.at) {
-          sayOnce('start', steps[0].speech);
+          sayOnce('start', forTheEar(steps[0].speech));
         }
         if (
           state.toNext <= EARLY_M &&
@@ -153,7 +154,7 @@ export function createFollower(route: Route, { say, onOff }: Listeners) {
           const metres = Math.round(state.toNext / 50) * 50;
           sayOnce(
             `early:${state.next}`,
-            `In ${metres} metres, ${lowerFirst(step.text)}`,
+            `In ${metres} metres, ${lowerFirst(forTheEar(step.text))}`,
           );
         }
       }

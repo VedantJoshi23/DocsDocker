@@ -28,18 +28,29 @@ AppState.addEventListener('change', state => {
 /** Longer than any direction takes to say. */
 const SAID_LIMIT_MS = 15_000;
 
+/** Counts what was said aloud, and which of it is being said now. */
+let count = 0;
+let saying: number | null = null;
+
 /**
  * Says something that is not an answer, such as "turn left". Vault stops
  * listening meanwhile, so that it does not hear itself. Returns false if a
- * question is open: that must not be talked over.
+ * question is open, or something is being said already: that must not be talked
+ * over. With `instead`, it takes the place of what is being said.
  */
-export function sayAloud(text: string): boolean {
+export function sayAloud(text: string, instead = false): boolean {
   const { pending, paused } = numberAccess.store.getState();
-  if (pending || paused) {
+  if (pending || (paused && !(instead && saying !== null))) {
     return false;
   }
+  const mine = ++count;
+  saying = mine;
   numberAccess.setPaused(true);
   const listenAgain = () => {
+    if (saying !== mine) {
+      return; // Something else is being said by now.
+    }
+    saying = null;
     if (AppState.currentState !== 'background') {
       numberAccess.setPaused(false);
     }

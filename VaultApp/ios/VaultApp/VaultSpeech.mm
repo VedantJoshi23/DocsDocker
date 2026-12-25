@@ -332,8 +332,55 @@ static const NSTimeInterval kReplaySeconds = 1.5;
 - (AVSpeechUtterance *)utterance:(NSString *)text locale:(NSString *)locale
 {
   AVSpeechUtterance *utterance = [AVSpeechUtterance speechUtteranceWithString:text];
-  utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:locale];
+  NSString *name = [self inUse:[self voiceNames:locale]];
+  utterance.voice = name ? [AVSpeechSynthesisVoice voiceWithIdentifier:name]
+                         : [AVSpeechSynthesisVoice voiceWithLanguage:locale];
+  utterance.rate = AVSpeechUtteranceDefaultSpeechRate * [self rate];
   return utterance;
+}
+
+#pragma mark - Choosing a voice
+
+/// The best ones first, and always in the same order. All of them work without the internet.
+- (NSArray<NSString *> *)voiceNames:(NSString *)locale
+{
+  NSPredicate *fits = [NSPredicate predicateWithFormat:@"language == %@", locale];
+  NSArray *order = @[
+    [NSSortDescriptor sortDescriptorWithKey:@"quality" ascending:NO],
+    [NSSortDescriptor sortDescriptorWithKey:@"identifier" ascending:YES],
+  ];
+  return [[[AVSpeechSynthesisVoice.speechVoices filteredArrayUsingPredicate:fits]
+      sortedArrayUsingDescriptors:order] valueForKey:@"identifier"];
+}
+
+- (NSString *)inUse:(NSArray<NSString *> *)names
+{
+  NSString *chosen = [NSUserDefaults.standardUserDefaults stringForKey:@"voice"];
+  return chosen && [names containsObject:chosen] ? chosen : names.firstObject;
+}
+
+- (float)rate
+{
+  float rate = [NSUserDefaults.standardUserDefaults floatForKey:@"voiceRate"];
+  return rate > 0 ? rate : 1;
+}
+
+- (void)voices:(NSString *)locale resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  NSArray<NSString *> *names = [self voiceNames:locale];
+  resolve(@{@"names" : names, @"chosen" : [self inUse:names] ?: @"", @"rate" : @([self rate])});
+}
+
+- (void)chooseVoice:(NSString *)name rate:(double)rate
+{
+  [NSUserDefaults.standardUserDefaults setObject:name forKey:@"voice"];
+  [NSUserDefaults.standardUserDefaults setFloat:rate forKey:@"voiceRate"];
+}
+
+/// iOS has no page for this that an app can open.
+- (void)downloadVoices:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  reject(@"no_app", @"No page to download voices", nil);
 }
 
 - (void)stopSpeaking

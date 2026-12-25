@@ -1,6 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import type { SpeechEngine } from '../number-access';
-import NativeVaultSpeech from './NativeVaultSpeech';
+import NativeVaultSpeech, { type Voices } from './NativeVaultSpeech';
 
 const LOCALE = 'en-IN';
 
@@ -55,3 +55,22 @@ export const speechEngine: SpeechEngine = {
     NativeVaultSpeech?.stopSpeaking();
   },
 };
+
+/** The voices Vault can speak with, and the one it uses. */
+export const readVoices = async (): Promise<Voices> =>
+  (await NativeVaultSpeech?.voices(LOCALE)) ?? {
+    names: [],
+    chosen: '',
+    rate: 1,
+  };
+
+export const chooseVoice = (name: string, rate: number) =>
+  NativeVaultSpeech?.chooseVoice(name, rate);
+
+/** Opens the phone's page for downloading voices. */
+export async function downloadVoices() {
+  if (!NativeVaultSpeech) {
+    throw new Error('Speech is not available');
+  }
+  await NativeVaultSpeech.downloadVoices();
+}
