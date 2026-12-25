@@ -3664,17 +3664,43 @@ claims:
     notes: "The phone checks and the iPhone unit tests last ran before the Voice setting."
 ```
 
+## EVD-078
+
+```yaml
+id: EVD-078
+type: conversation
+source: "The owner's message of 2026-12-25 after using Vault in noisy places, and the voice names in the phone's log"
+received: 2026-12-25
+summary: "The voice settings work in real use."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-404
+    statement: "The owner tried the voice settings in noisy places on their Nothing phone, and they worked perfectly."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-078]
+    investigation: feature-inventory
+  - id: KC-405
+    statement: "That phone has four Indian English voices from Google that work without the internet."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-078]
+    investigation: technical-architecture
+    notes: "en-in-x-ena-local, en-in-x-enc-local, en-in-x-end-local and en-in-x-ene-local."
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 11 | 95 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 67 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 68 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 80 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 81 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 65 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
