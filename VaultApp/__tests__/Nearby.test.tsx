@@ -242,10 +242,12 @@ test('the map opens large, where it can be moved and zoomed', async () => {
   await press('Nearby');
   await stand(HERE);
   const names = listed();
-  // On the small one a finger scrolls the page, and a press opens the large one.
+  // On the small one a finger scrolls the page.
   const [small] = app.root.findAll(m => m.props.testID === 'Map');
   expect(small.props).toMatchObject({ dragPan: false, touchZoom: false });
-  await act(async () => small.props.onPress());
+  // The library passes the press on a number on to the map as well.
+  expect(small.props.onPress).toBeUndefined();
+  await press('Large map');
   expect(navigation.getCurrentRoute()?.name).toBe('Map');
   expect(bigMap().props).toMatchObject({ dragPan: true, touchZoom: true });
   expect(listed()).toEqual(names);
@@ -260,9 +262,53 @@ test('the map opens large, where it can be moved and zoomed', async () => {
   expect(camera.easeTo).toHaveBeenLastCalledWith(
     expect.objectContaining({ center: [HERE.longitude, HERE.latitude] }),
   );
-  await press(`Map marker 1, ${names[0]}`);
-  expect(navigation.getCurrentRoute()?.name).toBe('Route');
 });
+
+test.each(['small', 'large'])(
+  'a number on the %s map opens its place, and of close ones the nearest',
+  async size => {
+    await launch();
+    await press('Nearby');
+    await stand(HERE);
+    const { pins } = app.root.findAll(m => m.props.pins?.length > 1)[0].props;
+    if (size === 'large') {
+      await press('Large map');
+    }
+    const here = () => navigation.getCurrentRoute();
+    /** The library tells the first marker it finds, and where the finger was. */
+    const touch = async (id: string, spot: Point) => {
+      const marker = app.root
+        .findAll(m => m.props.testID === 'Marker' && m.props.id === id)
+        .at(-1)!;
+      const point = [spot.longitude * 1000, -spot.latitude * 1000];
+      await act(async () => marker.props.onPress({ nativeEvent: { point } }));
+      await wait(100);
+    };
+    const before = here()?.name;
+    await touch(pins[1].id, pins[1]);
+    expect(here()).toMatchObject({
+      name: 'Route',
+      params: { place: pins[1].id },
+    });
+    await press('Back');
+    expect(here()?.name).toBe(before);
+
+    // The finger is on the third number, but in the room around the first.
+    await touch(pins[0].id, pins[2]);
+    expect(here()).toMatchObject({
+      name: 'Route',
+      params: { place: pins[2].id },
+    });
+    await press('Back');
+
+    // The dot for the phone lies over the first number, and then over none.
+    await touch('you', pins[0]);
+    expect(here()).toMatchObject({ params: { place: pins[0].id } });
+    await press('Back');
+    await touch('you', at(90000, 0));
+    expect(here()?.name).toBe(before);
+  },
+);
 
 test('looking around while driving stops the following until it is asked for', async () => {
   await launch();

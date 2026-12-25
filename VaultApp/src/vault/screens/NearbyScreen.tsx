@@ -168,7 +168,6 @@ export function NearbyScreen() {
             label: place.name,
           }))}
           onOpen={run}
-          onPress={() => run('map')}
         >
           <MapButton
             icon={require('../../../assets/images/map-larger.png')}

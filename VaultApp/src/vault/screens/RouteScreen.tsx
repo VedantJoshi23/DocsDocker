@@ -200,7 +200,6 @@ function Shown({ place }: { place: Place }) {
           you={plan?.problem === 'outside' ? null : start}
           pins={pins}
           line={line}
-          onPress={large.run}
         >
           <MapButton
             icon={require('../../../assets/images/map-larger.png')}

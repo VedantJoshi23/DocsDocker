@@ -109,8 +109,8 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
         buildConfigField "String", "SERVER_URL", "\"${server.url ?: ''}\""
         buildConfigField "String", "SERVER_KEY", "\"${server.key ?: ''}\""
         manifestPlaceholders["appLabel"] = storageCheck ? "Vault test, do not open" : "@string/app_name"

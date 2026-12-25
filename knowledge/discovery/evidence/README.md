@@ -3249,6 +3249,7 @@ claims:
     confidence: 95
     evidence_ids: [EVD-065]
     investigation: feature-inventory
+    superseded_by: KC-384
   - id: KC-367
     statement: "Logging out takes the vault, its key, the vaults of relatives, the emergency card and the reminders off the phone. Vault refuses while anything has not reached the account. Another account can then be used on the phone."
     status: fact
@@ -3396,6 +3397,66 @@ claims:
     evidence_ids: [EVD-069]
     investigation: repo-structure
     notes: "The phone checks last ran before the last two changes, which have no Android code in them."
+    superseded_by: KC-385
+```
+
+## EVD-070
+
+```yaml
+id: EVD-070
+type: conversation
+source: "The owner's messages of 2026-12-25 on logging out, version 1.0 and the numbers on the map"
+received: 2026-12-25
+summary: "One works, one does not."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-381
+    statement: "Logging out the other phones worked for the owner on both devices. The owner called this version ready for Android phones; it is tagged android-v1.0."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-070]
+    investigation: feature-inventory
+  - id: KC-382
+    statement: "A tap on a number selects that place, on the small map and on the large one. Only the button for the full screen opens the large map."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-070]
+    investigation: feature-inventory
+```
+
+## EVD-071
+
+```yaml
+id: EVD-071
+type: code
+source: "VaultApp 1.1 and the source of its map library, tried on an emulator without any real data, 2026-12-25"
+received: 2026-12-25
+summary: "Why the numbers did not work, and how they do now."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-383
+    statement: "The numbers on the map never heard a finger on a real phone: the map library puts them in a holder without a size, and React Native finds nothing in it. The library reports the tap on the marker itself, and passes it on to the map. Vault now listens to that report."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-071]
+    investigation: technical-architecture
+    notes: "Read in the source of both. The tests before called the number directly and could not notice."
+  - id: KC-384
+    statement: "The small maps stay still, because a moving one would catch the finger that scrolls the page. The button opens a large map that can be moved and zoomed, also by number and voice. While driving, the map can be moved too, and follows the phone again when asked. Of numbers close together, the one nearest to the finger opens."
+    status: fact
+    confidence: 96
+    evidence_ids: [EVD-070, EVD-071]
+    investigation: technical-architecture
+    notes: "All six numbers were tapped on both maps on the emulator, two pairs of them overlapping, and each opened its own place."
+  - id: KC-385
+    statement: "The app has 129 TypeScript source files, 323 automated tests, 28 Android unit tests, 94 checks of the server's rules and 18 checks for a real phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-071]
+    investigation: repo-structure
+    notes: "The phone checks last ran before the last three changes, which have no Android code in them."
 ```
 
 ## Investigation coverage
@@ -3404,11 +3465,11 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 60 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 61 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 76 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 78 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |

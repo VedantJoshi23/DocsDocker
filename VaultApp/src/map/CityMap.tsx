@@ -14,7 +14,7 @@ import React, {
   type ReactNode,
   type Ref,
 } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { BlueprintBox } from '../components/BlueprintBox';
 import { FigureChip } from '../components/FigureChip';
 import { Txt } from '../components/Txt';
@@ -61,8 +61,6 @@ interface Props {
   onTouched?: () => void;
   /** Lets the person choose a point: tells where the middle is, under a cross. */
   onMove?: (middle: Point) => void;
-  /** Somewhere on a still map was pressed. */
-  onPress?: () => void;
   /** Where a movable map starts. */
   startAt?: Point | null;
   /** Buttons, one below the other at the right. */
@@ -86,7 +84,6 @@ export function CityMap({
   free = false,
   onTouched,
   onMove,
-  onPress,
   startAt = null,
   children,
 }: Props) {
@@ -108,6 +105,29 @@ export function CityMap({
         duration: PRESS_MS,
       }),
   }));
+
+  /**
+   * The room for the finger is larger than the number, so that of two close
+   * numbers one lies over the other. The number nearest to the finger counts.
+   */
+  const choose = async ([x, y]: [number, number], pressed?: Pin) => {
+    let chosen = pressed;
+    try {
+      const spots = await Promise.all(
+        pins.map(pin => map.current!.project(lngLat(pin))),
+      );
+      const far = spots.map(([left, top]) => Math.hypot(left - x, top - y));
+      const least = Math.min(...far);
+      if (least < space.minTarget) {
+        chosen = pins[far.indexOf(least)];
+      }
+    } catch {
+      // The one that got the press is a good guess.
+    }
+    if (chosen) {
+      onOpen?.(chosen.id);
+    }
+  };
 
   const shape = useMemo(
     (): GeoJSON.Feature => ({
@@ -151,7 +171,6 @@ export function CityMap({
           doubleTapHoldZoom={!still}
           touchRotate={false}
           touchPitch={false}
-          onPress={onPress}
           onRegionWillChange={e => {
             if (e.nativeEvent.userInteraction) {
               onTouched?.();
@@ -207,25 +226,38 @@ export function CityMap({
             </GeoJSONSource>
           ) : null}
           {pins.map(pin => (
-            <Marker key={pin.id} id={pin.id} lngLat={lngLat(pin)}>
-              <Pressable
+            // Only the marker itself hears of a finger: React Native does not find
+            // what is in it, because the library's holder around it has no size.
+            <Marker
+              key={pin.id}
+              id={pin.id}
+              lngLat={lngLat(pin)}
+              onPress={e => choose(e.nativeEvent.point, pin)}
+            >
+              <View
+                accessible
                 accessibilityRole="button"
                 accessibilityLabel={
                   pin.n === null
                     ? `Map marker, ${pin.label}`
                     : `Map marker ${pin.n}, ${pin.label}`
                 }
-                onPress={() => onOpen?.(pin.id)}
+                accessibilityActions={[{ name: 'activate' }]}
+                onAccessibilityAction={() => onOpen?.(pin.id)}
                 style={styles.target}
               >
                 <View style={styles.pin}>
                   {pin.n !== null && <Txt style={styles.pinLabel}>{pin.n}</Txt>}
                 </View>
-              </Pressable>
+              </View>
             </Marker>
           ))}
           {you && !onMove ? (
-            <Marker id="you" lngLat={lngLat(you)}>
+            <Marker
+              id="you"
+              lngLat={lngLat(you)}
+              onPress={e => choose(e.nativeEvent.point)}
+            >
               <View accessibilityLabel="You are here" style={styles.you} />
             </Marker>
           ) : null}

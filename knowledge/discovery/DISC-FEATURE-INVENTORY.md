@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.7.1
+version: 0.7.2
 status: Draft
 owner: Architecture
 reviewers:
@@ -183,7 +183,8 @@ Part of the plan in `ADR-0002` (KC-262):
 Asked for by the owner after trying the app (KC-364):
 
 - **Codes for relatives** can be sent, and chosen from the photos (KC-365).
-- **The map** opens large, and can then be moved and zoomed (KC-366).
+- **The map** opens large with its button, and can then be moved and zoomed. A tap on a number opens that
+  place, on the small map and on the large one (KC-382, KC-384).
 - **Logging out** takes the vault off the phone, once all of it is in the account (KC-367).
 
 ## Review

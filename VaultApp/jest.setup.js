@@ -227,8 +227,16 @@ jest.mock('./src/native/NativeVaultRoutes', () => {
 jest.mock('@maplibre/maplibre-react-native', () => {
   const { createElement, useImperativeHandle } = require('react');
   const { View } = require('react-native');
-  const phone = { zoomTo: jest.fn(), easeTo: jest.fn() };
-  const handles = { Map: { getZoom: async () => 12 }, Camera: phone };
+  const phone = {
+    zoomTo: jest.fn(),
+    easeTo: jest.fn(),
+    // A thousand points for each degree, and north is up.
+    map: {
+      getZoom: async () => 12,
+      project: async ([lng, lat]) => [lng * 1000, -lat * 1000],
+    },
+  };
+  const handles = { Map: phone.map, Camera: phone };
   const part = name => {
     const Part = ({ children, ref, ...props }) => {
       useImperativeHandle(ref, () => handles[name]);
