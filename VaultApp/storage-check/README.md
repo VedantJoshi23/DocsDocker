@@ -22,6 +22,8 @@ It writes a text and a 10 MB file, then checks that:
 - a route between two public places is worked out from the road data in the app (`RouteCheck.kt`);
 - the map in the app is drawn, without a screen or the internet (`MapCheck.kt`);
 - each made-up document in `phone-checks/samples` is read correctly (`DocumentCheck.kt`);
+- a relative's code is still read after the picture was made smaller, squeezed, tilted or put into a
+  larger photo (`CodeCheck.kt`);
 - neither the text nor the key is in any file the app left on the phone. An unencrypted file is
   searched too, to show that the search works.
 

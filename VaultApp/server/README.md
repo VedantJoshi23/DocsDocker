@@ -30,8 +30,9 @@ works on one phone only.
 
 1. The relative needs an account of their own (step 3 above) and Vault on their own phone. They
    fill in their name, write down their 12 words and sign in.
-2. On their phone: **Home → My family → Show my code**.
-3. On the owner's phone: **Home → My family → Let someone see my vault**, and scan the code.
+2. On their phone: **Home → My family → Show or send my code**.
+3. On the owner's phone: **Home → My family → Let someone see my vault**, and scan the code. If it
+   was sent as a picture, press **Choose their code from my photos** instead.
 4. The vault appears on the relative's Home within a few minutes, or at once with **Compare now**.
 
 The first time somebody shares, every entry of theirs is sent once more, this time signed. All of
@@ -43,7 +44,9 @@ their own phones need this version of Vault by then: older ones can no longer se
 - When sharing ends, the server hands out nothing more, and Vault takes the copy off the relative's
   phone the next time it is online. The keys stay the same, so a changed app could keep what it
   already had.
-- The code can be photographed without harm. It lets nobody in; it only says who somebody is.
+- The code can be sent without harm. It lets nobody in; it only says who somebody is.
+- Anybody can write a name in a code. Before sharing with one that came as a picture, be sure who
+  sent it: the vault goes to whoever made the code.
 
 ## Deleting a document
 

@@ -178,6 +178,8 @@ dependencies {
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     testImplementation("junit:junit:4.13.2")
 
+    // A relative's code in a picture that was sent. Read on the phone too.
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
     // Signatures for family sharing, and the camera screen that reads a relative's code.
     // The reader for PDFs brings an older Bouncy Castle, which this replaces.
     implementation("org.bouncycastle:bcprov-jdk15to18:1.87")

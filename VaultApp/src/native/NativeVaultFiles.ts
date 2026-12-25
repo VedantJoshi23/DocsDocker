@@ -51,6 +51,13 @@ export interface Spec extends TurboModule {
   details(file: ArrayBuffer, password: string): Promise<FoundDetails>;
   /** Opens the phone's share menu. */
   share(file: ArrayBuffer, name: string): Promise<void>;
+  /** The same for a QR code. `rows` has a 1 for every dark square, and `words` go below it. */
+  shareCode(rows: string[], words: string, name: string): Promise<void>;
+  /**
+   * Lets the person choose a picture, and answers what the QR codes in it say.
+   * Null if they backed out.
+   */
+  pickCode(): Promise<string[] | null>;
 
   /** Copies backup.tmp to a place the person chooses, and reads it back to compare. */
   saveBackup(name: string): Promise<boolean>;

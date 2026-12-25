@@ -9,6 +9,7 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { SectionEyebrow } from '../../components/SectionEyebrow';
 import { Txt } from '../../components/Txt';
 import { openedStorage } from '../../lock/lockStore';
+import files from '../../native/NativeVaultFiles';
 import native from '../../native/NativeVaultSync';
 import type { Target } from '../../number-access';
 import { syncNow, useSync } from '../../sync/sync';
@@ -32,6 +33,8 @@ export function FamilyScreen() {
   const owner = people.find(p => p.owner);
   const lookedAfter = people.filter(p => !p.owner).map(p => p.name);
   const [found, setFound] = useState<Code | null>(null);
+  /** It came as a picture, so nobody saw whose phone it was on. */
+  const [sent, setSent] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
   const scan = async () => {
@@ -45,14 +48,31 @@ export function FamilyScreen() {
       );
       return;
     }
-    if (text === null) {
-      return;
+    if (text !== null) {
+      setSent(false);
+      look(readCode(text), 'That is not a code from Vault.');
     }
-    const code = readCode(text);
+  };
+  const choosePicture = async () => {
+    setNote(null);
+    try {
+      const texts = await files!.pickCode();
+      if (texts) {
+        setSent(true);
+        look(
+          texts.map(readCode).find(code => code !== null) ?? null,
+          'There is no code from Vault in that picture. Please choose the picture that your relative sent you.',
+        );
+      }
+    } catch {
+      setNote('That picture could not be opened. Please choose another.');
+    }
+  };
+  const look = (code: Code | null, otherwise: string) => {
     if (!code) {
-      setNote('That is not a code from Vault.');
+      setNote(otherwise);
     } else if (code.account === account) {
-      setNote('That is your own code. Please scan the one of your relative.');
+      setNote('That is your own code. Vault needs the one of your relative.');
     } else if (relatives.some(r => r.account === code.account)) {
       setNote(`${code.name} can already see your vault.`);
     } else {
@@ -114,8 +134,14 @@ export function FamilyScreen() {
           run: scan,
         },
         {
+          id: 'picture',
+          label: 'Choose their code from my photos',
+          kicker: 'OPENING',
+          run: choosePicture,
+        },
+        {
           id: 'code',
-          label: 'Show my code',
+          label: 'Show or send my code',
           kicker: 'OPENING',
           run: () => open({ name: 'Code' }),
         },
@@ -223,6 +249,11 @@ export function FamilyScreen() {
             <Txt accessibilityLiveRegion="assertive" style={styles.question}>
               {`Let ${found.name} see your vault?`}
             </Txt>
+            {sent && (
+              <Txt style={body(17, { strong: true })}>
+                {`This code came as a picture. Anybody can write a name in one, so share only if ${found.name} sent it to you. If you are not sure, call and ask.`}
+              </Txt>
+            )}
             <Txt style={body(17)}>
               They will see your documents, with the numbers printed on them,
               your emergency details and your trusted contacts.
@@ -269,8 +300,9 @@ export function FamilyScreen() {
         )}
         {ready && !found && (
           <Txt style={body(16, { color: colors.ink60 })}>
-            To let someone see your vault, scan the code on their phone. To see
-            theirs, show them yours.
+            To let someone see your vault, scan the code on their phone, or
+            choose the picture of it that they sent you. To see theirs, show or
+            send them yours.
           </Txt>
         )}
       </View>

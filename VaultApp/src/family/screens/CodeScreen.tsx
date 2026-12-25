@@ -1,18 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Button } from '../../components/Button';
 import { PrimaryAction } from '../../components/PrimaryAction';
 import { Screen } from '../../components/Screen';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { Txt } from '../../components/Txt';
+import files from '../../native/NativeVaultFiles';
 import type { Target } from '../../number-access';
 import { body, colors, space } from '../../theme';
+import { say, useMessage } from '../../vault/message';
 import { goBack, open } from '../../vault/navigate';
 import { usePeople } from '../../vault/people';
 import { useFormTargets } from '../../vault/useFormTargets';
 import { myCode } from '../family';
-import { QrCode } from '../QrCode';
+import { QrCode, squaresOf } from '../QrCode';
 
 const LARGEST = 420;
+
+/** Hands the code to another app as a picture. Nothing is written to the phone. */
+async function send(code: string, name: string) {
+  try {
+    await files!.shareCode(
+      squaresOf(code),
+      `${name}\nTo let me see your vault, open My family in Vault and choose this picture.`,
+      `Vault code of ${name}.png`,
+    );
+  } catch {
+    say('The code could not be sent.');
+  }
+}
 
 /** Shown to a relative who wants to share their vault with this person. */
 export function CodeScreen() {
@@ -31,8 +47,23 @@ export function CodeScreen() {
     };
   }, [owner]);
 
+  const message = useMessage(s => s.message);
   const targets: Target[] = owner
-    ? [{ id: 'done', label: 'Done', kicker: 'CHOOSING', run: goBack }]
+    ? [
+        ...(code
+          ? [
+              {
+                id: 'send',
+                label: 'Send my code',
+                kicker: 'OPENING' as const,
+                run: () => {
+                  send(code, owner.name);
+                },
+              },
+            ]
+          : []),
+        { id: 'done', label: 'Done', kicker: 'CHOOSING', run: goBack },
+      ]
     : [
         {
           id: 'person',
@@ -47,13 +78,13 @@ export function CodeScreen() {
     <Screen>
       <ScreenHeader
         title="My code"
-        meta="FOR A RELATIVE TO SCAN"
+        meta={message ?? 'FOR A RELATIVE'}
         onBack={goBack}
       />
       <View style={styles.block}>
         <Txt style={body(17)}>
           {owner
-            ? 'On their phone, your relative opens My family and presses “Let someone see my vault”. Then they scan this code.'
+            ? 'On their phone, your relative opens My family and presses “Let someone see my vault”. Then they scan this code. If they are not with you, send it to them.'
             : 'Please fill in your name first, so that your relative sees whose code it is.'}
         </Txt>
         {owner && code && (
@@ -66,20 +97,30 @@ export function CodeScreen() {
             <Txt style={body(19, { strong: true })}>{owner.name}</Txt>
           </View>
         )}
-        {targets.map(({ id, label, run }) => (
-          <PrimaryAction
-            key={id}
-            label={label.toUpperCase()}
-            n={numberOf(id)}
-            size={18}
-            onPress={run}
-          />
-        ))}
+        {targets.map(({ id, label, run }, i) =>
+          i === 0 ? (
+            <PrimaryAction
+              key={id}
+              label={label.toUpperCase()}
+              n={numberOf(id)}
+              size={18}
+              onPress={run}
+            />
+          ) : (
+            <Button
+              key={id}
+              label={label.toUpperCase()}
+              n={numberOf(id)}
+              variant="secondary"
+              size={17}
+              onPress={run}
+            />
+          ),
+        )}
         {owner && (
           <Txt style={body(16, { color: colors.ink60 })}>
-            The code opens nothing of yours. If your relative lives far away,
-            you can send them a photo of it, and they scan it from another
-            screen.
+            The code opens nothing of yours. Your relative can keep the picture
+            among their photos and choose it from there.
           </Txt>
         )}
       </View>

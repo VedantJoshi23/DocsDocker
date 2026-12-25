@@ -15,6 +15,7 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ArrayBuffer
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReadableArray
 import com.vaultapp.specs.NativeVaultFilesSpec
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -32,7 +33,7 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
 
   private val worker = Executors.newSingleThreadExecutor()
   @Volatile private var fetched: ByteArray? = null
-  /** Waits for the person to choose where a backup goes or comes from. */
+  /** Waits for the person to choose a place for a backup, a backup, or a picture of a code. */
   private var choosing: Promise? = null
 
   init {
@@ -52,9 +53,7 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
     val photos = what == "photo"
     val intent =
         if (photos) {
-          val onlyPictures =
-              PickVisualMediaRequest.Builder().setMediaType(PickVisualMedia.ImageOnly).build()
-          PickVisualMedia().createIntent(context, onlyPictures)
+          pickPicture()
         } else {
           Intent(Intent.ACTION_OPEN_DOCUMENT)
               .addCategory(Intent.CATEGORY_OPENABLE)
@@ -70,6 +69,14 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
     }
   }
 
+  /** Android shows the photos itself, and Vault gets only the one that is chosen. */
+  private fun pickPicture(): Intent =
+      PickVisualMedia()
+          .createIntent(
+              context,
+              PickVisualMediaRequest.Builder().setMediaType(PickVisualMedia.ImageOnly).build(),
+          )
+
   override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
     val uri =
         (data?.data ?: data?.clipData?.getItemAt(0)?.uri).takeIf { resultCode == Activity.RESULT_OK }
@@ -81,6 +88,14 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
         if (requestCode == SAVE_BACKUP) putAway(working(BACKUP), uri)
         else copy({ context.contentResolver.openInputStream(uri) }, { working(RESTORE).outputStream() })
         true
+      }
+    }
+    if (requestCode == PICK_CODE) {
+      val promise = choosing ?: return
+      choosing = null
+      if (uri == null) return promise.resolve(null)
+      return work(promise) {
+        Arguments.createArray().apply { CodePicture.read(context, contents(uri)).forEach(::pushString) }
       }
     }
     if (uri == null) return
@@ -112,8 +127,10 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
           promise,
       )
 
+  override fun pickCode(promise: Promise) = choose(pickPicture(), PICK_CODE, promise)
+
   private fun choose(intent: Intent, code: Int, promise: Promise) {
-    choosing?.resolve(false)
+    choosing?.resolve(null)
     choosing = promise
     try {
       val activity = context.currentActivity ?: throw ActivityNotFoundException()
@@ -210,17 +227,31 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
     work(promise) {
       val pdf = Document.isPdf(bytes)
       val type = if (pdf) "application/pdf" else Document.pictureType(bytes)
-      val uri = SharedFile.offer(context, name, type, bytes)
-      val send =
-          Intent(Intent.ACTION_SEND)
-              .setType(type)
-              .putExtra(Intent.EXTRA_STREAM, uri)
-              .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      send.clipData = ClipData.newRawUri(name, uri)
-      val activity = context.currentActivity ?: throw Refused("closed")
-      activity.startActivity(Intent.createChooser(send, null))
-      null
+      send(name, type, bytes)
     }
+  }
+
+  override fun shareCode(rows: ReadableArray, words: String, name: String, promise: Promise) {
+    val squares = List(rows.size()) { rows.getString(it).orEmpty() }
+    work(promise) {
+      val png = ByteArrayOutputStream()
+      CodePicture.draw(squares, words).compress(Bitmap.CompressFormat.PNG, 100, png)
+      send(name, "image/png", png.toByteArray())
+    }
+  }
+
+  /** The phone's share menu. */
+  private fun send(name: String, type: String, bytes: ByteArray): Any? {
+    val uri = SharedFile.offer(context, name, type, bytes)
+    val send =
+        Intent(Intent.ACTION_SEND)
+            .setType(type)
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    send.clipData = ClipData.newRawUri(name, uri)
+    val activity = context.currentActivity ?: throw Refused("closed")
+    activity.startActivity(Intent.createChooser(send, null))
+    return null
   }
 
   private fun ArrayBuffer.copy(): ByteArray {
@@ -273,6 +304,7 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
     const val PICK_FILE = 7102
     const val SAVE_BACKUP = 7103
     const val CHOOSE_BACKUP = 7104
+    const val PICK_CODE = 7105
     const val BACKUP = "backup.tmp"
     const val RESTORE = "restore.tmp"
     const val MAX_BYTES = 20 * 1024 * 1024
