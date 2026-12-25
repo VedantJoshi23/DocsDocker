@@ -17,7 +17,10 @@ interface CondOptions {
   height?: number;
 }
 
-/** Barlow Condensed 600 — headings, titles, numerals, button labels. */
+/**
+ * Barlow Condensed 600 — headings, titles, numerals, button labels. The font needs
+ * a height of 1.2: with less, Android cuts off the bottom of g, p and y.
+ */
 export function cond(
   size: number,
   { color = colors.text, height = 1.2 }: CondOptions = {},

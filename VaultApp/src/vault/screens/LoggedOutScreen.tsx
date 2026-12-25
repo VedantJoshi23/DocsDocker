@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     ...mono(10, { color: colors.onDark, tracking: 0.14, height: 1.55 }),
     opacity: 0.7,
   },
-  title: { ...cond(30, { color: colors.onDark, height: 1.05 }), marginTop: 8 },
+  title: { ...cond(30, { color: colors.onDark }), marginTop: 8 },
   text: {
     ...body(16, { color: colors.onDark, height: 1.5 }),
     marginTop: 8,

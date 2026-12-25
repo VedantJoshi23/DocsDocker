@@ -271,6 +271,12 @@ export function SyncScreen() {
             {shown}
           </Txt>
         )}
+        {sync.othersOut && !asking && (
+          <Txt accessibilityLiveRegion="polite" style={styles.note}>
+            Your other phones are logged out. Each one closes the vault when it
+            next compares.
+          </Txt>
+        )}
         {sync.unreadable > 0 && (
           <Txt style={body(17)}>
             {`${sync.unreadable} entries in your account could not be read and were left out.`}

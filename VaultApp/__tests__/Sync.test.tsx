@@ -12,7 +12,7 @@ import { useCards } from '../src/emergency/card';
 import { closeVault, useLock } from '../src/lock/lockStore';
 import reminders from '../src/native/NativeVaultReminders';
 import type { SentChange } from '../src/sync/server';
-import { useSync } from '../src/sync/sync';
+import { syncNow, useSync } from '../src/sync/sync';
 import { makeWords, useBackup, wordsAreWritten } from '../src/vault/backup';
 import { open } from '../src/vault/navigate';
 import { savePerson, usePeople } from '../src/vault/people';
@@ -34,6 +34,8 @@ const server = {
   /** Another phone ended this one's sign-in. `late`: the pass has run out too. */
   revoked: null as null | 'now' | 'late',
   loggedOut: [] as string[],
+  /** What happens while an answer is on its way. */
+  slow: null as null | Promise<void>,
 };
 const lock = (keychain as unknown as { phone: object }).phone;
 const disk = (sqlite as unknown as { phone: { files: Map<string, unknown> } })
@@ -123,6 +125,7 @@ beforeEach(() => {
     offline: false,
     revoked: null,
     loggedOut: [],
+    slow: null,
   });
   disk.files.clear();
   Object.defineProperty(globalThis, 'crypto', {
@@ -145,7 +148,12 @@ beforeEach(() => {
     if (server.offline) {
       throw new Error('no network');
     }
+    await server.slow;
     if (path.startsWith('auth/v1/logout')) {
+      // As the real one does: only a living sign-in can end the others.
+      if (server.revoked) {
+        return reply(403, { error_code: 'session_not_found' });
+      }
       server.loggedOut.push(path.split('scope=')[1]);
       return reply(204);
     }
@@ -411,6 +419,52 @@ test('the other phones can be logged out from here', async () => {
   expect(server.loggedOut).toHaveLength(1);
   expect(shows('The server could not be reached.')).toBe(true);
 });
+
+test('they are logged out even if Vault is just comparing', async () => {
+  await start('one');
+  await writeWords();
+  await signIn();
+  await press('LOG OUT MY OTHER PHONES');
+  let goOn = () => {};
+  server.slow = new Promise(resolve => (goOn = resolve));
+  await act(async () => {
+    syncNow();
+  });
+  await press('LOG OUT MY OTHER PHONES');
+  expect(server.loggedOut).toEqual([]);
+  goOn();
+  await settle();
+  expect(server.loggedOut).toEqual(['others']);
+  expect(shows('Your other phones are logged out')).toBe(true);
+});
+
+test.each([false, true])(
+  'a phone that was logged out itself cannot do it, and says why (ended meanwhile: %s)',
+  async meanwhile => {
+    await start('one');
+    await writeWords();
+    await signIn();
+    await press('LOG OUT MY OTHER PHONES');
+    if (meanwhile) {
+      const really = globalThis.fetch;
+      globalThis.fetch = jest.fn(async (url: any, init: any) => {
+        if (String(url).includes('logout')) {
+          server.revoked = 'now';
+        }
+        return really(url, init);
+      });
+    } else {
+      server.revoked = 'now';
+    }
+    await press('LOG OUT MY OTHER PHONES');
+    expect(server.loggedOut).toEqual([]);
+    expect(shows('This phone was logged out')).toBe(true);
+    await type('Password', 'right');
+    server.revoked = null;
+    await press('SIGN IN');
+    expect(shows('This phone was logged out')).toBe(false);
+  },
+);
 
 test('a server that is not prepared is explained, and nothing changes', async () => {
   server.prepared = false;

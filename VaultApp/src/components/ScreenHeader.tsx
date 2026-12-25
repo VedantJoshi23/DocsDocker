@@ -26,10 +26,7 @@ export function ScreenHeader({ title, titleSize = 22, meta, onBack }: Props) {
         onPress={onBack}
       />
       <View style={styles.text}>
-        <Txt
-          accessibilityRole="header"
-          style={cond(titleSize, { height: 1.1 })}
-        >
+        <Txt accessibilityRole="header" style={cond(titleSize)}>
           {title}
         </Txt>
         <Txt accessibilityLiveRegion="polite" style={styles.meta}>

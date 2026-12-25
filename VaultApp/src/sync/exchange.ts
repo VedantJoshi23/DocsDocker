@@ -98,6 +98,14 @@ export const keepSession = (
       : ["DELETE FROM setting WHERE name = 'logged_out'"],
   ]);
 
+/** Closes the vault here if the error says that another phone logged this one out. */
+export async function noteEnd(storage: Storage, error: unknown) {
+  if (error instanceof ServerError && error.trouble === 'loggedOut') {
+    await keepSession(storage, null, true);
+  }
+  return error;
+}
+
 export const keepAccount = (
   storage: Storage,
   email: string,
@@ -217,18 +225,7 @@ export async function exchange(
       if (error instanceof ServerError && error.trouble === 'signedOut') {
         await keepSession(storage, null);
       }
-      throw error;
-    }
-  };
-  /** Before anything is sent or fetched. */
-  const mayGoOn = async () => {
-    try {
-      await signedIn(checkSession);
-    } catch (error) {
-      if (error instanceof ServerError && error.trouble === 'loggedOut') {
-        await keepSession(storage, null, true);
-      }
-      throw error;
+      throw await noteEnd(storage, error);
     }
   };
   /** Renews the sign-in when it runs out, once for each request. */
@@ -581,7 +578,10 @@ export async function exchange(
     read: after => signedIn(access => readChanges(access, after, PAGE)),
     send: changes => signedIn(access => addChanges(access, changes)),
   };
-  await mayGoOn();
+  // Before anything is sent or fetched.
+  await signedIn(checkSession).catch(async error => {
+    throw await noteEnd(storage, error);
+  });
   if (!account.watching) {
     await pull(storage, own, true);
     await startNoting(storage, id, keys);

@@ -180,6 +180,9 @@ export async function endSessions(session: string, whose: 'local' | 'others') {
     'POST',
     { session },
   );
+  if (wasEnded(answer)) {
+    throw new ServerError('loggedOut', status);
+  }
   if (status !== 204 && status !== 200) {
     throw new ServerError(troubleOf(status, answer), status);
   }

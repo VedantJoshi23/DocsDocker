@@ -24,6 +24,7 @@ import {
   howMuchIsLeft,
   keepAccount,
   keepSession,
+  noteEnd,
   readAccount,
 } from './exchange';
 import { keyOfWords, lock, newKeys, unlock, type Keys } from './lockbox';
@@ -63,6 +64,8 @@ interface SyncState {
   /** Deleted documents that the server still has. */
   toErase: number;
   problem: Problem | null;
+  /** The other phones were just logged out from here. */
+  othersOut: boolean;
   /** Entries on the server that could not be read. */
   unreadable: number;
   /** Whether the server can do family sharing. Null until it was asked. */
@@ -84,6 +87,7 @@ const nothing: SyncState = {
   toFetch: 0,
   toErase: 0,
   problem: null,
+  othersOut: false,
   unreadable: 0,
   family: null,
   erases: null,
@@ -225,10 +229,12 @@ async function carryOn() {
 }
 
 async function trying(work: () => Promise<Problem | void>) {
+  // It compares by itself at any moment. That must not swallow what they asked for.
+  await running;
   if (useSync.getState().busy) {
     return;
   }
-  useSync.setState({ busy: true, problem: null });
+  useSync.setState({ busy: true, problem: null, othersOut: false });
   let problem: Problem | null = null;
   try {
     problem = (await work()) ?? null;
@@ -333,12 +339,19 @@ export const logOut = () =>
 /** For a phone that was lost or given away. */
 export const logOutOthers = () =>
   trying(async () => {
-    const { session } = await compareFirst(openedStorage());
+    const storage = openedStorage();
+    const { session, loggedOut } = await compareFirst(storage);
     if (!session) {
-      return 'signedOut';
+      return loggedOut ? 'loggedOut' : 'signedOut';
     }
-    await endSessions(session.access, 'others');
-    say('Your other phones are logged out');
+    try {
+      await endSessions(session.access, 'others');
+    } catch (error) {
+      await noteEnd(storage, error);
+      await look(storage);
+      throw error;
+    }
+    useSync.setState({ othersOut: true });
   });
 
 /** Exchanges by itself while the vault is open, and never while it is closed. */

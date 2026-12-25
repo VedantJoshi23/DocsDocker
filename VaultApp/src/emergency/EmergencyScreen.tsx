@@ -256,7 +256,7 @@ export function EmergencyScreen() {
 
 const styles = StyleSheet.create({
   block: { paddingTop: 16, paddingHorizontal: space.screenX },
-  position: { ...cond(24, { height: 1.15 }), marginTop: 8, marginBottom: 6 },
+  position: { ...cond(24), marginTop: 8, marginBottom: 6 },
   unknown: { ...body(17, { height: 1.4 }), marginVertical: 8 },
   empty: { ...body(16, { color: colors.ink60 }), paddingVertical: 10 },
   change: { marginTop: 12 },

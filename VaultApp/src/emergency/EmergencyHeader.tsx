@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     flex: 1,
     opacity: 0.7,
   },
-  name: { ...cond(30, { color: colors.onDark, height: 1.05 }), marginTop: 12 },
+  name: { ...cond(30, { color: colors.onDark }), marginTop: 12 },
   stats: {
     flexDirection: 'row',
     flexWrap: 'wrap',

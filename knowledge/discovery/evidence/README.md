@@ -3309,6 +3309,7 @@ claims:
     evidence_ids: [EVD-067]
     investigation: technical-architecture
     notes: "Read in Supabase's source and tested with a stand-in server. Not yet watched on the real one."
+    superseded_by: KC-376
   - id: KC-372
     statement: "A phone that was logged out keeps its documents, encrypted, until somebody takes the vault off it there. Vault does not erase it by itself, because something on it may not have reached the account."
     status: inference
@@ -3323,6 +3324,78 @@ claims:
     evidence_ids: [EVD-067]
     investigation: repo-structure
     notes: "The phone checks last ran before this change, which has no Android code in it."
+    superseded_by: KC-380
+```
+
+## EVD-068
+
+```yaml
+id: EVD-068
+type: conversation
+source: "The owner's message of 2026-12-25 after trying the logged-out notice"
+received: 2026-12-25
+summary: "Two faults seen on the phones."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-374
+    statement: "Headings lost the bottoms of letters such as g. Comparing did not log out the Nothing phone, nor the emulator."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-068]
+    investigation: feature-inventory
+```
+
+## EVD-069
+
+```yaml
+id: EVD-069
+type: code
+source: "VaultApp and Supabase's own sign-in server v2.200.0, run on the Mac with made-up accounts, 2026-12-25"
+received: 2026-12-25
+summary: "What the real sign-in server answers, and what Vault does with it."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-375
+    statement: "Supabase lets only a living sign-in end the others: a phone that was itself logged out gets 403 session_not_found, and nothing happens to the other phones. Vault now closes such a phone and says so. Before, it only asked to sign in again."
+    status: fact
+    confidence: 97
+    evidence_ids: [EVD-069]
+    investigation: technical-architecture
+    notes: "Run against the real server software with the app's own code, in both directions, also with a pass that had run out. The hosted project may run another version."
+  - id: KC-376
+    statement: "Supabase ends the other sign-ins at once, but a pass that was given out stays good for up to an hour. Vault therefore asks before every compare whether its sign-in still exists. A phone that was logged out covers the whole vault until the person signs in, also after a restart and without the internet."
+    status: fact
+    confidence: 96
+    evidence_ids: [EVD-069]
+    investigation: technical-architecture
+  - id: KC-377
+    statement: "What the person asks for on the account screen waits for a compare that is running. Before, it was dropped without a word."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-069]
+    investigation: technical-architecture
+  - id: KC-378
+    statement: "On the owner's phones the likely reason was that the emulator still had the version without this check, and that its own sign-in had been ended first."
+    status: inference
+    confidence: 75
+    evidence_ids: [EVD-068, EVD-069]
+    investigation: feature-inventory
+    notes: "The emulator's version was looked up. The order of the presses was not."
+  - id: KC-379
+    statement: "The heading font needs a line height of 1.2 times its size. Headings had 1.05 to 1.15, so Android cut off the bottoms of g, p and y on every screen with such a heading."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-068, EVD-069]
+    investigation: technical-architecture
+  - id: KC-380
+    statement: "The app has 129 TypeScript source files, 321 automated tests, 28 Android unit tests, 94 checks of the server's rules and 18 checks for a real phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-069]
+    investigation: repo-structure
+    notes: "The phone checks last ran before the last two changes, which have no Android code in them."
 ```
 
 ## Investigation coverage
@@ -3331,11 +3404,11 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 58 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 60 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 73 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 76 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
