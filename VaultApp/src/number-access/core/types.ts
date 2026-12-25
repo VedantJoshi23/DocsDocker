@@ -13,13 +13,19 @@ export type Kicker =
   | 'CHOOSING'
   | 'PLAYING'
   | 'LINKING'
-  | 'UNLINKING';
+  | 'UNLINKING'
+  | 'TRYING';
 
 /**
  * These reach other people, so silence is never consent: they need a spoken
- * "yes" or a tap on YES, wherever in the app they are.
+ * "yes" or a tap on YES, wherever in the app they are. Trying out one's own
+ * answers asks the same question, and reaches nobody.
  */
-const NEEDS_YES: ReadonlySet<Kicker> = new Set<Kicker>(['CALLING', 'SENDING']);
+const NEEDS_YES: ReadonlySet<Kicker> = new Set<Kicker>([
+  'CALLING',
+  'SENDING',
+  'TRYING',
+]);
 
 export const needsYes = ({ kicker }: { kicker: Kicker }) =>
   NEEDS_YES.has(kicker);
@@ -50,11 +56,15 @@ export interface Command {
   run: () => void;
 }
 
+/** What the listening panel shows. "closed" also stops listening. */
+export type PanelPart = 'keypad' | 'phrases' | 'closed';
+
 export type Resolution =
   | { type: 'target'; heard: string; target: NumberedTarget }
   | { type: 'command'; heard: string; command: Command }
   | { type: 'back'; heard: string }
   | { type: 'emergency'; heard: string }
+  | { type: 'panel'; heard: string; show: PanelPart }
   | { type: 'none'; heard: string };
 
 export interface Pending {

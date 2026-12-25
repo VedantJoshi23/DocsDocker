@@ -6,6 +6,7 @@ import { Txt } from '../components/Txt';
 import { showMine } from '../family/family';
 import { firstName, useShown } from '../family/shown';
 import { body, colors, space } from '../theme';
+import { useHearing } from './hearing';
 import type { ScreenName } from './routes';
 import { tabs } from './tabs';
 
@@ -19,6 +20,7 @@ const OWN_TABS = ['SOS', 'Nearby'];
 
 export function VaultChrome({ screen, toast }: Props) {
   const vault = useShown(s => s.vault);
+  useHearing(s => s.nameFirst); // The hint in the panel depends on it.
   const tab = tabs.find(({ screens }) => screens.includes(screen));
   return (
     <>

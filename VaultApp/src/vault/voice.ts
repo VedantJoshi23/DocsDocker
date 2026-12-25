@@ -2,6 +2,7 @@ import { AppState } from 'react-native';
 import { speechEngine } from '../native/speechEngine';
 import { connectVoice, createNumberAccess } from '../number-access';
 import { showEmergency, useLock } from '../lock/lockStore';
+import { ownWords, namesNeeded } from './hearing';
 import { goBack } from './navigate';
 import { openEmergency, tabCommands } from './tabs';
 
@@ -14,6 +15,8 @@ export const numberAccess = createNumberAccess({
   onEmergency: openEmergency,
   globalCommands: tabCommands,
   getReadbackMs: () => READBACK_MS,
+  getOwnWords: ownWords,
+  getNames: namesNeeded,
 });
 
 connectVoice(numberAccess, speechEngine);

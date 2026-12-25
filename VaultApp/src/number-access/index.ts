@@ -1,3 +1,4 @@
+export { wordsProblem, type OwnWords } from './core/listening';
 export { createNumberAccess, type NumberAccess } from './core/controller';
 export type { SpeechEngine, SpeechListener, VoiceProblem } from './core/speech';
 export { connectVoice } from './core/voiceSession';

@@ -1,4 +1,4 @@
-/** Choosing the voice that Vault speaks with. */
+/** The voice that Vault speaks with, and what it listens for. */
 import * as sqlite from '@op-engineering/op-sqlite';
 import React from 'react';
 import { AppState, Image, Platform } from 'react-native';
@@ -11,6 +11,12 @@ import { Choice } from '../src/components/Choice';
 import { Splash } from '../src/components/Splash';
 import { closeVault, useLock } from '../src/lock/lockStore';
 import native from '../src/native/NativeVaultSpeech';
+import {
+  keepHearing,
+  loadHearing,
+  ownWords,
+  useHearing,
+} from '../src/vault/hearing';
 import { goBack, navigation, open } from '../src/vault/navigate';
 import { numberAccess, sayAloud } from '../src/vault/voice';
 
@@ -211,4 +217,107 @@ test('if the phone cannot be asked, the screen still opens', async () => {
   await show();
   expect(shows('no Indian English voice')).toBe(true);
   expect(selected()).toEqual(['Normal']);
+});
+
+describe('in noisy places', () => {
+  const type = (label: string, text: string) =>
+    act(async () =>
+      app.root
+        .find(n => n.props.label === label && n.props.onChangeText)
+        .props.onChangeText(text),
+    );
+  const state = () => numberAccess.store.getState();
+  const finishSpeaking = async () => {
+    await act(async () => mockPhone.saying.forEach(end => end()));
+    await pass(3000);
+  };
+  const saveWords = async () => {
+    await act(async () => open({ name: 'Hearing' }));
+    await pass(100);
+    await type('Instead of “yes”', 'mango tree');
+    await type('Instead of “no” and “cancel”', 'blue river');
+    await press('SAVE MY WORDS');
+    await pass(100);
+  };
+
+  const forget = () =>
+    act(async () => useHearing.setState({ nameFirst: false, own: null }, true));
+  afterEach(forget);
+
+  test('own words are saved, tried out, and can be given up', async () => {
+    await saveWords();
+    expect(ownWords()).toEqual({
+      yes: 'mango tree',
+      no: 'blue river',
+      usualToo: false,
+    });
+
+    await press('TRY MY WORDS');
+    expect(spoken().at(-1)).toBe('Try my words? Say your words to try.');
+    await finishSpeaking();
+    expect(state().awaitingYes).toBe(true);
+    expect(shows('Say “mango tree” or “blue river”')).toBe(true);
+    await act(async () => numberAccess.submitSpoken('yes'));
+    expect(shows('Your words work')).toBe(false);
+    await act(async () => numberAccess.submitSpoken('mango tree'));
+    expect(shows('Your words work')).toBe(true);
+
+    await press('GO BACK TO YES AND NO');
+    expect(ownWords()).toBeNull();
+  });
+
+  test('words that anyone could say by chance are not taken', async () => {
+    await act(async () => open({ name: 'Hearing' }));
+    await pass(100);
+    await type('Instead of “yes”', 'ok');
+    await type('Instead of “no” and “cancel”', 'blue river');
+    await press('SAVE MY WORDS');
+    expect(shows('two or three words')).toBe(true);
+    expect(ownWords()).toBeNull();
+  });
+
+  test('the choices are back after a restart, before the vault opens', async () => {
+    await saveWords();
+    await press('Only after “Vault”');
+    await pass(100);
+    await forget();
+    await act(async () => loadHearing());
+    expect(useHearing.getState()).toMatchObject({
+      nameFirst: true,
+      own: { yes: 'mango tree' },
+    });
+  });
+
+  test('nothing changes if they cannot be kept', async () => {
+    jest
+      .mocked(keychain.setGenericPassword)
+      .mockRejectedValueOnce(new Error('full'));
+    await saveWords();
+    expect(ownWords()).toBeNull();
+    expect(shows('Nothing was changed')).toBe(true);
+  });
+
+  test('the name comes first everywhere but on the emergency page', async () => {
+    await act(async () => keepHearing({ nameFirst: true }));
+    await act(async () => numberAccess.toggleListening());
+    await act(async () => numberAccess.submitSpoken('info'));
+    expect(state().pending).toBeNull();
+    expect(shows('VAULT')).toBe(true);
+    await act(async () => numberAccess.submitSpoken('vault info'));
+    expect(state().pending?.label).toBe('Info');
+    await act(async () => numberAccess.cancel());
+
+    await act(async () => open({ name: 'Emergency' }));
+    await pass(100);
+    await act(async () => numberAccess.submitSpoken('info'));
+    expect(state().pending?.label).toBe('Info');
+  });
+
+  test('“close” ends listening', async () => {
+    await act(async () => numberAccess.toggleListening());
+    await act(async () => numberAccess.submitSpoken('keypad'));
+    expect(state()).toMatchObject({ keypad: true, listening: true });
+    await act(async () => numberAccess.submitSpoken('close'));
+    expect(state().listening).toBe(false);
+  });
 });

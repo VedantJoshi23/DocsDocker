@@ -1,4 +1,10 @@
 import { createStore } from 'zustand/vanilla';
+import {
+  afterName,
+  beginsOwn,
+  saysEmergency,
+  type OwnWords,
+} from './listening';
 import { numberTargets } from './numbering';
 import { resolve } from './resolve';
 import type { VoiceProblem } from './speech';
@@ -24,6 +30,8 @@ export const CANCEL_WINDOW_MS = 3000;
 export const CANCEL_HOLD_MS = 1000;
 /** ...but talk nearby can hold it back by no more than this. */
 export const CANCEL_HOLD_LIMIT_MS = 3000;
+/** After the name alone, what follows within this time is meant for the app. */
+export const ATTENTION_MS = 8000;
 
 export interface NumberAccessState {
   targets: NumberedTarget[];
@@ -54,6 +62,13 @@ export interface NumberAccessOptions {
   /** Commands accepted on every screen, such as tab names. */
   globalCommands?: readonly Command[];
   getReadbackMs: () => number;
+  /** The person's own answers, if they chose any. */
+  getOwnWords?: () => OwnWords | null;
+  /**
+   * The ways a recogniser writes the name that has to come before a command, or
+   * null if everything heard counts. Answers never need it.
+   */
+  getNames?: () => readonly string[] | null;
 }
 
 const closed = {
@@ -90,6 +105,16 @@ export function createNumberAccess(options: NumberAccessOptions) {
   /** Words heard cannot hold the command back beyond this time. */
   let holdLimit = 0;
   let nextKey = 1;
+  /** The name was said by itself: until then the next words need no name. */
+  let attentiveUntil = 0;
+
+  const ownWords = () => options.getOwnWords?.() ?? null;
+  const names = () => options.getNames?.() ?? null;
+
+  function question() {
+    const own = ownWords();
+    return own ? `Say “${own.yes}” or “${own.no}”` : 'Say yes or no';
+  }
 
   function canHear() {
     const { listening, voiceProblem } = store.getState();
@@ -149,7 +174,7 @@ export function createNumberAccess(options: NumberAccessOptions) {
       );
       store.setState(({ heard }) => ({
         awaitingYes: true,
-        heard: canHear() ? 'Say yes or no' : heard,
+        heard: canHear() ? question() : heard,
       }));
     } else {
       runPending();
@@ -163,14 +188,21 @@ export function createNumberAccess(options: NumberAccessOptions) {
     const runAt = Math.max(now + CANCEL_WINDOW_MS, drainedAt);
     holdLimit = runAt + CANCEL_HOLD_LIMIT_MS;
     timer = setTimeout(runPending, runAt - now);
-    store.setState({ awaitingCancel: true, heard: 'Say “cancel” to stop' });
+    store.setState({
+      awaitingCancel: true,
+      heard: `Say “${ownWords()?.no ?? 'cancel'}” to stop`,
+    });
   }
 
   /** Cancels at once, even on a half-finished phrase. Other talk only waits. */
   function heardInCancelWindow(guesses: string[]) {
-    if (guesses.some(saysCancel)) {
+    const own = ownWords();
+    if (guesses.some(guess => saysCancel(guess, own))) {
       drop('Cancelled');
       return;
+    }
+    if (own && !own.usualToo && !guesses.some(g => beginsOwn(g, own.no))) {
+      return; // Nothing that could still become the person's words.
     }
     const now = Date.now();
     const runAt = Math.max(
@@ -244,16 +276,45 @@ export function createNumberAccess(options: NumberAccessOptions) {
           result.heard,
         );
         break;
+      case 'panel':
+        // Only shows or hides keys, so there is nothing to read back.
+        if (result.show === 'closed') {
+          close();
+        } else {
+          store.setState(({ awaitingYes }) => ({
+            keypad: result.show === 'keypad',
+            heard: awaitingYes ? question() : null,
+          }));
+        }
+        break;
       case 'none':
         // An unrecognised follow-up must not let an earlier command fire.
         drop(`“${result.heard}” — not on this screen`);
     }
   }
 
+  /**
+   * Leaves out what was not said to the app, where a name has to come first.
+   * Null if nothing is left.
+   */
+  function addressed(guesses: string[]): string[] | null {
+    const known = names();
+    if (!known || saysEmergency(guesses[0])) {
+      return guesses;
+    }
+    const rests = guesses.map(guess => afterName(guess, known));
+    if (rests.some(rest => rest !== null)) {
+      return rests.flatMap(rest => rest ?? []);
+    }
+    return Date.now() < attentiveUntil ? guesses : null;
+  }
+
   return {
     store,
     close,
     allCommands,
+    ownWords,
+    names,
     globalCommands: options.globalCommands ?? [],
 
     /** Drops anything pending from the old screen, but keeps listening. */
@@ -300,6 +361,13 @@ export function createNumberAccess(options: NumberAccessOptions) {
       store.setState(s => ({ keypad: !s.keypad }));
     },
 
+    /** Asks about a command that was tapped, as if it had been said. */
+    ask({ label, kicker, run }: Omit<Target, 'id'>) {
+      close();
+      store.setState({ listening: true });
+      confirm({ num: '·', label, kicker, run }, label);
+    },
+
     cancel() {
       drop(null);
     },
@@ -339,7 +407,7 @@ export function createNumberAccess(options: NumberAccessOptions) {
 
     /**
      * Entry point for recognised speech. The recogniser's other guesses count
-     * only if its best one means nothing here, and never as an answer.
+     * only if its best one means nothing here, and never as a plain "yes".
      */
     submitSpoken(text: string, others: string[] = []) {
       const { targets, awaitingYes, awaitingCancel } = store.getState();
@@ -347,33 +415,65 @@ export function createNumberAccess(options: NumberAccessOptions) {
         heardInCancelWindow([text, ...others]);
         return;
       }
-      const answer = awaitingYes ? answerTo(text) : null;
-      if (answer === 'yes') {
-        runPending();
-      } else if (answer === 'no') {
+      const own = ownWords();
+      // The person's own words are rare, so any guess that has them will do.
+      const answers = own
+        ? [text, ...others].map(guess => answerTo(guess, own))
+        : [answerTo(text)];
+      if (awaitingYes && answers.includes('no')) {
         drop('Cancelled');
+        return;
+      }
+      if (awaitingYes && answers.includes('yes')) {
+        runPending();
+        return;
+      }
+      if (awaitingYes && answerTo(text) !== null) {
+        return; // A plain "yes" or "no", which the person switched off.
+      }
+      const meant = addressed([text, ...others]);
+      if (!meant) {
+        return; // Not said to the app.
+      }
+      if (meant.length === 0) {
+        // Only the name.
+        attentiveUntil = Date.now() + ATTENTION_MS;
+        store.setState({
+          heard: awaitingYes ? question() : 'Yes? Say a number or a name',
+        });
+        return;
+      }
+      attentiveUntil = 0;
+      const [best, ...rest] = meant;
+      const result = resolveSpoken(
+        best,
+        targets,
+        allCommands(),
+        awaitingYes ? [] : rest,
+      );
+      if (awaitingYes && result.type === 'none') {
+        // Other talk is not an answer: keep waiting.
+        store.setState({
+          heard: own ? question() : `“${result.heard}” — say yes or no`,
+        });
       } else {
-        const result = resolveSpoken(
-          text,
-          targets,
-          allCommands(),
-          awaitingYes ? [] : others,
-        );
-        if (awaitingYes && result.type === 'none') {
-          // Other talk is not an answer: keep waiting.
-          store.setState({ heard: `“${result.heard}” — say yes or no` });
-        } else {
-          act(result);
-        }
+        act(result);
       }
     },
 
     /** Shows words as they are recognised, before the phrase is finished. */
     hearing(text: string, others: string[] = []) {
-      if (store.getState().awaitingCancel) {
+      const { awaitingCancel, awaitingYes } = store.getState();
+      if (awaitingCancel) {
         heardInCancelWindow([text, ...others]);
-      } else {
-        store.setState({ heard: `“${text}”` });
+        return;
+      }
+      if (awaitingYes && ownWords()) {
+        return; // The words to say stay on the screen.
+      }
+      const [meant] = addressed([text]) ?? [];
+      if (meant) {
+        store.setState({ heard: `“${meant}”` });
       }
     },
 

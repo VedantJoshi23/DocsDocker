@@ -1,3 +1,4 @@
+import { saysOwn, type OwnWords } from './listening';
 import { NUMBER_WORDS, resolve } from './resolve';
 import {
   needsYes,
@@ -17,6 +18,7 @@ const SOUNDS_LIKE: Record<string, string> = {
   for: 'four',
   ate: 'eight',
   oh: 'zero',
+  clothes: 'close',
 };
 
 const LEAD_IN =
@@ -85,9 +87,24 @@ export function resolveSpoken(
 
 /**
  * An answer to "Say yes to call". The whole phrase must be an answer, so that
- * "yes, I told them" in a conversation nearby does not place a call.
+ * "yes, I told them" in a conversation nearby does not place a call. The
+ * person's own words count wherever they are, and may be the only ones.
  */
-export function answerTo(text: string): 'yes' | 'no' | null {
+export function answerTo(
+  text: string,
+  own: OwnWords | null = null,
+): 'yes' | 'no' | null {
+  if (own) {
+    if (saysOwn(text, own.no)) {
+      return 'no';
+    }
+    if (saysOwn(text, own.yes)) {
+      return 'yes';
+    }
+    if (!own.usualToo) {
+      return null;
+    }
+  }
   const said =
     text
       .toLowerCase()
@@ -111,10 +128,11 @@ export function answerTo(text: string): 'yes' | 'no' | null {
  * After "Cancel if wrong." anything that ends in "cancel" counts, because
  * stopping is always safe and there may be talk nearby.
  */
-export function saysCancel(text: string): boolean {
+export function saysCancel(text: string, own: OwnWords | null = null): boolean {
   return (
-    answerTo(text) === 'no' ||
-    /\bcancel(?: (?:it|that|this|please))?[\s.!?]*$/i.test(text)
+    answerTo(text, own) === 'no' ||
+    ((!own || own.usualToo) &&
+      /\bcancel(?: (?:it|that|this|please))?[\s.!?]*$/i.test(text))
   );
 }
 
@@ -135,18 +153,21 @@ const SAY: Record<Kicker, [verb: string, replaces?: string]> = {
   PLAYING: ['Playing', 'listen'],
   LINKING: ['Linking', 'link'],
   UNLINKING: ['Unlinking', 'unlink'],
+  TRYING: ['Trying', 'try'],
 };
 
 /**
  * "Opening Aadhaar card. Cancel if wrong." or "Call Police 1 0 0? Say yes to
  * call." The microphone opens right after the last word, so that word must
  * never be an answer. Without a microphone the first ends in "Cancel?", which
- * is for the button.
+ * is for the button. The person's own words are on the screen, never read out.
  */
 export function readbackText(
   { kicker, label }: Pick<Pending, 'kicker' | 'label'>,
   canHear = true,
+  own: OwnWords | null = null,
 ) {
+  const ownOnly = own !== null && !own.usualToo;
   const [verb, replaces] = SAY[kicker];
   let rest = label;
   if (replaces && label.toLowerCase().startsWith(replaces)) {
@@ -159,10 +180,15 @@ export function readbackText(
   }
   if (needsYes({ kicker }) && replaces) {
     const ask = replaces[0].toUpperCase() + replaces.slice(1);
-    return `${ask} ${rest}? Say yes to ${replaces}.`;
+    return `${ask} ${rest}? Say ${
+      ownOnly ? 'your words' : 'yes'
+    } to ${replaces}.`;
   }
-  const ending = canHear ? 'Cancel if wrong.' : 'Cancel?';
-  return `${[verb, rest].filter(Boolean).join(' ')}. ${ending}`;
+  const doing = `${[verb, rest].filter(Boolean).join(' ')}.`;
+  if (!canHear) {
+    return `${doing} Cancel?`;
+  }
+  return ownOnly ? doing : `${doing} Cancel if wrong.`;
 }
 
 /** Roughly how long the text takes to say, so the bar drains in step with it. */

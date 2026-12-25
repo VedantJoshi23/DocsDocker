@@ -12,6 +12,7 @@ import {
 } from './src/lock/lockStore';
 import { LockScreen } from './src/screens/lock/LockScreen';
 import { colors } from './src/theme';
+import { loadHearing } from './src/vault/hearing';
 import { OpenVault } from './src/vault/OpenVault';
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
   useEffect(() => {
     checkLock();
     loadCards();
+    loadHearing();
     return watchForLeaving();
   }, []);
 

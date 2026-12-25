@@ -55,16 +55,25 @@ export function connectVoice(access: NumberAccess, engine: SpeechEngine) {
 
   function phrases(): string[] {
     const { targets, awaitingYes, awaitingCancel } = access.store.getState();
+    const own = access.ownWords();
+    const usual = !own || own.usualToo;
     if (awaitingCancel) {
-      return ['cancel', 'no', 'stop'];
+      return [
+        ...(own ? [own.no] : []),
+        ...(usual ? ['cancel', 'no', 'stop'] : []),
+      ];
     }
     return [
-      ...(awaitingYes ? ['yes', 'no', 'cancel'] : []),
+      ...(awaitingYes && own ? [own.yes, own.no] : []),
+      ...(awaitingYes && usual ? ['yes', 'no', 'cancel'] : []),
+      ...(access.names()?.slice(0, 1) ?? []),
       ...NUMBER_WORDS.slice(0, targets.length + 1),
       ...targets.map(t => t.label),
       ...access.allCommands().map(c => c.phrase),
       'go back',
       'emergency',
+      'keypad',
+      'close',
     ];
   }
 
@@ -178,7 +187,7 @@ export function connectVoice(access: NumberAccess, engine: SpeechEngine) {
     }
     if (state.pending && state.pending !== previous.pending) {
       const canHear = state.listening && state.voiceProblem === null;
-      const text = readbackText(state.pending, canHear);
+      const text = readbackText(state.pending, canHear, access.ownWords());
       const finished = engine.speak(text);
       if (finished) {
         access.readingAloud(finished, spokenMs(text));

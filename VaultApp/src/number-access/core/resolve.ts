@@ -1,4 +1,4 @@
-import type { Command, NumberedTarget, Resolution } from './types';
+import type { Command, NumberedTarget, PanelPart, Resolution } from './types';
 
 export const NUMBER_WORDS = [
   'zero',
@@ -14,7 +14,22 @@ export const NUMBER_WORDS = [
 ] as const;
 
 const BACK_WORDS = ['back', 'go back'];
-const EMERGENCY_WORDS = ['emergency', 'sos'];
+export const EMERGENCY_WORDS = ['emergency', 'sos'];
+
+/** What can be said to the listening panel itself. */
+const PANEL_WORDS: Record<string, PanelPart> = {
+  keypad: 'keypad',
+  'key pad': 'keypad',
+  'number pad': 'keypad',
+  phrases: 'phrases',
+  'close keypad': 'phrases',
+  'close key pad': 'phrases',
+  'hide keypad': 'phrases',
+  close: 'closed',
+  'stop listening': 'closed',
+  'close speak': 'closed',
+  'close speaker': 'closed',
+};
 
 function normalise(input: string): string {
   return input
@@ -33,7 +48,7 @@ const SPELLINGS: Record<string, string> = {
   acknowledgment: 'acknowledgement',
 };
 
-const splitWords = (text: string) =>
+export const splitWords = (text: string) =>
   text.split(/[^\p{L}\p{N}]+/u).filter(word => word !== '');
 
 /** Matches from the start of a word, wherever the recogniser put its spaces. */
@@ -59,7 +74,8 @@ function matchesLabel(label: string, query: string, wordStart: boolean) {
 }
 
 /**
- * Order: digit, number word, exact command, label substring, emergency / sos, back.
+ * Order: digit, number word, exact command, the panel itself, label substring,
+ * emergency / sos, back.
  * A single digit or number word is only ever an index. If nothing on screen
  * has that number it is a miss, never a label match.
  */
@@ -90,6 +106,9 @@ export function resolve(
   const command = commands.find(c => c.phrase.toLowerCase() === query);
   if (command) {
     return { type: 'command', heard: query, command };
+  }
+  if (Object.hasOwn(PANEL_WORDS, query)) {
+    return { type: 'panel', heard: query, show: PANEL_WORDS[query] };
   }
 
   const target =

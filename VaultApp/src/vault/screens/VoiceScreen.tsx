@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Choice } from '../../components/Choice';
+import { ListRowTile } from '../../components/ListRowTile';
 import { PrimaryAction } from '../../components/PrimaryAction';
 import { Screen } from '../../components/Screen';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -17,7 +18,7 @@ import {
 import { useScreenTargets, type Target } from '../../number-access';
 import { body, colors, space } from '../../theme';
 import { useMessage } from '../message';
-import { goBack } from '../navigate';
+import { goBack, open } from '../navigate';
 import { sayAloud } from '../voice';
 
 const speeds = [
@@ -110,6 +111,12 @@ export function VoiceScreen() {
             } satisfies Target,
           ]
         : []),
+      {
+        id: 'noisy',
+        label: 'Noisy places',
+        kicker: 'OPENING',
+        run: () => open({ name: 'Hearing' }),
+      },
     ];
   }, [found]);
   const numberOf = useScreenTargets(targets);
@@ -184,6 +191,14 @@ export function VoiceScreen() {
               {note}
             </Txt>
           )}
+          <ListRowTile
+            n={numberOf('noisy')}
+            title="Noisy places"
+            titleSize={17}
+            meta="Say “Vault” first, and your own words for yes and no"
+            centered
+            onPress={() => press('noisy')}
+          />
         </View>
       )}
     </Screen>

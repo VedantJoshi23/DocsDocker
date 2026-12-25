@@ -42,6 +42,7 @@ import { PersonScreen } from './screens/PersonScreen';
 import { PlaceScreen } from './screens/PlaceScreen';
 import { RouteScreen } from './screens/RouteScreen';
 import { SyncScreen } from './screens/SyncScreen';
+import { HearingScreen } from './screens/HearingScreen';
 import { VoiceScreen } from './screens/VoiceScreen';
 import { VaultChrome } from './VaultChrome';
 import { numberAccess } from './voice';
@@ -135,6 +136,7 @@ export function OpenVault() {
               <Stack.Screen name="Backup" component={BackupScreen} />
               <Stack.Screen name="Sync" component={SyncScreen} />
               <Stack.Screen name="Voice" component={VoiceScreen} />
+              <Stack.Screen name="Hearing" component={HearingScreen} />
               <Stack.Screen name="Family" component={FamilyScreen} />
               <Stack.Screen name="Code" component={CodeScreen} />
               <Stack.Screen name="Relative" component={RelativeScreen} />

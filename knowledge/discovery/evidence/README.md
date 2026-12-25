@@ -3596,6 +3596,72 @@ claims:
     evidence_ids: [EVD-075]
     investigation: repo-structure
     notes: "The phone checks and the iPhone unit tests last ran before the Voice setting."
+    superseded_by: KC-403
+```
+
+## EVD-076
+
+```yaml
+id: EVD-076
+type: conversation
+source: "The owner's message of 2026-12-25 on using the voice where other people talk"
+received: 2026-12-25
+summary: "Other people's words must not steer Vault."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-398
+    statement: "Where others are talking, their words are taken for commands, and a chance \"yes\" or \"cancel\" counts as an answer. The owner wants answers of their own choosing that can replace yes and no, and wants to open the keypad and end listening by voice."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-076]
+    investigation: feature-inventory
+  - id: KC-399
+    statement: "The owner suggested a small language model on the phone that picks out the right person's commands. It is not used: it reads text and cannot tell who spoke. Models that compare voices are often wrong on speech as short as one word, about 8 to 10 times in 100 for one second in a published test, before noise is added."
+    status: inference
+    confidence: 80
+    evidence_ids: [EVD-076]
+    investigation: technical-architecture
+    notes: "From arXiv 2609.25007, read in a summary only and not tried here. It may be worth another look if the name and the own words are not enough."
+```
+
+## EVD-077
+
+```yaml
+id: EVD-077
+type: code
+source: "VaultApp with the Noisy places screen, 2026-12-25"
+received: 2026-12-25
+summary: "What Vault takes as a command or an answer."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-400
+    statement: "On the Noisy places screen a person can choose that only what follows the word Vault counts as a command. \"Emergency\" and \"SOS\" work without it, and so does everything on the emergency page. Until it is chosen, everything heard counts, as before."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-077]
+    investigation: hidden-business-rules
+  - id: KC-401
+    statement: "A person can choose their own words for yes and no, of two or more words each. They then replace yes, no and cancel, or count beside them if the person wants that. Vault shows the words on the screen when it asks and never reads them out. A tap on YES or CANCEL always works, and silence is still never a yes."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-077]
+    investigation: hidden-business-rules
+    notes: "The words guard against chance, not against someone who can read the screen. They are kept on the phone outside the vault, so that they work on the emergency page while the vault is closed."
+  - id: KC-402
+    statement: "\"Keypad\" opens the keypad, and \"close\" or \"stop listening\" ends listening, both at once and without a read-back."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-077]
+    investigation: hidden-business-rules
+  - id: KC-403
+    statement: "The app has 135 TypeScript source files, 387 automated tests, 32 Android and 42 iPhone unit tests, 94 checks of the server's rules and 18 checks for a real Android phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-077]
+    investigation: repo-structure
+    notes: "The phone checks and the iPhone unit tests last ran before the Voice setting."
 ```
 
 ## Investigation coverage
@@ -3604,12 +3670,12 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 11 | 95 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 66 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 67 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 79 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
-| `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
+| `technical-architecture` | 80 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `hidden-business-rules` | 65 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |
 
