@@ -72,7 +72,7 @@ export function EmergencyScreen() {
       list.push({
         id: 'position',
         label:
-          state === 'off' ? 'Switch location on' : 'Let Vault see where I am',
+          state === 'off' ? 'Switch location on' : 'Let Oritra see where I am',
         kicker: 'OPENING',
         run: () => {
           allowPosition();
@@ -158,7 +158,7 @@ export function EmergencyScreen() {
                 ? 'Finding where you are…'
                 : state === 'off'
                 ? "Not known: this phone's location is switched off."
-                : 'Not known: Vault has not been allowed to see it.'}
+                : 'Not known: Oritra has not been allowed to see it.'}
             </Txt>
           )}
           {state !== 'allowed' && (

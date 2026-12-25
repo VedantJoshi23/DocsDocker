@@ -173,7 +173,7 @@ test('an iPhone that took the key away says so', async () => {
   expect(action()).toBe('SET UP A NEW VAULT');
 });
 
-test('an iPhone that kept the key of a deleted Vault starts anew', async () => {
+test('an iPhone that kept the key of a deleted Oritra starts anew', async () => {
   phone.saved = { username: 'vault', password: KEY };
   storage.hasVault = false;
   await launch();

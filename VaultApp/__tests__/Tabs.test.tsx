@@ -75,7 +75,7 @@ describe('the splash', () => {
     await loadPictures();
     const [skip] = app.root.findAll(
       node =>
-        node.props.accessibilityLabel === 'Vault is opening. Skip' &&
+        node.props.accessibilityLabel === 'Oritra is opening. Skip' &&
         typeof node.props.onPress === 'function',
     );
     await act(async () => skip.props.onPress());

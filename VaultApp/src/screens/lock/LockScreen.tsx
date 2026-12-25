@@ -30,7 +30,7 @@ const pages: Record<
 > = {
   new: {
     title: 'Set up your vault',
-    text: `Vault opens with the lock your phone already has: ${phoneLock.ways}. There is no new password to remember.`,
+    text: `Oritra opens with the lock your phone already has: ${phoneLock.ways}. There is no new password to remember.`,
     action: 'SET UP MY VAULT',
     run: setUpVault,
   },
@@ -42,13 +42,13 @@ const pages: Record<
   },
   noPhoneLock: {
     title: 'Your phone needs a lock first',
-    text: `Vault will hold identity papers, so it works ${phoneLock.setIt}, then come back here.`,
+    text: `Oritra will hold identity papers, so it works ${phoneLock.setIt}, then come back here.`,
     action: 'OPEN PHONE SETTINGS',
     run: openPhoneSettings,
   },
   keyLost: {
     title: 'This vault cannot be opened any more',
-    text: "Your phone's lock was switched off since you last used Vault, and the phone then destroys the key for safety. Anything Vault kept on this phone can no longer be read. With a backup you can bring everything back. Otherwise you can set up a new, empty vault.",
+    text: "Your phone's lock was switched off since you last used Oritra, and the phone then destroys the key for safety. Anything Oritra kept on this phone can no longer be read. With a backup you can bring everything back. Otherwise you can set up a new, empty vault.",
     action: 'SET UP A NEW VAULT',
     run: startAgain,
   },
@@ -62,7 +62,7 @@ export function LockScreen({ status }: { status: Shown }) {
   return (
     <Screen statusBarColor={colors.accent900}>
       <View style={[styles.header, { paddingTop: top + 20 }]}>
-        <Txt style={styles.name}>VAULT</Txt>
+        <Txt style={styles.name}>ORITRA</Txt>
         <Txt accessibilityRole="header" style={styles.title}>
           {page.title}
         </Txt>

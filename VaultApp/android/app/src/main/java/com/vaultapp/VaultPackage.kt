@@ -18,7 +18,7 @@ import com.vaultapp.specs.NativeVaultSyncSpec
 import com.vaultapp.speech.VaultSpeechModule
 import com.vaultapp.sync.VaultSyncModule
 
-/** Vault's own Android code. */
+/** Oritra's own Android code. */
 class VaultPackage : BaseReactPackage() {
 
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =

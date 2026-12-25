@@ -80,7 +80,7 @@ class VaultHelpModule(private val context: ReactApplicationContext) :
     val promise = picking ?: return
     picking = null
     val uri = data?.data.takeIf { resultCode == Activity.RESULT_OK } ?: return promise.resolve(null)
-    // Android lets Vault read this one entry, without access to the others.
+    // Android lets Oritra read this one entry, without access to the others.
     val picked = runCatching {
       context.contentResolver.query(uri, arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER), null, null, null)?.use {
         if (!it.moveToFirst()) return@use null

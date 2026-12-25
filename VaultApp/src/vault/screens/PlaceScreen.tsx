@@ -90,7 +90,7 @@ export function PlaceScreen({ route }: Props) {
       setHere(true);
       setProblem(null);
     } else {
-      setProblem('Vault does not know where you are yet.');
+      setProblem('Oritra does not know where you are yet.');
     }
   };
 

@@ -1,4 +1,4 @@
-/** The voice that Vault speaks with, and what it listens for. */
+/** The voice that Oritra speaks with, and what it listens for. */
 import * as sqlite from '@op-engineering/op-sqlite';
 import React from 'react';
 import { AppState, Image, Platform } from 'react-native';
@@ -150,7 +150,7 @@ test('the speed is kept together with the voice', async () => {
   expect(selected()).toEqual(['Voice 2', 'Slower']);
 });
 
-test('another voice takes over at once, and Vault never hears itself', async () => {
+test('another voice takes over at once, and Oritra never hears itself', async () => {
   await show();
   await press('Voice 1');
   await press('Voice 2');
@@ -278,7 +278,7 @@ describe('in noisy places', () => {
 
   test('the choices are back after a restart, before the vault opens', async () => {
     await saveWords();
-    await press('Only after “Vault”');
+    await press('Only after “Oritra”');
     await pass(100);
     await forget();
     await act(async () => loadHearing());

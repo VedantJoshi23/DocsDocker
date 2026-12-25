@@ -15,8 +15,8 @@ enum Arrival {
   private(set) static var waiting: File?
   static var onArrived: (() -> Void)?
 
-  /// Takes what another app shared. iOS has put a copy into one of Vault's inboxes. A link to
-  /// anything else, such as Vault's own files, is not followed.
+  /// Takes what another app shared. iOS has put a copy into one of Oritra's inboxes. A link to
+  /// anything else, such as Oritra's own files, is not followed.
   static func receive(_ urls: [URL]) {
     let shared = urls.filter { url in url.isFileURL && inboxes.contains { isIn($0, url) } }
     if let url = shared.first { put(File(contents: take(url), name: url.lastPathComponent, from: nil)) }
@@ -30,7 +30,7 @@ enum Arrival {
 
   static func forget() { waiting = nil }
 
-  /// Reads a copy that iOS made for Vault, and removes it.
+  /// Reads a copy that iOS made for Oritra, and removes it.
   static func take(_ copy: URL) -> Result<Data, Refused> {
     defer { try? FileManager.default.removeItem(at: copy) }
     return read(copy)
@@ -51,7 +51,7 @@ enum Arrival {
     }
   }
 
-  /// Copies are left behind if Vault was closed before it could read them.
+  /// Copies are left behind if Oritra was closed before it could read them.
   static func tidy() {
     let files = FileManager.default
     for folder in inboxes + [files.temporaryDirectory] {

@@ -19,7 +19,7 @@ export const contactTargetId = (id: string) => `contact:${id}`;
 export const serviceTargetId = (number: string) => `service:${number}`;
 export const SEND_TARGET_ID = 'send';
 
-/** Android lets the person place the call, so Vault never says it called. */
+/** Android lets the person place the call, so Oritra never says it called. */
 export async function call(number: string, name: string) {
   try {
     await help!.dial(number);
@@ -31,7 +31,7 @@ export async function call(number: string, name: string) {
 
 let writing = false;
 
-/** Opens the message, ready to go. Vault cannot see whether it is sent. */
+/** Opens the message, ready to go. Oritra cannot see whether it is sent. */
 async function writeMessage(card: Card | null) {
   if (writing) {
     return;

@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 typealias Resolve = (Any?) -> Void
 typealias Reject = (String) -> Void
 
-/// Vault has just made iOS ask the person something, so the app stays visible behind the question.
+/// Oritra has just made iOS ask the person something, so the app stays visible behind the question.
 var vaultIsAsking = false
 
 /// For the speech part, which is not Swift.
@@ -27,7 +27,7 @@ func screenInFront() -> UIViewController? {
   return front
 }
 
-/// One of iOS's own pickers, until the person has chosen or gone back. Vault gets only what is
+/// One of iOS's own pickers, until the person has chosen or gone back. Oritra gets only what is
 /// chosen, so it needs no permission.
 final class Picker: NSObject, PHPickerViewControllerDelegate, UIDocumentPickerDelegate,
   UIAdaptivePresentationControllerDelegate
@@ -51,7 +51,7 @@ final class Picker: NSObject, PHPickerViewControllerDelegate, UIDocumentPickerDe
     return show(screen, answer) { screen.delegate = $0 }
   }
 
-  /// iOS makes a copy for Vault, which Vault has to remove.
+  /// iOS makes a copy for Oritra, which Oritra has to remove.
   static func file(_ types: [UTType], _ answer: @escaping (Picked?) -> Void) -> Bool {
     let screen = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
     return show(screen, answer) { screen.delegate = $0 }

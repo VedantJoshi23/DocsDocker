@@ -16,7 +16,7 @@ import type { VaultRoutes } from '../routes';
 const ways = [
   {
     title: 'From DigiLocker, WhatsApp or email',
-    text: 'Open the document there, press Share and choose Vault.',
+    text: 'Open the document there, press Share and choose Oritra.',
   },
   {
     title: 'From paper',

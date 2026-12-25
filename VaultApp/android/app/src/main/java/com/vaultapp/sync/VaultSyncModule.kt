@@ -60,7 +60,7 @@ class VaultSyncModule(context: ReactApplicationContext) : NativeVaultSyncSpec(co
   override fun agree(secret: String, key: String): String =
       Signer.agree(Scrambler.fromHex(secret), Scrambler.fromHex(key)).hex()
 
-  /** Google Play services shows the camera, so Vault needs no permission for it. */
+  /** Google Play services shows the camera, so Oritra needs no permission for it. */
   override fun scan(promise: Promise) {
     val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
     GmsBarcodeScanning.getClient(reactApplicationContext, options)

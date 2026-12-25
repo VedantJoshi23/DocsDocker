@@ -283,7 +283,7 @@ test('files that are too big or unreadable are explained', async () => {
   await arrive({ name: null, from: null, refused: 'too_big' });
   expect(shows('larger than 20 MB')).toBe(true);
   await arrive({ name: null, from: null, refused: 'unreadable' });
-  expect(shows('Vault could not open this file.')).toBe(true);
+  expect(shows('Oritra could not open this file.')).toBe(true);
   expect(documents()).toHaveLength(0);
 });
 

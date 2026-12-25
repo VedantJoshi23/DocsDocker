@@ -81,7 +81,7 @@ export async function saveBackup(): Promise<boolean> {
   try {
     await writeBackup(openedStorage(), words);
     const saved = await files.saveBackup(
-      `Vault backup ${at.slice(0, 10)}.vault`,
+      `Oritra backup ${at.slice(0, 10)}.vault`,
     );
     if (saved) {
       try {

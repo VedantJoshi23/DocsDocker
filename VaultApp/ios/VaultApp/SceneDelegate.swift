@@ -22,7 +22,7 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       return
     }
 
-    // Shared from another app while Vault was not running.
+    // Shared from another app while Oritra was not running.
     Arrival.receive(connectionOptions.urlContexts.map(\.url))
     Arrival.tidy()
     VaultStore.keepOutOfCloud()

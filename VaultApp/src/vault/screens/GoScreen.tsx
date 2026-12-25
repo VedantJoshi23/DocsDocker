@@ -171,7 +171,7 @@ function Going({ to }: { to: Place }) {
   const next = route && progress ? route.steps[progress.next] : null;
   const waiting =
     state !== 'allowed'
-      ? 'Vault cannot see where you are.'
+      ? 'Oritra cannot see where you are.'
       : problem
       ? problems[problem]
       : 'Finding where you are…';

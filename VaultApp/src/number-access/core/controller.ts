@@ -4,6 +4,7 @@ import {
   beginsOwn,
   saysEmergency,
   type OwnWords,
+  type SpokenName,
 } from './listening';
 import { numberTargets } from './numbering';
 import { resolve } from './resolve';
@@ -65,10 +66,10 @@ export interface NumberAccessOptions {
   /** The person's own answers, if they chose any. */
   getOwnWords?: () => OwnWords | null;
   /**
-   * The ways a recogniser writes the name that has to come before a command, or
-   * null if everything heard counts. Answers never need it.
+   * The name that has to come before a command, or null if everything heard
+   * counts. Answers never need it.
    */
-  getNames?: () => readonly string[] | null;
+  getName?: () => SpokenName | null;
 }
 
 const closed = {
@@ -109,7 +110,7 @@ export function createNumberAccess(options: NumberAccessOptions) {
   let attentiveUntil = 0;
 
   const ownWords = () => options.getOwnWords?.() ?? null;
-  const names = () => options.getNames?.() ?? null;
+  const name = () => options.getName?.() ?? null;
 
   function question() {
     const own = ownWords();
@@ -298,7 +299,7 @@ export function createNumberAccess(options: NumberAccessOptions) {
    * Null if nothing is left.
    */
   function addressed(guesses: string[]): string[] | null {
-    const known = names();
+    const known = name();
     if (!known || saysEmergency(guesses[0])) {
       return guesses;
     }
@@ -314,7 +315,7 @@ export function createNumberAccess(options: NumberAccessOptions) {
     close,
     allCommands,
     ownWords,
-    names,
+    name,
     globalCommands: options.globalCommands ?? [],
 
     /** Drops anything pending from the old screen, but keeps listening. */

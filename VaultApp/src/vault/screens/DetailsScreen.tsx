@@ -281,8 +281,8 @@ function Form({ old, found, arrival }: FormProps) {
   const intro = !arrival
     ? null
     : found.kind || found.expiry
-    ? 'Vault read these from the document. Please compare them with the picture.'
-    : 'Vault could not read this one by itself. Please fill it in.';
+    ? 'Oritra read these from the document. Please compare them with the picture.'
+    : 'Oritra could not read this one by itself. Please fill it in.';
 
   return (
     <Screen {...scrollProps}>

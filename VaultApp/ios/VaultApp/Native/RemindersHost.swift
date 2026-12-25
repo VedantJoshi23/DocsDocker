@@ -7,7 +7,7 @@ import UserNotifications
 @objc(VaultRemindersHost)
 final class RemindersHost: NSObject, UNUserNotificationCenterDelegate {
   private static let morning = 9
-  /// iOS keeps 64. Later ones are added when Vault is opened again.
+  /// iOS keeps 64. Later ones are added when Oritra is opened again.
   private static let most = 60
 
   private let center = UNUserNotificationCenter.current()
@@ -40,7 +40,7 @@ final class RemindersHost: NSObject, UNUserNotificationCenterDelegate {
     for (day, text) in plan.prefix(RemindersHost.most) {
       let content = UNMutableNotificationContent()
       content.title = text
-      content.body = "Open Vault to see which one."
+      content.body = "Open Oritra to see which one."
       content.sound = .default
       let at = DateComponents(
         calendar: Calendar(identifier: .gregorian), year: day.year, month: day.month, day: day.day,
@@ -75,7 +75,7 @@ final class RemindersHost: NSObject, UNUserNotificationCenterDelegate {
     }
   }
 
-  /// Also shown while Vault is open.
+  /// Also shown while Oritra is open.
   func userNotificationCenter(
     _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void

@@ -14,10 +14,10 @@ import { colors, cond, mono } from '../theme';
 import { Hatch } from './Hatch';
 import { Txt } from './Txt';
 
-const VAULT = { width: 150, height: 190 };
-/** The system launch screens show the vault at 120 × 152; start from there. */
+const RING = { width: 200, height: 200 };
+/** The system launch screens show the ring at 160 × 160; start from there. */
 const LAUNCH_SCALE = 0.8;
-const FRAME = { width: 214, height: 254 };
+const FRAME = { width: 234, height: 234 };
 const MARK = 13;
 
 const DRAW_MS = 750;
@@ -37,8 +37,8 @@ interface Props {
 
 /**
  * Carries on from the system launch screen, which shows through until the
- * vault picture has loaded. Then a blueprint draws itself around
- * the vault, then the sheet parts down its centre line like vault doors.
+ * picture has loaded. Then a blueprint draws itself around the ring, then the
+ * sheet parts down its centre line like two doors.
  * A tap skips the drawing. With reduced motion it only fades.
  */
 export function Splash({ onCovered, ready, onDone }: Props) {
@@ -137,7 +137,7 @@ export function Splash({ onCovered, ready, onDone }: Props) {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, fade]}>
       <Pressable
-        accessibilityLabel="Vault is opening. Skip"
+        accessibilityLabel="Oritra is opening. Skip"
         accessibilityRole="button"
         style={StyleSheet.absoluteFill}
         onPress={skip}
@@ -231,10 +231,10 @@ function Sheet({ draw, width, left, covered, onLoaded }: SheetProps) {
           style={{ transform: [{ scale: during(0, 1, LAUNCH_SCALE) }] }}
         >
           <Image
-            source={require('../../assets/images/splash-vault.png')}
+            source={require('../../assets/images/splash-ring.png')}
             fadeDuration={0}
             onLoadEnd={onLoaded}
-            style={VAULT}
+            style={RING}
           />
         </Animated.View>
       </View>
@@ -256,7 +256,7 @@ function Sheet({ draw, width, left, covered, onLoaded }: SheetProps) {
           },
         ]}
       >
-        <Txt style={styles.title}>VAULT</Txt>
+        <Txt style={styles.title}>ORITRA</Txt>
         <Txt style={styles.kicker}>PERSONAL & FAMILY DOCUMENTS</Txt>
       </Animated.View>
     </View>

@@ -39,7 +39,7 @@ export function LoggedOutScreen() {
   return (
     <Screen statusBarColor={colors.accent900}>
       <View style={[styles.header, { paddingTop: top + 20 }]}>
-        <Txt style={styles.name}>VAULT</Txt>
+        <Txt style={styles.name}>ORITRA</Txt>
         <Txt accessibilityRole="header" style={styles.title}>
           This phone was logged out
         </Txt>

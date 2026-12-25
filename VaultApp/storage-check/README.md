@@ -1,6 +1,6 @@
 # Storage check
 
-Shows on a real phone that Vault's storage cannot be read without its key. It uses Vault's own
+Shows on a real phone that Oritra's storage cannot be read without its key. It uses Oritra's own
 storage code and release build, but installs as a separate app
 (`io.github.vedantjoshi23.vault.check`) with made-up data, so a real vault is not touched.
 No screen opens.
@@ -39,4 +39,4 @@ adb uninstall io.github.vedantjoshi23.vault.check.test
 adb uninstall io.github.vedantjoshi23.vault.check
 ```
 
-Build again without `-PstorageCheck` before installing Vault itself: both builds use the same file name.
+Build again without `-PstorageCheck` before installing Oritra itself: both builds use the same file name.

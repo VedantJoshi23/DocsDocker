@@ -2,7 +2,7 @@ import { AppState } from 'react-native';
 import { speechEngine } from '../native/speechEngine';
 import { connectVoice, createNumberAccess } from '../number-access';
 import { showEmergency, useLock } from '../lock/lockStore';
-import { ownWords, namesNeeded } from './hearing';
+import { ownWords, nameNeeded } from './hearing';
 import { goBack } from './navigate';
 import { openEmergency, tabCommands } from './tabs';
 
@@ -16,7 +16,7 @@ export const numberAccess = createNumberAccess({
   globalCommands: tabCommands,
   getReadbackMs: () => READBACK_MS,
   getOwnWords: ownWords,
-  getNames: namesNeeded,
+  getName: nameNeeded,
 });
 
 connectVoice(numberAccess, speechEngine);
@@ -36,7 +36,7 @@ let count = 0;
 let saying: number | null = null;
 
 /**
- * Says something that is not an answer, such as "turn left". Vault stops
+ * Says something that is not an answer, such as "turn left". Oritra stops
  * listening meanwhile, so that it does not hear itself. Returns false if a
  * question is open, or something is being said already: that must not be talked
  * over. With `instead`, it takes the place of what is being said.

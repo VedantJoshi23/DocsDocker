@@ -1,4 +1,4 @@
-# Vault
+# Oritra
 
 An app for Android and iPhone that keeps a family's documents on the phone, encrypted, and reads out what matters
 in an emergency. Everything on the screen can be reached by its number or its name, by touch,
@@ -6,7 +6,9 @@ keypad or voice.
 
 It needs Android 8 or iOS 16.4, or newer, and works without the internet; only keeping several phones
 the same and sharing with relatives need it. The iPhone version has been tried on a simulator only.
-The earlier demo is under the git tag `demo-v1`.
+The earlier demo is under the git tag `demo-v1`. The app was called Vault until version 1.1, and its
+folders, its app id and the signing key still carry that name: changing them would cut off the phones
+that have it.
 
 ## Where things are
 
@@ -43,7 +45,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 ### Your own signing key
 
 Android takes an update only if it is signed with the same key as the app on the phone. Until you
-make a key of your own, Vault is signed with one that everybody has, so do not keep real documents
+make a key of your own, Oritra is signed with one that everybody has, so do not keep real documents
 in it. Make the key once:
 
 ```sh
@@ -51,10 +53,10 @@ sh scripts/make-signing-key.sh
 ```
 
 It goes into the folder `Vault signing key` in your home folder, and every later build uses it.
-Copy that folder to two safe places. If it is lost, no phone can ever update Vault again.
+Copy that folder to two safe places. If it is lost, no phone can ever update Oritra again.
 
-A phone that has Vault with the old key must remove it first, **which erases the vault on that
-phone**. Before that, save a backup in Vault, and bring it back on another phone to be sure that it
+A phone that has Oritra with the old key must remove it first, **which erases the vault on that
+phone**. Before that, save a backup in Oritra, and bring it back on another phone to be sure that it
 opens.
 
 ### iPhone

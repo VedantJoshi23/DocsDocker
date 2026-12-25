@@ -11,11 +11,11 @@ data class VoiceOption(
     val installed: Boolean,
 )
 
-/** The voices Vault may speak with, and which one it takes. */
+/** The voices Oritra may speak with, and which one it takes. */
 object VoicePick {
   /**
    * Those that speak this language without the internet, always in the same order, so that
-   * "Voice 1" is the same one on every phone. What Vault says can give away where the person is,
+   * "Voice 1" is the same one on every phone. What Oritra says can give away where the person is,
    * so a voice that works over the internet is never offered.
    */
   fun offline(all: Collection<VoiceOption>, wanted: Locale): List<String> {

@@ -84,7 +84,7 @@ object Reminders {
         NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_reminder)
             .setContentTitle(text)
-            .setContentText("Open Vault to see which one.")
+            .setContentText("Open Oritra to see which one.")
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open)
             .setAutoCancel(true)

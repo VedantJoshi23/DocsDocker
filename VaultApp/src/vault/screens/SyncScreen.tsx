@@ -31,7 +31,7 @@ import { useFormTargets } from '../useFormTargets';
 const questions = {
   here: 'Log out on this phone? Your documents, your details, the vaults of relatives and the emergency card go from this phone. They stay in your account and on your other phones. To come back you need your email, your password and your 12 words. Without the words nobody can open your account, so please look at the paper first.',
   others:
-    'Log out all your other phones? Each one closes the vault as soon as Vault on it reaches the server, within a few minutes if it is open there now. It opens again only with your email and password. The documents stay on that phone, encrypted, until somebody takes the vault off it there. All phones need this version of Vault.',
+    'Log out all your other phones? Each one closes the vault as soon as Oritra on it reaches the server, within a few minutes if it is open there now. It opens again only with your email and password. The documents stay on that phone, encrypted, until somebody takes the vault off it there. All phones need this version of Oritra.',
 };
 
 /** The same vault on several phones, through the person's own account. */
@@ -250,7 +250,7 @@ export function SyncScreen() {
           <Txt style={body(17)}>
             Deleted documents are gone from this phone, but the server still has
             them, encrypted. The script in server/3-delete.sql has to be run
-            there once. Vault then removes them by itself.
+            there once. Oritra then removes them by itself.
           </Txt>
         )}
         {asking && (
@@ -306,7 +306,7 @@ export function SyncScreen() {
         )}
         {stage === 'on' && (
           <Txt style={body(16, { color: colors.ink60 })}>
-            Vault compares by itself while it is open.
+            Oritra compares by itself while it is open.
           </Txt>
         )}
       </View>

@@ -56,7 +56,7 @@ export const speechEngine: SpeechEngine = {
   },
 };
 
-/** The voices Vault can speak with, and the one it uses. */
+/** The voices Oritra can speak with, and the one it uses. */
 export const readVoices = async (): Promise<Voices> =>
   (await NativeVaultSpeech?.voices(LOCALE)) ?? {
     names: [],

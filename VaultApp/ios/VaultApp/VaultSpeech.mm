@@ -3,7 +3,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <Speech/Speech.h>
 
-/// In Asking.swift. The app stays visible behind a question of iOS that Vault caused.
+/// In Asking.swift. The app stays visible behind a question of iOS that Oritra caused.
 @interface VaultAsking : NSObject
 + (void)set:(BOOL)asking;
 @end

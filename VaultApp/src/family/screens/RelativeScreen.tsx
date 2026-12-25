@@ -83,7 +83,7 @@ function Shown({ relative }: { relative: Relative }) {
       run: () => setNominee(openedStorage(), account, false),
     },
     end: {
-      question: `Stop sharing with ${name}? Nothing new reaches ${first} after this. Vault also takes your vault off their phone the next time it connects, but nobody can be sure that no copy is left.`,
+      question: `Stop sharing with ${name}? Nothing new reaches ${first} after this. Oritra also takes your vault off their phone the next time it connects, but nobody can be sure that no copy is left.`,
       yes: 'Yes, stop sharing',
       done: `${first} cannot see your vault any more`,
       leaves: true,

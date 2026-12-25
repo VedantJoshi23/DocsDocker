@@ -152,7 +152,7 @@ export async function loadPeople() {
   const owner = mine.people.find(p => p.owner);
   const cards = mine.people.map(p => cardOf(p, mine.contacts, owner));
   await keepCards(cards).catch(() =>
-    say('While Vault is closed, the emergency page may show older details.'),
+    say('While Oritra is closed, the emergency page may show older details.'),
   );
 }
 

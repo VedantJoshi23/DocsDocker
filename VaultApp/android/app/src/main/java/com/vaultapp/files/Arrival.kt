@@ -29,7 +29,7 @@ object Arrival {
   }
 
   fun offer(activity: Activity, uri: Uri?, from: String?) {
-    // Another app could name one of Vault's own files, to get it shown or passed on.
+    // Another app could name one of Oritra's own files, to get it shown or passed on.
     if (uri?.scheme != "content") return
     if (uri.authority.orEmpty().substringAfterLast('@').startsWith(activity.packageName)) return
     put(File(uri, from))

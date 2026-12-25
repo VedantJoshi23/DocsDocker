@@ -3662,6 +3662,7 @@ claims:
     evidence_ids: [EVD-077]
     investigation: repo-structure
     notes: "The phone checks and the iPhone unit tests last ran before the Voice setting."
+    superseded_by: KC-410
 ```
 
 ## EVD-078
@@ -3690,17 +3691,77 @@ claims:
     notes: "en-in-x-ena-local, en-in-x-enc-local, en-in-x-end-local and en-in-x-ene-local."
 ```
 
+## EVD-079
+
+```yaml
+id: EVD-079
+type: conversation
+source: "The owner's messages of 2026-12-25 on being found on Google Play"
+received: 2026-12-25
+summary: "A new name and a new icon."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-406
+    statement: "The owner renamed the app from Vault to Oritra, from Orion and Mitra, two things they associate themselves with. They wanted a catchy word of their own that has nothing to do with what the app does."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-079]
+    investigation: business-vision
+    notes: "A first look found no app of that name on Google Play in India. The trademark register was not searched. oritra.com belongs to someone else since 2018; oritra.in was free on that day."
+  - id: KC-407
+    statement: "The icon is a crystal ring with the three stars of Orion's belt, made by the owner with an image generator, and used uncropped with the generator's mark painted out."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-079]
+    investigation: business-vision
+    notes: "The artwork is in brand/final."
+```
+
+## EVD-080
+
+```yaml
+id: EVD-080
+type: code
+source: "Oritra after the rename, 2026-12-25"
+received: 2026-12-25
+summary: "What the new name changed and what it did not."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-408
+    statement: "The app calls itself Oritra everywhere. The place where a person's papers are kept is still called the vault. The app id, the signing key, the folders of the code and the .vault ending of backup files keep the old name, so that phones with Vault get Oritra as an update and keep their data."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-080]
+    investigation: technical-architecture
+  - id: KC-409
+    statement: "Where the name has to come first, Oritra answers to its new name in the several ways a recogniser may write it, and to Vault as before."
+    status: fact
+    confidence: 90
+    evidence_ids: [EVD-080]
+    investigation: technical-architecture
+    notes: "The spellings are a guess, tested with written sentences only. How a phone really writes the word was not heard yet."
+  - id: KC-410
+    statement: "The app has 135 TypeScript source files, 409 automated tests, 32 Android and 42 iPhone unit tests, 94 checks of the server's rules and 18 checks for a real Android phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-080]
+    investigation: repo-structure
+    notes: "The phone checks and the iPhone unit tests last ran before the Voice setting, and the iPhone version was not built after the rename."
+```
+
 ## Investigation coverage
 
 | Investigation | Current claims | Weakest | State |
 | --- | --- | --- | --- |
 | `repo-structure` | 11 | 95 | Approved: `DISC-REPO-STRUCTURE`. |
-| `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
+| `business-vision` | 20 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
 | `feature-inventory` | 68 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 81 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 83 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 65 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |

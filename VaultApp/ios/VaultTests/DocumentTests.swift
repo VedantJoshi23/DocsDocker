@@ -82,7 +82,7 @@ final class CodeTests: XCTestCase {
     code = lines[0]
     picture = CodePicture.draw(
       Array(lines.dropFirst()),
-      words: "આશા पटेल\nTo let me see your vault, open My family in Vault.")
+      words: "આશા पटेल\nTo let me see your vault, open My family in Oritra.")
   }
 
   private func reads(_ picture: CGImage, quality: CGFloat) throws {

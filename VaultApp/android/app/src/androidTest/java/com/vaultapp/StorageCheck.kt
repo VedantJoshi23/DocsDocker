@@ -71,7 +71,7 @@ class StorageCheck {
     assertFalse(vault.holds("SQLite format 3"))
     assertTrue(plain().holds("SQLite format 3"))
 
-    // The app that shares a document has its own copy. Vault must not make another.
+    // The app that shares a document has its own copy. Oritra must not make another.
     shared.delete()
     val piece = licence.copyOfRange(licence.size / 2, licence.size / 2 + 48).toString(Charsets.ISO_8859_1)
     assertEquals(
@@ -80,7 +80,7 @@ class StorageCheck {
     )
     val readable = files().filter { it.holds(marker) || it.holds(key) }.map { it.name }
     assertEquals(listOf("plain.db"), readable)
-    // Google's text reader keeps usage statistics to send. Vault has cut it off: there are none.
+    // Google's text reader keeps usage statistics to send. Oritra has cut it off: there are none.
     val statistics = files().first { it.name == "com.google.android.datatransport.events" }
     SQLiteDatabase.openDatabase(statistics.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
       db.rawQuery("SELECT count(*) FROM events", null).use {

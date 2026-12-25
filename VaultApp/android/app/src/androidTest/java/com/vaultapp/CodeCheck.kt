@@ -20,7 +20,7 @@ class CodeCheck {
   private val lines =
       tests.context.assets.open("code.txt").bufferedReader().use { it.readLines() }.filter { it.isNotEmpty() }
   private val picture =
-      CodePicture.draw(lines.drop(1), "આશા पटेल\nTo let me see your vault, open My family in Vault.")
+      CodePicture.draw(lines.drop(1), "આશા पटेल\nTo let me see your vault, open My family in Oritra.")
 
   private fun reads(picture: Bitmap, quality: Int) {
     val jpeg = ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.JPEG, quality, it) }

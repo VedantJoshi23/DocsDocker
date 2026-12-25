@@ -35,19 +35,36 @@ export function wordsProblem(yes: string, no: string): string | null {
     : null;
 }
 
+/** What the app is called when it is spoken to. */
+export interface SpokenName {
+  /** For the recogniser, as a word to expect. */
+  say: string;
+  /** Every way it may be written, in small letters without spaces. */
+  written: RegExp;
+}
+
+/** A word it does not know, a recogniser writes as up to this many others. */
+const NAME_PARTS = 3;
+
 /**
- * What was said after the name, the latest first: "he said Vault, open info"
+ * What was said after the name, the latest first: "he said Oritra, open info"
  * gives ["open info"]. Null if the name was not said at all.
  */
 export function afterName(
   text: string,
-  names: readonly string[],
+  { written }: Pick<SpokenName, 'written'>,
 ): string[] | null {
   const words = text.trim().split(/\s+/);
-  const rests = words.flatMap((word, i) =>
-    names.includes(joined(word)) ? [words.slice(i + 1).join(' ')] : [],
-  );
-  return rests.length > 0 ? rests.reverse().filter(rest => rest !== '') : null;
+  const rests: string[] = [];
+  for (let from = 0; from < words.length; from++) {
+    for (let to = from + 1; to <= from + NAME_PARTS; to++) {
+      if (written.test(joined(words.slice(from, to).join(' ')))) {
+        rests.unshift(words.slice(to).join(' '));
+        break;
+      }
+    }
+  }
+  return rests.length > 0 ? rests.filter(rest => rest !== '') : null;
 }
 
 /** Help must not depend on remembering a name first. */

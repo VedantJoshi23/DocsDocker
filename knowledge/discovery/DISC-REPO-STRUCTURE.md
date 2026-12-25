@@ -1,7 +1,7 @@
 ---
 id: DISC-REPO-STRUCTURE
 title: Vault — Repository Structure
-version: 0.4.13
+version: 0.4.14
 status: Approved
 owner: Architecture
 reviewers:
@@ -59,7 +59,7 @@ people's real documents.
   screens), `emergency`, `map`, `number-access` and `native`, with shared `components` and `theme`.
 - Number access is its own module. Its core imports nothing from the rest of the
   app; its ui folder uses the shared components and theme (KC-027).
-- There are 135 source files (KC-403).
+- There are 135 source files (KC-410).
 - The Android side is in `VaultApp/android/app/src/main/java/com/vaultapp`.
 - The iPhone side is in `VaultApp/ios/VaultApp/Native`, with the same rules as the Android side (KC-387).
 - `VaultApp/server` holds the scripts for Supabase and a check of their rules (KC-325).
@@ -67,8 +67,8 @@ people's real documents.
 
 **Tests**
 
-- 387 automated tests, 32 Android and 42 iPhone unit tests, 94 checks of the server's rules and
-  18 checks for a real Android phone, all passing (KC-403). The checks are in `VaultApp/storage-check` and use made-up data (KC-304).
+- 409 automated tests, 32 Android and 42 iPhone unit tests, 94 checks of the server's rules and
+  18 checks for a real Android phone, all passing (KC-410). The checks are in `VaultApp/storage-check` and use made-up data (KC-304).
 - The native speech code has none (KC-072).
 
 ## Interpretation

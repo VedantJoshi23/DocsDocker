@@ -32,7 +32,7 @@ interface Props {
 }
 
 const HINT = 'SAY A NUMBER OR A NAME · 0 GOES BACK · “CLOSE” STOPS';
-const NAME_HINT = 'SAY “VAULT” FIRST · FOR EXAMPLE, “VAULT, CLOSE”';
+const NAME_HINT = 'SAY “ORITRA” FIRST · FOR EXAMPLE, “ORITRA, CLOSE”';
 
 /** Confirmation strip, listening panel, then nav + SPEAK. */
 export function BottomChrome({ tabs, toast = null }: Props) {
@@ -45,10 +45,7 @@ export function BottomChrome({ tabs, toast = null }: Props) {
     <View style={[styles.chrome, { paddingBottom: bottom }]}>
       <ConfirmationStrip />
       {listening && (
-        <ListeningPanel
-          hint={access.names() ? NAME_HINT : HINT}
-          toast={toast}
-        />
+        <ListeningPanel hint={access.name() ? NAME_HINT : HINT} toast={toast} />
       )}
       <View style={styles.nav}>
         {tabs.map(({ label, icon, active, onPress }) => {

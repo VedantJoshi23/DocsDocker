@@ -25,7 +25,7 @@ import java.io.OutputStream
 import java.security.MessageDigest
 import java.util.concurrent.Executors
 
-/** Brings documents in and out of Vault, and draws and reads them. All of it in memory. */
+/** Brings documents in and out of Oritra, and draws and reads them. All of it in memory. */
 class VaultFilesModule(private val context: ReactApplicationContext) :
     NativeVaultFilesSpec(context), ActivityEventListener {
 
@@ -69,7 +69,7 @@ class VaultFilesModule(private val context: ReactApplicationContext) :
     }
   }
 
-  /** Android shows the photos itself, and Vault gets only the one that is chosen. */
+  /** Android shows the photos itself, and Oritra gets only the one that is chosen. */
   private fun pickPicture(): Intent =
       PickVisualMedia()
           .createIntent(

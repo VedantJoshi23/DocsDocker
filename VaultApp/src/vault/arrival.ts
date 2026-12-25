@@ -32,9 +32,10 @@ const show = (current: Stage) => useArrival.setState({ current });
 const PREVIEW_WIDTH = 1200;
 
 const failures: Record<string, string> = {
-  too_big: 'This file is larger than 20 MB, which is more than Vault can take.',
+  too_big:
+    'This file is larger than 20 MB, which is more than Oritra can take.',
   unreadable:
-    'Vault could not open this file. It takes PDFs and pictures. Try sharing it again.',
+    'Oritra could not open this file. It takes PDFs and pictures. Try sharing it again.',
   nothing_to_pick_with: 'This phone has no app for choosing files.',
 };
 

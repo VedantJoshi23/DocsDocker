@@ -18,7 +18,7 @@ export type VaultRoutes = {
   Sync: undefined;
   /** Which voice speaks, and how fast. */
   Voice: undefined;
-  /** What Vault listens for where others are talking. */
+  /** What Oritra listens for where others are talking. */
   Hearing: undefined;
   /** Who may see this vault, and whose vaults this person may see. */
   Family: undefined;

@@ -420,7 +420,7 @@ export function HomeScreen() {
                   n={numberOf(voiceTarget.id)}
                   title={voiceTarget.label}
                   titleSize={17}
-                  meta="How Vault speaks, and what it listens for"
+                  meta="How Oritra speaks, and what it listens for"
                   centered
                   onPress={voiceTarget.run}
                 />

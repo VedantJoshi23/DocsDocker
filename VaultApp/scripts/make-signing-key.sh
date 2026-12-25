@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes the key that proves an update of Vault is really yours. Run it once, ever.
+# Makes the key that proves an update of Oritra is really yours. Run it once, ever.
 # The key and its password go into a folder of their own, outside the project.
 set -eu
 umask 077
@@ -28,7 +28,7 @@ mv "$new" "$folder"
 echo "The key is in \"$folder\"."
 echo
 echo "Copy that whole folder to two other places now, such as a USB stick and a"
-echo "password manager. Without it, Vault can never be updated on any phone again."
+echo "password manager. Without it, Oritra can never be updated on any phone again."
 echo "Never send it to anybody: with it, they could make a false update."
 echo
 echo "Its fingerprint, which is no secret: $fingerprint"

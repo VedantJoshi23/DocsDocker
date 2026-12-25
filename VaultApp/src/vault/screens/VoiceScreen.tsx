@@ -126,14 +126,14 @@ export function VoiceScreen() {
     <Screen>
       <ScreenHeader
         title="Voice"
-        meta={message ?? 'WHEN VAULT SPEAKS'}
+        meta={message ?? 'WHEN ORITRA SPEAKS'}
         onBack={goBack}
       />
       {found && (
         <View style={styles.block}>
           <Txt style={body(17)}>
-            Vault reads out what it is about to do, and the way while you drive.
-            These voices work without the internet.
+            Oritra reads out what it is about to do, and the way while you
+            drive. These voices work without the internet.
           </Txt>
           <View>
             <SectionEyebrow>Voice</SectionEyebrow>
@@ -195,7 +195,7 @@ export function VoiceScreen() {
             n={numberOf('noisy')}
             title="Noisy places"
             titleSize={17}
-            meta="Say “Vault” first, and your own words for yes and no"
+            meta="Say “Oritra” first, and your own words for yes and no"
             centered
             onPress={() => press('noisy')}
           />

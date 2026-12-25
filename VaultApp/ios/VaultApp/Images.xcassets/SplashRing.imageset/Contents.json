@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "vault.png",
+      "filename" : "ring.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "vault@2x.png",
+      "filename" : "ring@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "vault@3x.png",
+      "filename" : "ring@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

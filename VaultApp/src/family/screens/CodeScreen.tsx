@@ -22,8 +22,8 @@ async function send(code: string, name: string) {
   try {
     await files!.shareCode(
       squaresOf(code),
-      `${name}\nTo let me see your vault, open My family in Vault and choose this picture.`,
-      `Vault code of ${name}.png`,
+      `${name}\nTo let me see your vault, open My family in Oritra and choose this picture.`,
+      `Oritra code of ${name}.png`,
     );
   } catch {
     say('The code could not be sent.');

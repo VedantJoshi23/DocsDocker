@@ -6,7 +6,7 @@ import type {
 import { colors } from '../theme';
 
 /**
- * The map in Vault's own colours. Everything it needs is inside the app: there
+ * The map in Oritra's own colours. Everything it needs is inside the app: there
  * is no web address in here, so looking at the map tells nobody anything.
  */
 const FONT = ['Noto Sans Regular'];

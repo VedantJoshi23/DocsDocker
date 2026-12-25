@@ -14,7 +14,7 @@ import files from '../native/NativeVaultFiles';
 import { randomHex } from './random';
 
 /**
- * The key that scrambles everything Vault stores. The phone's secure storage
+ * The key that scrambles everything Oritra stores. The phone's secure storage
  * holds it and hands it over only after the phone's own lock (a fingerprint, a
  * face or a PIN), so the lock is more than a screen in the way.
  */
@@ -64,7 +64,7 @@ export async function findStart(): Promise<Start> {
   return Platform.OS === 'ios' && files?.hasVault() ? 'keyLost' : 'new';
 }
 
-/** An iPhone keeps the key when Vault is deleted, but not the vault it opened. */
+/** An iPhone keeps the key when Oritra is deleted, but not the vault it opened. */
 const opensNothing = () => Platform.OS === 'ios' && files?.hasVault() === false;
 
 export async function openKey(): Promise<KeyResult> {

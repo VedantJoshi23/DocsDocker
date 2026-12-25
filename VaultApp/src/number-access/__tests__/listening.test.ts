@@ -9,6 +9,8 @@ import type { Kicker } from '../core/types';
 
 const own: OwnWords = { yes: 'mango tree', no: 'blue river', usualToo: false };
 
+const name = { say: 'Oritra', written: /^(?:oritra|vault|volt)$/ };
+
 function setup(options: { own?: OwnWords; named?: boolean } = {}) {
   const run = { info: jest.fn(), police: jest.fn(), mine: jest.fn() };
   const onEmergency = jest.fn();
@@ -25,7 +27,7 @@ function setup(options: { own?: OwnWords; named?: boolean } = {}) {
     ],
     getReadbackMs: () => 1900,
     getOwnWords: () => options.own ?? null,
-    getNames: () => (options.named ? ['vault', 'volt'] : null),
+    getName: () => (options.named ? name : null),
   });
   access.setTargets([
     { id: 'a', label: 'Aadhaar card', kicker: 'OPENING', run: run.info },
@@ -222,6 +224,8 @@ describe('with the name first', () => {
   });
 
   it.each([
+    'Oritra open Aadhaar card',
+    'or itra open Aadhaar card',
     'Vault open Aadhaar card',
     'volt, one',
     'so I told him Vault, Aadhaar card',
@@ -271,11 +275,11 @@ describe('with the name first', () => {
   });
 
   it('finds what follows the name, the latest first', () => {
-    expect(afterName('no name', ['vault'])).toBeNull();
-    expect(afterName('Vault.', ['vault'])).toEqual([]);
-    expect(afterName('vault one vault two', ['vault'])).toEqual([
+    expect(afterName('no name', name)).toBeNull();
+    expect(afterName('Oritra.', name)).toEqual([]);
+    expect(afterName('oritra one or itra two', name)).toEqual([
       'two',
-      'one vault two',
+      'one or itra two',
     ]);
   });
 });

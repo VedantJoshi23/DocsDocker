@@ -424,7 +424,7 @@ test('the other phones can be logged out from here', async () => {
   expect(shows('The server could not be reached.')).toBe(true);
 });
 
-test('they are logged out even if Vault is just comparing', async () => {
+test('they are logged out even if Oritra is just comparing', async () => {
   await start('one');
   await writeWords();
   await signIn();

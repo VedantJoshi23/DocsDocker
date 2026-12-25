@@ -16,7 +16,7 @@ import { goBack } from '../navigate';
 import { useFormTargets } from '../useFormTargets';
 import { numberAccess } from '../voice';
 
-/** What Vault listens for, for places where other people are talking. */
+/** What Oritra listens for, for places where other people are talking. */
 export function HearingScreen() {
   const message = useMessage(s => s.message);
   const { nameFirst, own } = useHearing();
@@ -53,7 +53,7 @@ export function HearingScreen() {
     },
     {
       id: 'name',
-      label: 'Only after “Vault”',
+      label: 'Only after “Oritra”',
       kicker: 'CHOOSING',
       run: () => keep({ nameFirst: true }, null),
     },
@@ -76,7 +76,7 @@ export function HearingScreen() {
             id: 'try',
             label: 'Try my words',
             kicker: 'TRYING',
-            run: () => setNote('Vault understood you. Your words work.'),
+            run: () => setNote('Oritra understood you. Your words work.'),
           },
           {
             id: 'only',
@@ -97,7 +97,7 @@ export function HearingScreen() {
             run: () => {
               setYes('');
               setNo('');
-              keep({ own: null }, 'Vault listens for yes and no again.');
+              keep({ own: null }, 'Oritra listens for yes and no again.');
             },
           },
         ] satisfies Target[])
@@ -119,7 +119,7 @@ export function HearingScreen() {
     <Screen>
       <ScreenHeader
         title="Noisy places"
-        meta={message ?? 'WHAT VAULT LISTENS FOR'}
+        meta={message ?? 'WHAT ORITRA LISTENS FOR'}
         onBack={goBack}
       />
       <View style={styles.block}>
@@ -130,16 +130,16 @@ export function HearingScreen() {
             {choice('name', nameFirst)}
           </View>
           <Txt style={styles.help}>
-            Where others are talking, choose “Only after Vault”. Then say
-            “Vault, open Aadhaar card”, and Vault takes no notice of anything
+            Where others are talking, choose “Only after Oritra”. Then say
+            “Oritra, open Aadhaar card”, and Oritra takes no notice of anything
             else. “Emergency” and “SOS” always work, and on the SOS page you
-            need not say Vault first.
+            need not say Oritra first.
           </Txt>
         </View>
         <View style={styles.part}>
           <SectionEyebrow>Your own yes and no</SectionEyebrow>
           <Txt style={body(16)}>
-            Choose words that nobody says by chance. Vault shows them when it
+            Choose words that nobody says by chance. Oritra shows them when it
             asks, so you need not remember them. The YES and CANCEL buttons
             always work.
           </Txt>

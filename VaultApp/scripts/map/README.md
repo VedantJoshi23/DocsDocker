@@ -1,6 +1,6 @@
 # The saved map
 
-Vault shows a map and works out routes without a network. This folder makes the data for that,
+Oritra shows a map and works out routes without a network. This folder makes the data for that,
 for Ahmedabad and Gandhinagar (72.35 to 72.85 east, 22.85 to 23.35 north).
 
 | File                                          | What it is                                          | Size                    |

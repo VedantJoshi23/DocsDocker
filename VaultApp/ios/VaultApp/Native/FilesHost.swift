@@ -1,7 +1,7 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// Brings documents in and out of Vault, and draws and reads them. All of it in memory. The
+/// Brings documents in and out of Oritra, and draws and reads them. All of it in memory. The
 /// screens' side is src/native/NativeVaultFiles.ts.
 @objc(VaultFilesHost)
 final class FilesHost: NSObject {
@@ -133,7 +133,7 @@ final class FilesHost: NSObject {
     }
   }
 
-  /// The phone's share menu. The other app gets it from memory: Vault writes no copy.
+  /// The phone's share menu. The other app gets it from memory: Oritra writes no copy.
   private func send(
     _ data: Data, _ type: UTType, _ name: String, _ resolve: Resolve, _ reject: Reject
   ) {

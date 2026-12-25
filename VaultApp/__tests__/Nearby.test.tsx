@@ -381,7 +381,7 @@ test('a place needs a name, a kind and a spot', async () => {
   await press('SAVE');
   expect(shows('Please move the map')).toBe(true);
   await press('I am there now');
-  expect(shows('Vault does not know where you are yet.')).toBe(true);
+  expect(shows('Oritra does not know where you are yet.')).toBe(true);
   expect(usePlaces.getState().places).toEqual([]);
 });
 

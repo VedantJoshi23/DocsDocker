@@ -5,20 +5,20 @@ type Sync = ReturnType<typeof useSync.getState>;
 
 const problems: Record<Problem, string> = {
   offline:
-    'The server could not be reached. Vault works without it and tries again later.',
+    'The server could not be reached. Oritra works without it and tries again later.',
   wrongPassword: 'The email or the password is not right.',
   signedOut: 'Please sign in again. Nothing on this phone is lost.',
   loggedOut: 'This phone was logged out from another phone of yours.',
   notPrepared:
     'The server is not ready yet. The script in server/1-sync.sql has to be run there once.',
   unsigned:
-    'Another phone of yours has a newer version of Vault. Please update this one.',
-  busy: 'The server is busy. Vault tries again later.',
-  other: 'Something did not work. Vault tries again later.',
+    'Another phone of yours has a newer version of Oritra. Please update this one.',
+  busy: 'The server is busy. Oritra tries again later.',
+  other: 'Something did not work. Oritra tries again later.',
   unsent:
     'Something on this phone has not reached your account yet, and logging out would lose it. Please sign in and compare first, with the internet on.',
   newerApp:
-    'Another phone has a newer version of Vault. Please update this one.',
+    'Another phone has a newer version of Oritra. Please update this one.',
   otherAccount:
     'This phone belongs to another account. Please use the email shown here.',
 };

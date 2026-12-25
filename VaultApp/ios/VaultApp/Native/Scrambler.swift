@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 enum Refused: String, Error {
-  /// The file is larger than Vault takes.
+  /// The file is larger than Oritra takes.
   case tooBig = "too_big"
   /// The PDF needs a password, or was given a wrong one.
   case locked

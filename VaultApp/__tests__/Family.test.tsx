@@ -201,7 +201,7 @@ async function letRaviIn() {
   expect(rows.every(row => row.length === rows.length)).toBe(true);
   expect(rows[0]).toMatch(/^1{7}0[01]+01{7}$/);
   expect(words).toMatch(/^Ravi Patel\n/);
-  expect(file).toBe('Vault code of Ravi Patel.png');
+  expect(file).toBe('Oritra code of Ravi Patel.png');
   await stop();
 
   await setUp('asha', 'Asha Patel');
@@ -222,7 +222,7 @@ async function letRaviIn() {
   const scan = jest.spyOn(sync!, 'scan');
   scan.mockResolvedValueOnce('https://example.test');
   await press('LET SOMEONE SEE MY VAULT');
-  expect(shows('That is not a code from Vault.')).toBe(true);
+  expect(shows('That is not a code from Oritra.')).toBe(true);
   scan.mockResolvedValueOnce(await myCode());
   await press('LET SOMEONE SEE MY VAULT');
   expect(shows('That is your own code.')).toBe(true);
@@ -233,7 +233,7 @@ async function letRaviIn() {
   expect(things('YES, LET RAVI SEE IT')).toHaveLength(0);
   choose.mockResolvedValueOnce([]);
   await press(fromPhotos);
-  expect(shows('There is no code from Vault in that picture.')).toBe(true);
+  expect(shows('There is no code from Oritra in that picture.')).toBe(true);
   choose.mockRejectedValueOnce(new Error('unreadable'));
   await press(fromPhotos);
   expect(shows('That picture could not be opened.')).toBe(true);

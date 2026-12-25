@@ -123,7 +123,7 @@ test('the file can be saved only once the words are on paper', async () => {
     made.join(' '),
   );
   expect(files!.saveBackup).toHaveBeenCalledWith(
-    'Vault backup 2026-12-24.vault',
+    'Oritra backup 2026-12-24.vault',
   );
   expect(files!.dropBackups).toHaveBeenCalled();
   expect(shows('LAST SAVED 24 DECEMBER 2026')).toBe(true);
@@ -178,7 +178,7 @@ describe('restoring on a new phone', () => {
     );
     expect(close).toHaveBeenCalled();
     expect(shows('Your vault"')).toBe(true);
-    // This phone was never asked whether Vault may remind.
+    // This phone was never asked whether Oritra may remind.
     expect(reminders!.ask).toHaveBeenCalledTimes(1);
   });
 

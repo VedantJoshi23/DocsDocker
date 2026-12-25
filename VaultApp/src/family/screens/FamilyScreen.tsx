@@ -45,14 +45,14 @@ export function FamilyScreen() {
     } catch {
       setNote(
         Platform.OS === 'ios'
-          ? "The camera did not open. Allow it for Vault in the phone's settings, or choose a picture of the code."
+          ? "The camera did not open. Allow it for Oritra in the phone's settings, or choose a picture of the code."
           : 'The code reader did not open. The first time, it needs the internet. Please try again in a minute.',
       );
       return;
     }
     if (text !== null) {
       setSent(false);
-      look(readCode(text), 'That is not a code from Vault.');
+      look(readCode(text), 'That is not a code from Oritra.');
     }
   };
   const choosePicture = async () => {
@@ -63,7 +63,7 @@ export function FamilyScreen() {
         setSent(true);
         look(
           texts.map(readCode).find(code => code !== null) ?? null,
-          'There is no code from Vault in that picture. Please choose the picture that your relative sent you.',
+          'There is no code from Oritra in that picture. Please choose the picture that your relative sent you.',
         );
       }
     } catch {
@@ -74,7 +74,7 @@ export function FamilyScreen() {
     if (!code) {
       setNote(otherwise);
     } else if (code.account === account) {
-      setNote('That is your own code. Vault needs the one of your relative.');
+      setNote('That is your own code. Oritra needs the one of your relative.');
     } else if (relatives.some(r => r.account === code.account)) {
       setNote(`${code.name} can already see your vault.`);
     } else {
@@ -201,7 +201,7 @@ export function FamilyScreen() {
     ? 'The server is not ready for families yet. The script in server/2-family.sql has to be run there once.'
     : problem
     ? problemInWords(problem)
-    : 'Vault has to reach the server first.';
+    : 'Oritra has to reach the server first.';
 
   return (
     <Screen>

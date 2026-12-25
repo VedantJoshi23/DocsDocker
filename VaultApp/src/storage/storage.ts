@@ -2,7 +2,7 @@ import { isSQLCipher, open, type DB } from '@op-engineering/op-sqlite';
 import type { VaultKey } from '../lock/vaultKey';
 
 /**
- * Everything Vault keeps, records and files alike, goes into this one database.
+ * Everything Oritra keeps, records and files alike, goes into this one database.
  * SQLCipher scrambles all of it with the key from the phone's secure storage.
  */
 export type Storage = DB;

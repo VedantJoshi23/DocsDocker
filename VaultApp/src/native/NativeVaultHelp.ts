@@ -21,7 +21,7 @@ export interface Spec extends TurboModule {
   dial(number: string): Promise<void>;
   /** Opens the messaging app with the text and everyone filled in. Nothing is sent yet. */
   message(numbers: Array<string>, text: string): Promise<void>;
-  /** Vault sees only the one contact that is chosen. */
+  /** Oritra sees only the one contact that is chosen. */
   pickContact(): Promise<PickedContact | null>;
 
   /** "allowed", "notAllowed", or "off" if the phone's location is switched off. */

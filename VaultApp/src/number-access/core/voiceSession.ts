@@ -63,10 +63,11 @@ export function connectVoice(access: NumberAccess, engine: SpeechEngine) {
         ...(usual ? ['cancel', 'no', 'stop'] : []),
       ];
     }
+    const name = access.name();
     return [
       ...(awaitingYes && own ? [own.yes, own.no] : []),
       ...(awaitingYes && usual ? ['yes', 'no', 'cancel'] : []),
-      ...(access.names()?.slice(0, 1) ?? []),
+      ...(name ? [name.say] : []),
       ...NUMBER_WORDS.slice(0, targets.length + 1),
       ...targets.map(t => t.label),
       ...access.allCommands().map(c => c.phrase),

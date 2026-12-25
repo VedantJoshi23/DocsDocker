@@ -16,7 +16,9 @@ export const whereTargets = (state: State): Target[] =>
         {
           id: 'position',
           label:
-            state === 'off' ? 'Switch location on' : 'Let Vault see where I am',
+            state === 'off'
+              ? 'Switch location on'
+              : 'Let Oritra see where I am',
           kicker: 'OPENING',
           run: () => {
             allowPosition();
@@ -37,8 +39,8 @@ export function WherePart({ state, numberOf }: Props) {
         {state === 'allowed'
           ? 'Finding where you are…'
           : state === 'off'
-          ? "This phone's location is switched off, so Vault cannot tell what is near you."
-          : 'Vault may not see where you are yet. It never leaves this phone, unless you send it for help.'}
+          ? "This phone's location is switched off, so Oritra cannot tell what is near you."
+          : 'Oritra may not see where you are yet. It never leaves this phone, unless you send it for help.'}
       </Txt>
       {target && (
         <Button

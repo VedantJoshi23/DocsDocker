@@ -234,7 +234,7 @@ function Shown({ doc }: { doc: VaultDocument }) {
   }, [doc, question]);
   const asked: Record<Question, string> = {
     share:
-      'Share a copy outside Vault? Whoever gets it can keep it and pass it on, and Vault cannot take it back.',
+      'Share a copy outside Oritra? Whoever gets it can keep it and pass it on, and Oritra cannot take it back.',
     delete: `Delete ${doc.title} for ever?${
       versions > 1
         ? ` ${versions === 2 ? 'Both' : `All ${versions}`} versions of it go.`
@@ -255,7 +255,7 @@ function Shown({ doc }: { doc: VaultDocument }) {
             'Reminders',
             allowed
               ? '30, 7 and 1 days before, and on the day'
-              : 'Off. Allow notifications for Vault in the phone settings.',
+              : 'Off. Allow notifications for Oritra in the phone settings.',
           ] as [string, string],
         ]
       : []),

@@ -18,7 +18,7 @@ import kotlin.math.min
 
 /**
  * Hands one document to the app the person chose, straight from memory, so that no unencrypted copy
- * is written. Only the document shared last can be fetched, and only while Vault is running.
+ * is written. Only the document shared last can be fetched, and only while Oritra is running.
  */
 class SharedFile : ContentProvider() {
   private class Shared(val id: String, val name: String, val type: String, val bytes: ByteArray)

@@ -52,7 +52,7 @@ const messages: Record<Exclude<Failure, 'keyLost'>, string> = {
   other: 'That did not work. Please try again.',
 };
 const unreadable =
-  'Vault could not read its storage. Nothing was changed. Please try again.';
+  'Oritra could not read its storage. Nothing was changed. Please try again.';
 
 export async function checkLock() {
   try {
@@ -117,7 +117,7 @@ export const restoreVault = (words: string) =>
         problem:
           error instanceof WrongWords
             ? 'These words do not open this file. Is it the right backup?'
-            : 'This backup is damaged, or was made by a newer version of Vault.',
+            : 'This backup is damaged, or was made by a newer version of Oritra.',
       };
     }
     try {

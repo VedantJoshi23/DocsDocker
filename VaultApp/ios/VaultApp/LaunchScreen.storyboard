@@ -15,8 +15,8 @@
                         <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="center" image="SplashVault" translatesAutoresizingMaskIntoConstraints="NO" id="vLt-Sp-001">
-                                <rect key="frame" x="127.5" y="257.5" width="120" height="152"/>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="center" image="SplashRing" translatesAutoresizingMaskIntoConstraints="NO" id="vLt-Sp-001">
+                                <rect key="frame" x="107.5" y="253.5" width="160" height="160"/>
                             </imageView>
                         </subviews>
                         <color key="backgroundColor" red="0.11372549019607843" green="0.17647058823529413" blue="0.23921568627450981" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
@@ -32,6 +32,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="SplashVault" width="120" height="152"/>
+        <image name="SplashRing" width="160" height="160"/>
     </resources>
 </document>
