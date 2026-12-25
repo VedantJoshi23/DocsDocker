@@ -5,7 +5,7 @@ import { openStorage, type Storage } from '../storage/storage';
 import {
   createKey,
   findStart,
-  forgetLostKey,
+  forgetKey,
   openKey,
   type Failure,
   type KeyResult,
@@ -98,7 +98,7 @@ export const setUpVault = () => run(createKey);
 
 export const startAgain = () =>
   run(async () => {
-    await forgetLostKey();
+    await forgetKey();
     return createKey();
   });
 
@@ -121,7 +121,7 @@ export const restoreVault = (words: string) =>
     }
     try {
       if (useLock.getState().status === 'keyLost') {
-        await forgetLostKey();
+        await forgetKey();
       }
       const made = await createKey();
       if ('key' in made) {
@@ -129,7 +129,7 @@ export const restoreVault = (words: string) =>
           await restoreInto(backup, made);
         } catch {
           // An empty vault must not pass for the restored one.
-          await forgetLostKey();
+          await forgetKey();
           return { problem: 'The backup could not be restored. Try again.' };
         }
       }
@@ -162,6 +162,24 @@ export async function dropBeside(vault: VaultKey) {
   const opened = await openBeside(vault);
   beside.delete(vault.name);
   opened.delete();
+}
+
+/**
+ * Takes the vault, and those of relatives, off this phone for good. Whoever calls
+ * this has made sure that nothing in them is only here.
+ */
+export async function removeVaults(relatives: VaultKey[]) {
+  const mine = openedStorage();
+  // First, and if it fails nothing has changed. Without it the rest is noise.
+  await forgetKey();
+  await Promise.all(relatives.map(vault => dropBeside(vault).catch(() => {})));
+  beside.clear();
+  storage = null;
+  mine.delete();
+  useLock.setState({
+    status: 'new',
+    message: 'You are logged out, and this phone is empty.',
+  });
 }
 
 export function closeVault() {

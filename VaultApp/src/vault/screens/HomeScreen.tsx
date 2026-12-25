@@ -66,7 +66,7 @@ const backupTarget: Target = {
 
 const syncTarget: Target = {
   id: 'sync',
-  label: 'My other phones',
+  label: 'My account and phones',
   kicker: 'OPENING',
   run: () => open({ name: 'Sync' }),
 };

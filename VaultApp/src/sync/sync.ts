@@ -1,13 +1,17 @@
 import { AppState } from 'react-native';
 import { create } from 'zustand';
-import { loadFamily } from '../family/family';
+import { keepCards } from '../emergency/card';
+import { loadFamily, useFamily } from '../family/family';
 import { firstName } from '../family/shown';
 import {
   dropBeside,
   openBeside,
   openedStorage,
+  removeVaults,
   useLock,
 } from '../lock/lockStore';
+import files from '../native/NativeVaultFiles';
+import reminders from '../native/NativeVaultReminders';
 import type { Storage } from '../storage/storage';
 import { loadBackup, useBackup } from '../vault/backup';
 import { loadDocuments } from '../vault/documents';
@@ -25,6 +29,7 @@ import {
 import { keyOfWords, lock, newKeys, unlock, type Keys } from './lockbox';
 import {
   addLock,
+  endSessions,
   hasServer,
   readLock,
   ServerError,
@@ -36,7 +41,7 @@ import {
 const LOOK_MS = 30_000;
 const FETCH_MS = 3 * 60_000;
 
-export type Problem = Trouble | 'newerApp' | 'otherAccount';
+export type Problem = Trouble | 'newerApp' | 'otherAccount' | 'unsent';
 
 interface SyncState {
   loaded: boolean;
@@ -286,6 +291,51 @@ export function giveUp() {
   joining = null;
   useSync.setState({ stage: 'off', problem: null });
 }
+
+/** Compares once more, which also renews the sign-in. Nothing else starts meanwhile. */
+async function compareFirst(storage: Storage) {
+  if ((await readAccount(storage))?.session) {
+    await syncNow();
+  }
+  useSync.setState({ busy: true });
+  return (await readAccount(storage))!;
+}
+
+/** Takes the account and everything else off this phone, if none of it is only here. */
+export const logOut = () =>
+  trying(async () => {
+    const storage = openedStorage();
+    const { session, watching } = await compareFirst(storage);
+    const relatives = useFamily
+      .getState()
+      .vaults.map(({ file, key }) => ({ name: file, key }));
+    // A nominee may have added something to the vault of a relative.
+    const all = [storage, ...(await Promise.all(relatives.map(openBeside)))];
+    const left = await Promise.all(all.map(howMuchIsLeft));
+    if (!watching || left.some(({ toSend }) => toSend > 0)) {
+      return 'unsent';
+    }
+    if (session) {
+      // Without the server too: nothing on this phone can use the sign-in again.
+      await endSessions(session.access, 'local').catch(() => {});
+    }
+    await removeVaults(relatives);
+    files?.forget();
+    files?.dropBackups();
+    reminders?.set([]);
+    await keepCards([]);
+  });
+
+/** For a phone that was lost or given away. */
+export const logOutOthers = () =>
+  trying(async () => {
+    const { session } = await compareFirst(openedStorage());
+    if (!session) {
+      return 'signedOut';
+    }
+    await endSessions(session.access, 'others');
+    say('Your other phones are logged out');
+  });
 
 /** Exchanges by itself while the vault is open, and never while it is closed. */
 export function keepSyncing(): () => void {

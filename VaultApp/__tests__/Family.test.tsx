@@ -196,6 +196,12 @@ async function letRaviIn() {
   const code = (await myCode())!;
   await go({ name: 'Code' });
   expect(shows('Ravi Patel')).toBe(true);
+  await press('SEND MY CODE');
+  const [rows, words, file] = jest.mocked(files!.shareCode).mock.lastCall!;
+  expect(rows.every(row => row.length === rows.length)).toBe(true);
+  expect(rows[0]).toMatch(/^1{7}0[01]+01{7}$/);
+  expect(words).toMatch(/^Ravi Patel\n/);
+  expect(file).toBe('Vault code of Ravi Patel.png');
   await stop();
 
   await setUp('asha', 'Asha Patel');
@@ -220,9 +226,26 @@ async function letRaviIn() {
   scan.mockResolvedValueOnce(await myCode());
   await press('LET SOMEONE SEE MY VAULT');
   expect(shows('That is your own code.')).toBe(true);
+  // He is far away and sent a picture of it.
+  const choose = jest.mocked(files!.pickCode);
+  const fromPhotos = 'CHOOSE THEIR CODE FROM MY PHOTOS';
+  await press(fromPhotos);
+  expect(things('YES, LET RAVI SEE IT')).toHaveLength(0);
+  choose.mockResolvedValueOnce([]);
+  await press(fromPhotos);
+  expect(shows('There is no code from Vault in that picture.')).toBe(true);
+  choose.mockRejectedValueOnce(new Error('unreadable'));
+  await press(fromPhotos);
+  expect(shows('That picture could not be opened.')).toBe(true);
+  choose.mockResolvedValueOnce(['https://example.test', code]);
+  await press(fromPhotos);
+  expect(shows('Let Ravi Patel see your vault?')).toBe(true);
+  expect(shows('share only if Ravi Patel sent it to you')).toBe(true);
+  await press('NO, DO NOT SHARE');
   scan.mockResolvedValue(code);
   await press('LET SOMEONE SEE MY VAULT');
   expect(shows('Let Ravi Patel see your vault?')).toBe(true);
+  expect(shows('This code came as a picture.')).toBe(false);
   await press('NO, DO NOT SHARE');
   expect(useFamily.getState().relatives).toEqual([]);
   await press('LET SOMEONE SEE MY VAULT');
@@ -286,6 +309,26 @@ test('a relative looks at a vault, and can change nothing in it', async () => {
   expect(navigation.getCurrentRoute()?.name).toBe('Check');
   expect(titles()).toEqual(['Passport of Ravi']);
   arriving.waiting = null;
+});
+
+test('logging out takes the vaults of relatives along, and another account can move in', async () => {
+  await letRaviIn();
+  await stop();
+  await start('ravi');
+  await compare();
+  expect(disk.files.has('ravi.db')).toBe(true);
+  const [vault] = useFamily.getState().vaults;
+  expect(disk.files.has(`${vault.file}.db`)).toBe(true);
+  await go({ name: 'Sync' });
+  await press('LOG OUT ON THIS PHONE');
+  await press('I HAVE MY 12 WORDS, LOG OUT');
+  expect(useLock.getState().status).toBe('new');
+  expect(disk.files.has('ravi.db')).toBe(false);
+  expect(disk.files.has(`${vault.file}.db`)).toBe(false);
+  expect(useFamily.getState()).toEqual({ relatives: [], vaults: [] });
+  await press('SET UP MY VAULT');
+  expect(titles()).toEqual([]);
+  expect(useSync.getState()).toMatchObject({ stage: 'off', account: null });
 });
 
 test('the vault closes in front of the relative when sharing ends', async () => {

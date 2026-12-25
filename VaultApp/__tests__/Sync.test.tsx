@@ -8,7 +8,9 @@ import ReactTestRenderer, {
 } from 'react-test-renderer';
 import App from '../App';
 import { Splash } from '../src/components/Splash';
+import { useCards } from '../src/emergency/card';
 import { closeVault, useLock } from '../src/lock/lockStore';
+import reminders from '../src/native/NativeVaultReminders';
 import type { SentChange } from '../src/sync/server';
 import { useSync } from '../src/sync/sync';
 import { makeWords, useBackup, wordsAreWritten } from '../src/vault/backup';
@@ -28,6 +30,8 @@ const server = {
   account: ACCOUNT,
   prepared: true,
   ended: false,
+  offline: false,
+  loggedOut: [] as string[],
 };
 const lock = (keychain as unknown as { phone: object }).phone;
 const disk = (sqlite as unknown as { phone: { files: Map<string, unknown> } })
@@ -114,6 +118,8 @@ beforeEach(() => {
     account: ACCOUNT,
     prepared: true,
     ended: false,
+    offline: false,
+    loggedOut: [],
   });
   disk.files.clear();
   Object.defineProperty(globalThis, 'crypto', {
@@ -133,6 +139,13 @@ beforeEach(() => {
   globalThis.fetch = jest.fn(async (url: string, init: any) => {
     const path = url.replace('https://example.test/', '');
     const sent = init.body ? JSON.parse(init.body) : null;
+    if (server.offline) {
+      throw new Error('no network');
+    }
+    if (path.startsWith('auth/v1/logout')) {
+      server.loggedOut.push(path.split('scope=')[1]);
+      return reply(204);
+    }
     if (path.startsWith('auth/')) {
       return server.ended || (sent.password && sent.password !== 'right')
         ? reply(400, {})
@@ -240,6 +253,71 @@ test('an ended sign-in is explained, and signing in again carries on', async () 
   server.account = ACCOUNT;
   await signIn();
   expect(useSync.getState()).toMatchObject({ signedIn: true, problem: null });
+});
+
+test('logging out empties the phone, but only once everything is in the account', async () => {
+  await start('one');
+  await act(async () => {
+    await savePerson({ owner: true }, details);
+  });
+  await writeWords();
+  await signIn();
+  const words = useBackup.getState().words!;
+  await act(async () => {
+    await savePerson(
+      { id: usePeople.getState().people![0].id },
+      { ...details, blood: 'AB-' },
+    );
+  });
+  server.offline = true;
+  await press('LOG OUT ON THIS PHONE');
+  expect(shows('Without the words nobody can open your account')).toBe(true);
+  await press('NO, STAY LOGGED IN');
+  await press('LOG OUT ON THIS PHONE');
+  await press('I HAVE MY 12 WORDS, LOG OUT');
+  expect(shows('has not reached your account yet')).toBe(true);
+  expect(useLock.getState().status).toBe('open');
+  expect(disk.files.size).toBe(1);
+
+  server.offline = false;
+  await press('LOG OUT ON THIS PHONE');
+  await press('I HAVE MY 12 WORDS, LOG OUT');
+  expect(server.loggedOut).toEqual(['local']);
+  expect(server.changes).toHaveLength(2);
+  expect(shows('You are logged out, and this phone is empty.')).toBe(true);
+  expect(shows('Set up your vault')).toBe(true);
+  // Neither the vault nor its key nor the emergency card.
+  expect(disk.files.size).toBe(0);
+  expect(lock).toMatchObject({ saved: null, others: {} });
+  expect(useCards.getState().cards).toEqual([]);
+  expect(reminders!.set).toHaveBeenLastCalledWith([]);
+
+  // The same phone, for somebody else, and then for Asha once more.
+  await press('SET UP MY VAULT');
+  expect(usePeople.getState().people).toEqual([]);
+  expect(useBackup.getState().words).toBeNull();
+  await signIn();
+  await type('Your 12 words, in order', words);
+  await press('OPEN MY ACCOUNT');
+  expect(usePeople.getState().people).toMatchObject([
+    { name: 'Asha Patel', blood: 'AB-' },
+  ]);
+});
+
+test('the other phones can be logged out from here', async () => {
+  await start('one');
+  await writeWords();
+  await signIn();
+  await press('LOG OUT MY OTHER PHONES');
+  await press('LOG OUT MY OTHER PHONES');
+  expect(server.loggedOut).toEqual(['others']);
+  expect(shows('Your other phones are logged out')).toBe(true);
+  expect(useSync.getState()).toMatchObject({ signedIn: true, busy: false });
+  server.offline = true;
+  await press('LOG OUT MY OTHER PHONES');
+  await press('LOG OUT MY OTHER PHONES');
+  expect(server.loggedOut).toHaveLength(1);
+  expect(shows('The server could not be reached.')).toBe(true);
 });
 
 test('a server that is not prepared is explained, and nothing changes', async () => {

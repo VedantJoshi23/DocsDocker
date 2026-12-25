@@ -1,7 +1,7 @@
 ---
 id: DISC-FEATURE-INVENTORY
 title: Vault — Feature Inventory
-version: 0.7.0
+version: 0.7.1
 status: Draft
 owner: Architecture
 reviewers:
@@ -177,6 +177,14 @@ Part of the plan in `ADR-0002` (KC-262):
   saved (KC-280).
 - **Reminders:** 30 days, 7 days and 1 day before, and on the day (KC-281).
 - **Map:** saved on the phone, with spoken directions (KC-279).
+
+## Added on 2026-12-25
+
+Asked for by the owner after trying the app (KC-364):
+
+- **Codes for relatives** can be sent, and chosen from the photos (KC-365).
+- **The map** opens large, and can then be moved and zoomed (KC-366).
+- **Logging out** takes the vault off the phone, once all of it is in the account (KC-367).
 
 ## Review
 

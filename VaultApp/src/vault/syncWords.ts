@@ -14,6 +14,8 @@ const problems: Record<Problem, string> = {
     'Another phone of yours has a newer version of Vault. Please update this one.',
   busy: 'The server is busy. Vault tries again later.',
   other: 'Something did not work. Vault tries again later.',
+  unsent:
+    'Something on this phone has not reached your account yet, and logging out would lose it. Please compare first, with the internet on.',
   newerApp:
     'Another phone has a newer version of Vault. Please update this one.',
   otherAccount:

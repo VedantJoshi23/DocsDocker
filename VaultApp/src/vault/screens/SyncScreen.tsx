@@ -14,6 +14,8 @@ import {
   connect,
   finishSetup,
   giveUp,
+  logOut,
+  logOutOthers,
   openWith,
   syncNow,
   useSync,
@@ -26,6 +28,12 @@ import { goBack, open } from '../navigate';
 import { problemInWords } from '../syncWords';
 import { useFormTargets } from '../useFormTargets';
 
+const questions = {
+  here: 'Log out on this phone? Your documents, your details, the vaults of relatives and the emergency card go from this phone. They stay in your account and on your other phones. To come back you need your email, your password and your 12 words. Without the words nobody can open your account, so please look at the paper first.',
+  others:
+    'Log out all your other phones? Within an hour they stop getting anything new, until you sign in there again. What is on them already stays there, behind the lock of that phone. To take it off, log out on that phone itself.',
+};
+
 /** The same vault on several phones, through the person's own account. */
 export function SyncScreen() {
   const sync = useSync();
@@ -36,6 +44,7 @@ export function SyncScreen() {
   const [password, setPassword] = useState('');
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<string | null>(null);
+  const [asking, setAsking] = useState<'here' | 'others' | null>(null);
 
   const signingIn = stage === 'off' || (stage === 'on' && !signedIn);
   const signIn: Target = {
@@ -62,8 +71,36 @@ export function SyncScreen() {
       giveUp();
     },
   };
-  const targets: Target[] = signingIn
-    ? [signIn]
+  const leave: Target = {
+    id: 'leave',
+    label: 'Log out on this phone',
+    kicker: 'CHOOSING',
+    run: () => setAsking('here'),
+  };
+  const targets: Target[] = asking
+    ? [
+        {
+          id: 'no',
+          label: 'No, stay logged in',
+          kicker: 'CHOOSING',
+          run: () => setAsking(null),
+        },
+        {
+          id: 'yes',
+          label:
+            asking === 'here'
+              ? 'I have my 12 words, log out'
+              : 'Log out my other phones',
+          kicker: 'CHOOSING',
+          run: () => {
+            setAsking(null);
+            setNote(null);
+            (asking === 'here' ? logOut : logOutOthers)();
+          },
+        },
+      ]
+    : signingIn
+    ? [signIn, ...(stage === 'on' ? [leave] : [])]
     : stage === 'on'
     ? [
         {
@@ -74,6 +111,13 @@ export function SyncScreen() {
             syncNow();
           },
         },
+        {
+          id: 'others',
+          label: 'Log out my other phones',
+          kicker: 'CHOOSING',
+          run: () => setAsking('others'),
+        },
+        leave,
       ]
     : stage === 'write'
     ? [
@@ -121,7 +165,7 @@ export function SyncScreen() {
   return (
     <Screen>
       <ScreenHeader
-        title="My other phones"
+        title="My account and phones"
         meta={
           message ??
           (busy
@@ -207,7 +251,12 @@ export function SyncScreen() {
             there once. Vault then removes them by itself.
           </Txt>
         )}
-        {signingIn && (
+        {asking && (
+          <Txt accessibilityLiveRegion="assertive" style={body(17)}>
+            {questions[asking]}
+          </Txt>
+        )}
+        {signingIn && !asking && (
           <TextField
             label="Password"
             autoCapitalize="none"

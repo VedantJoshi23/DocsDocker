@@ -3196,6 +3196,78 @@ claims:
     evidence_ids: [EVD-063]
     investigation: repo-structure
     notes: "The phone checks ran on a Nothing A142 with Android 17. On an emulator, a made-up document with two versions was archived and deleted in the real app, and was still gone after a restart."
+    superseded_by: KC-369
+```
+
+## EVD-064
+
+```yaml
+id: EVD-064
+type: conversation
+source: "The owner's messages of 2026-12-25 after trying deleting"
+received: 2026-12-25
+summary: "Deleting works on two devices. Three things are missing."
+pipeline: "conversation"
+processed: true
+claims:
+  - id: KC-363
+    statement: "Deleting a document reached the owner's second device, through the real server."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-064]
+    investigation: feature-inventory
+    notes: "A Nothing phone and an Android emulator, tried by the owner."
+  - id: KC-364
+    statement: "The owner wants to send their QR code from Vault, to choose a relative's code from the photos, and to log out of an account. They asked whether the still maps are intended."
+    status: fact
+    confidence: 98
+    evidence_ids: [EVD-064]
+    investigation: feature-inventory
+```
+
+## EVD-065
+
+```yaml
+id: EVD-065
+type: code
+source: "VaultApp with sending codes, the large map and logging out, 2026-12-25"
+received: 2026-12-25
+summary: "How the three work."
+pipeline: "code"
+processed: true
+claims:
+  - id: KC-365
+    statement: "A person can send their code as a picture through the phone's share menu, and choose a relative's code from the phone's photos. Vault draws and reads the picture on the phone and gets only the picture that is chosen. A name in a code proves nothing, so Vault warns when it came as a picture."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-065]
+    investigation: technical-architecture
+    notes: "ML Kit's barcode reader is part of the app now, which adds about 5 MB."
+  - id: KC-366
+    statement: "The small maps stay still, because a moving one would catch the finger that scrolls the page. A press opens a large map that can be moved and zoomed, also by number and voice. While driving, the map can be moved too, and follows the phone again when asked."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-065]
+    investigation: feature-inventory
+  - id: KC-367
+    statement: "Logging out takes the vault, its key, the vaults of relatives, the emergency card and the reminders off the phone. Vault refuses while anything has not reached the account. Another account can then be used on the phone."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-065]
+    investigation: technical-architecture
+  - id: KC-368
+    statement: "A person can end the sign-in of all their other phones from one of them. Those phones stop getting anything new within an hour, but what they hold stays on them."
+    status: inference
+    confidence: 85
+    evidence_ids: [EVD-065]
+    investigation: technical-architecture
+    notes: "The hour comes from how long a Supabase sign-in lasts by default. Not yet watched on the real server."
+  - id: KC-369
+    statement: "The app has 128 TypeScript source files, 315 automated tests, 28 Android unit tests, 94 checks of the server's rules and 18 checks for a real phone. All of them passed on 2026-12-25."
+    status: fact
+    confidence: 95
+    evidence_ids: [EVD-065]
+    investigation: repo-structure
 ```
 
 ## Investigation coverage
@@ -3204,11 +3276,11 @@ claims:
 | --- | --- | --- | --- |
 | `repo-structure` | 12 | 88 | Approved: `DISC-REPO-STRUCTURE`. |
 | `business-vision` | 18 | 45 | Draft: `DISC-BUSINESS-VISION`. The owner has confirmed its one-sentence vision only. |
-| `feature-inventory` | 53 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
+| `feature-inventory` | 56 | 45 | Draft: `DISC-FEATURE-INVENTORY`. |
 | `user-journeys` | 17 | 55 | Draft: `DISC-USER-JOURNEYS`. |
 | `data-model` | 13 | 65 | Draft: `DISC-DATA-MODEL`. |
 | `domain-discovery` | 5 | 55 | Draft: `DISC-DOMAIN-DISCOVERY`. Checked for events: none exist. |
-| `technical-architecture` | 70 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
+| `technical-architecture` | 73 | 76 | Draft: `DISC-TECHNICAL-ARCHITECTURE`. |
 | `hidden-business-rules` | 62 | 50 | Draft: `DISC-HIDDEN-BUSINESS-RULES`. |
 | `technical-debt` | 22 | 85 | Draft: `DISC-TECHNICAL-DEBT`. |
 | `recommendations` | 5 | 100 | Draft: `DISC-RECOMMENDATIONS`. It sums up the other nine; its claims are about process. |

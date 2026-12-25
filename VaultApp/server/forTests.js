@@ -65,6 +65,9 @@ function startServer() {
     fetch: async (url, { method, headers, body }) => {
       const path = url.replace(/^https:\/\/[^/]*\//, '');
       const sent = body ? JSON.parse(body) : undefined;
+      if (path.startsWith('auth/v1/logout')) {
+        return reply(204);
+      }
       if (path.startsWith('auth/')) {
         const id = people[sent.email?.split('@')[0]] ?? sent.refresh_token;
         return id && sent.password !== 'wrong'

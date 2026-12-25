@@ -147,6 +147,18 @@ export async function renew(session: Session): Promise<Session> {
   return sessionFrom(answer);
 }
 
+/** Ends the sign-in of this phone, or those of all the others. */
+export async function endSessions(session: string, whose: 'local' | 'others') {
+  const { status, answer } = await ask(
+    `auth/v1/logout?scope=${whose}`,
+    'POST',
+    { session },
+  );
+  if (status !== 204 && status !== 200) {
+    throw new ServerError(troubleOf(status, answer), status);
+  }
+}
+
 export interface SentChange {
   id: string;
   body: string;

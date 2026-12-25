@@ -91,7 +91,7 @@ export async function createKey(): Promise<KeyResult> {
   }
 }
 
-/** Only after the person has been told that the old key is gone. */
-export async function forgetLostKey(): Promise<void> {
+/** What the key opened can never be read again. Lost, or the person logs out. */
+export async function forgetKey(): Promise<void> {
   await resetGenericPassword({ service: SERVICE });
 }
